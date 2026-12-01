@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The sweep for absurd builds: random and extreme designs through every simulator (build 485)
+### The sweep for absurd builds: random and extreme designs through every simulator (build 487)
 
 - **What**: `tests/test300.mjs` (v1 scope item 9) builds 24 designs from a fixed seed by setting each engine and vehicle
   control at random, every third design with each number at an end of its range. Each design runs through the engine
@@ -40,6 +40,32 @@ they are accurate about *what* shipped but not about the day it shipped.
     held at 1000 rpm and no electric-only power, laps the technical circuit in 211 s by crawling up its 13% climb at
     exactly 1 m/s. The real answer is that it can't climb at all. Saying so (a lap of "no time") reaches the lap, race
     and championship screens.
+### Turbine A/R matching (G2) closed as a rule: measured, no derived sizing beats the frame table (build 486)
+
+- **Residual-gas knock was already in**: the end-gas integral starts from the fresh charge mixed with the residual
+  (`endGasTraceAt`), and the rotary and two-stroke carry `residualKnockPorted`. Nothing added.
+- **The `stock` A/R from rated exhaust flow was measured and rejected** (main at build 479). Boost threshold (50%
+  boost) against `tests/proto/housing.mjs`'s 8 anchors: the frame table today **689 rpm RMS** (petrol 789). Sized
+  free-floating at rated power (the loosest throat holding target boost, the only rule with no constant): **1659**,
+  every petrol throat running to 3x, because the turbines have power to spare at rated. Sized to an exhaust-over-intake
+  pressure at rated, petrol RMS: 1.3 → 930, 1.5 → 1098, 1.8 → 1321, 2.0 → 1420, all worse.
+- **The real cars pull the other way**: at 1.5, scoreboard C1's 90%-boost point against the maker's plateau start
+  goes 688 → 636 rpm RMS on 8 cars (723 → 311 without the F40, which goes 4350 → 2400 against 4000). That target is the
+  design-intent constant builds 76, 89 and 91 already ruled a choice, and it moves every fixed-geometry turbo car, so
+  the owner ruled B (size to a **sourced** p3/p2), with A as the fallback. **No measured production figure was found**:
+  the only one, SAE 2018-01-0161 (SwRI/EPA, Fig. 32-33), is a GT-Power *simulation* of a small VNT on a 1.6 L GDI, p3/p2
+  ~1.6-1.8 at 4500-5000 rpm, which on the archetypes would read ~1100-1300 rpm RMS against 789. So it falls back to A:
+  **the frame table stays**.
+- **Left open**: C1 (boosted low-rpm torque short, 17 cars). Next suspects: the diesels' VGT schedule, and sourced
+  `tqLimit`s. `tests/proto/housing.mjs` crashed on the old single `ar`; it reads `engine.turbineAR` now. No physics
+  or preset changed: fingerprint identical.
+
+### Time-of-day lighting pools, deterministic camera feel, and close-zoom race proximity arrows (build 485)
+
+- **Time-of-day lighting polish**: added additive radial light pools on the asphalt beneath visible `floodlight` towers at night (warm sodium/halogen) and sunset (subtle amber) after ground pre-darkening in `src/js/track-scene-v2.js`, replaced the flat sunset wash with a vertical golden-orange → amber → cool twilight gradient, and lengthened live car ground shadows at sunset (`4.6, 3.0` vs `2.2, 1.6`) in `src/js/car-stacks.js`.
+- **Deterministic camera feel**: added deterministic `trauma²` micro-shake driven by accumulated camera time and `_pseudoNoise` (heavy braking `brk > 0.65`, corner load `|latG| > 1.25`, or gravel/off-track; strictly zero when paused or `prefers-reduced-motion: reduce`), critically-damped speed-adaptive zoom breathing (up to −7% at high speed, +2.5% in slow hairpins), and corner apex look-ahead bias (`car.curv`) in `sceneFollow` and `sceneChaseV2` (`car` forwarded from `src/js/track-scene.js`).
+- **Close-zoom race proximity arrows**: pinned crisp 8-bit directional chevrons in each rival's slot color along the viewport safe edge in `scenePaintV2` when `cars.length > 1` and `cam.scale >= 10` for off-screen rivals within 85 m. Pure Canvas 2D with zero physics changes.
+
 ### Variable compression (Nissan VC-T) on the KR15DDT, and as an optional part (build 484)
 
 `plans/v1-scope.md` item 7 (E8).

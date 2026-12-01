@@ -34,7 +34,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          changed=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'tests/*.mjs' 2>/dev/null \
+          changed=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- ':(glob)tests/*.mjs' 2>/dev/null \
             | xargs -r -n1 basename | grep -E '^[A-Za-z0-9_.-]+$' | grep -vxE 'run\.mjs|pw\.mjs' || true)
           named=$(printf '%s\n' "$BODY" | grep -iE '^\s*tests:' | head -1 | cut -d: -f2- | tr -c 'A-Za-z0-9_.\n' ' ' || true)
           list=$(echo $changed $named | tr ' ' '\n' | sed '/^$/d' | sort -u | tr '\n' ' ')
