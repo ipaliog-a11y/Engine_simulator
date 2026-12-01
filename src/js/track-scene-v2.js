@@ -491,7 +491,70 @@
     }
   }
 
-  // ---- Mode B Chunked/Tiled World Ground Cache (160m x 160m Tiles) ----
+  // ---- Per-Track Biome Palettes (deterministic from trk.label) ----
+  function _getTrackBiome(label, isWet) {
+    const name = String(label || '').toUpperCase();
+    if (/NORD|EIFEL|GREEN\s*HELL|SPA|FOREST/.test(name)) {
+      return {
+        kind: 'eifel',
+        grassA: isWet ? '#142d1a' : '#1c3d22',
+        grassB: isWet ? '#18341f' : '#224729',
+        patchA: isWet ? 'rgba(10,24,14,0.22)' : 'rgba(14,34,18,0.20)',
+        patchB: isWet ? 'rgba(34,68,40,0.12)' : 'rgba(46,92,50,0.14)',
+        runoff: isWet ? '#443f35' : '#665f50',
+        trap: isWet ? '#504a3d' : '#786f5c',
+        trapGroove: isWet ? 'rgba(18,14,10,0.34)' : 'rgba(32,26,18,0.28)',
+        asphaltA: isWet ? '#1c222d' : '#2a303b',
+        asphaltB: isWet ? '#212835' : '#2f3643',
+        apron: isWet ? '#252a33' : '#383e4a',
+      };
+    }
+    if (/CAPE|SPEEDWAY|DESERT|SOUTH|LAGUNA|MONZA|KYALAMI|BATHURST|SUZUKA/.test(name)) {
+      return {
+        kind: 'southern',
+        grassA: isWet ? '#2b391c' : '#3c4e26',
+        grassB: isWet ? '#324221' : '#465a2c',
+        patchA: isWet ? 'rgba(36,44,18,0.20)' : 'rgba(72,78,34,0.18)',
+        patchB: isWet ? 'rgba(64,68,36,0.14)' : 'rgba(108,104,52,0.15)',
+        runoff: isWet ? '#584d3b' : '#857458',
+        trap: isWet ? '#665740' : '#9a8462',
+        trapGroove: isWet ? 'rgba(28,20,10,0.34)' : 'rgba(54,38,18,0.28)',
+        asphaltA: isWet ? '#212530' : '#32343d',
+        asphaltB: isWet ? '#262b38' : '#373a44',
+        apron: isWet ? '#2d3038' : '#44464f',
+      };
+    }
+    if (/GP|RIVERSIDE|STADIUM|GRAND\s*PRIX|F1|SILVERSTONE|CIRCUIT/.test(name)) {
+      return {
+        kind: 'gp',
+        grassA: isWet ? '#193720' : '#234b2b',
+        grassB: isWet ? '#1f4227' : '#2c5b35',
+        patchA: isWet ? 'rgba(14,32,20,0.16)' : 'rgba(20,52,28,0.14)',
+        patchB: isWet ? 'rgba(42,82,52,0.12)' : 'rgba(58,112,68,0.13)',
+        runoff: isWet ? '#504b41' : '#787162',
+        trap: isWet ? '#5c5342' : '#8a7d64',
+        trapGroove: isWet ? 'rgba(20,16,10,0.34)' : 'rgba(38,28,16,0.28)',
+        asphaltA: isWet ? '#1e2430' : '#2d323e',
+        asphaltB: isWet ? '#232a38' : '#333947',
+        apron: isWet ? '#29303c' : '#3f4654',
+      };
+    }
+    return {
+      kind: 'club',
+      grassA: isWet ? '#1b3622' : '#254a2c',
+      grassB: isWet ? '#1f3e27' : '#2b5533',
+      patchA: isWet ? 'rgba(16,34,20,0.18)' : 'rgba(24,52,28,0.16)',
+      patchB: isWet ? 'rgba(38,76,46,0.12)' : 'rgba(56,104,60,0.13)',
+      runoff: isWet ? '#4c463b' : '#726a58',
+      trap: isWet ? '#5c5342' : '#8a7d64',
+      trapGroove: isWet ? 'rgba(20,16,10,0.34)' : 'rgba(38,28,16,0.28)',
+      asphaltA: isWet ? '#1e2430' : '#2d323e',
+      asphaltB: isWet ? '#232a38' : '#323846',
+      apron: isWet ? '#272d38' : '#3b4250',
+    };
+  }
+
+  // ---- Mode B Chunked/Tiled World Ground Cache (120m x 120m Tiles @ 6 px/m) ----
   function _getOrBakeWorldTile(tx, ty) {
     const wx = _getWX();
     const wet = wx ? (wx.wet || 0) : 0;
@@ -515,36 +578,54 @@
     const toY = (wyPos) => (wyPos - oy) * WORLD_PX_PER_M;
 
     const isWet = wet > 0.12;
+    const trk = _getT();
+    const biome = _getTrackBiome(trk && trk.label, isWet);
 
-    // 1. Mowed pixel-art grass backdrop
-    ctx.fillStyle = isWet ? '#1b3622' : '#254a2c';
+    // 1. Cross-mowed pixel-art grass backdrop + deterministic infield variation
+    ctx.fillStyle = biome.grassA;
     ctx.fillRect(0, 0, WORLD_TILE_PX, WORLD_TILE_PX);
-    ctx.fillStyle = isWet ? '#1f3e27' : '#2b5533';
+    ctx.fillStyle = biome.grassB;
     for (let s = 0; s < WORLD_TILE_PX; s += 32) {
       ctx.fillRect(s, 0, 16, WORLD_TILE_PX);
     }
+    ctx.fillStyle = isWet ? 'rgba(255,255,255,0.016)' : 'rgba(255,255,255,0.024)';
+    for (let s = 0; s < WORLD_TILE_PX; s += 48) {
+      ctx.fillRect(0, s, WORLD_TILE_PX, 24);
+    }
 
-    // Subtle grass grain speckles
     const rng = _mulberry32((tx * 73856093) ^ (ty * 19349663) ^ 42);
-    ctx.fillStyle = isWet ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.045)';
-    for (let g = 0; g < 180; g++) {
+    for (let pIdx = 0; pIdx < 5; pIdx++) {
+      ctx.fillStyle = pIdx % 2 === 0 ? biome.patchA : biome.patchB;
+      const px = Math.floor(rng() * WORLD_TILE_PX);
+      const py = Math.floor(rng() * WORLD_TILE_PX);
+      const pw = 40 + Math.floor(rng() * 110);
+      const ph = 32 + Math.floor(rng() * 96);
+      ctx.fillRect(px - (pw >> 1), py - (ph >> 1), pw, ph);
+    }
+
+    // Grass grain speckles (light & dark 2x2 pixel flecks)
+    ctx.fillStyle = isWet ? 'rgba(255,255,255,0.028)' : 'rgba(255,255,255,0.045)';
+    for (let g = 0; g < 150; g++) {
+      ctx.fillRect(Math.floor(rng() * WORLD_TILE_PX), Math.floor(rng() * WORLD_TILE_PX), 2, 2);
+    }
+    ctx.fillStyle = isWet ? 'rgba(6,12,8,0.08)' : 'rgba(8,14,10,0.06)';
+    for (let g = 0; g < 110; g++) {
       ctx.fillRect(Math.floor(rng() * WORLD_TILE_PX), Math.floor(rng() * WORLD_TILE_PX), 2, 2);
     }
 
     // Check if any track points pass near this tile
-    const trk = _getT();
     const pts = trk ? trk.pts : [];
     const n = pts.length;
-    const padM = 28;
+    const padM = 36;
+    const inTile = (p, pad) => (
+      p.x >= ox - pad &&
+      p.x <= ox + WORLD_TILE_M + pad &&
+      p.y >= oy - pad &&
+      p.y <= oy + WORLD_TILE_M + pad
+    );
     let touchesTile = false;
     for (let i = 0; i < n; i++) {
-      const p = pts[i];
-      if (
-        p.x >= ox - padM &&
-        p.x <= ox + WORLD_TILE_M + padM &&
-        p.y >= oy - padM &&
-        p.y <= oy + WORLD_TILE_M + padM
-      ) {
+      if (inTile(pts[i], padM)) {
         touchesTile = true;
         break;
       }
@@ -552,9 +633,7 @@
 
     if (touchesTile) {
       const avgW = pts[0].w || 12;
-      const fillRibbon = (halfFn, style) => {
-        ctx.save();
-        ctx.fillStyle = style;
+      const traceRibbonPath = (halfFn) => {
         ctx.beginPath();
         for (let i = 0; i <= n; i++) {
           const p = pts[i % n];
@@ -570,37 +649,259 @@
           ctx.lineTo(toX(p.x - p.nx * hw), toY(p.y - p.ny * hw));
         }
         ctx.closePath();
+      };
+      const fillRibbon = (halfFn, style) => {
+        ctx.save();
+        ctx.fillStyle = style;
+        traceRibbonPath(halfFn);
         ctx.fill('nonzero');
         ctx.restore();
       };
-      const strokeCenterline = (widthM, style, dash) => {
+
+      // 1b. Pit service tarmac apron behind the pit building area near station 0
+      const sf = pts[0];
+      if (inTile(sf, 72)) {
+        const nSign = (sf.nx * -Math.sin(sf.hd) + sf.ny * Math.cos(sf.hd)) >= 0 ? 1 : -1;
+        const innerM = (sf.w || avgW) * 0.5 + 2.4;
+        const outerM = (sf.w || avgW) * 0.5 + (biome.kind === 'gp' ? 20.0 : 17.5);
+        const halfLenPx = 32 * WORLD_PX_PER_M;
+        const y0 = Math.min(nSign * innerM, nSign * outerM) * WORLD_PX_PER_M;
+        const hPx = (outerM - innerM) * WORLD_PX_PER_M;
         ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = widthM * WORLD_PX_PER_M;
-        ctx.strokeStyle = style;
-        if (dash) ctx.setLineDash(dash);
-        ctx.beginPath();
-        for (let i = 0; i <= n; i++) {
-          const p = pts[i % n];
-          if (i === 0) ctx.moveTo(toX(p.x), toY(p.y));
-          else ctx.lineTo(toX(p.x), toY(p.y));
+        ctx.translate(toX(sf.x), toY(sf.y));
+        ctx.rotate(sf.hd);
+        ctx.fillStyle = '#181c24';
+        ctx.fillRect(-halfLenPx - 2, y0 - 2, halfLenPx * 2 + 4, hPx + 4);
+        ctx.fillStyle = biome.apron;
+        ctx.fillRect(-halfLenPx, y0, halfLenPx * 2, hPx);
+        ctx.strokeStyle = isWet ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = -halfLenPx + 24; gx < halfLenPx; gx += 24) {
+          ctx.beginPath();
+          ctx.moveTo(gx, y0);
+          ctx.lineTo(gx, y0 + hPx);
+          ctx.stroke();
         }
-        ctx.closePath();
+        const laneY = nSign * (innerM + 1.8) * WORLD_PX_PER_M;
+        ctx.strokeStyle = isWet ? 'rgba(234,179,8,0.45)' : 'rgba(250,204,21,0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-halfLenPx + 6, laneY);
+        ctx.lineTo(halfLenPx - 6, laneY);
         ctx.stroke();
         ctx.restore();
-      };
+      }
 
-      // 2. Variable-width gravel runoff & dark asphalt shoulder (matches track-scene.js)
-      fillRibbon((p) => (p.w || avgW) * 0.5 + 3.1, isWet ? '#4c463b' : '#726a58');
+      // 2. Variable-width gravel runoff, corner raked gravel traps (SCENE_TRAP), & dark shoulder
+      fillRibbon((p) => (p.w || avgW) * 0.5 + 3.1, biome.runoff);
+
+      // Corner gravel traps on outside of sharp bends (|curv| > 0.026, w/2 + 2.8m to w/2 + 8.4m)
+      let iTrap = 0;
+      while (iTrap < n) {
+        const c0 = pts[iTrap].curv || 0;
+        if (Math.abs(c0) <= 0.026) {
+          iTrap++;
+          continue;
+        }
+        const outSide = c0 >= 0 ? -1 : 1;
+        const start = iTrap;
+        let runTouches = inTile(pts[iTrap], padM);
+        iTrap++;
+        while (iTrap < n) {
+          const ci = pts[iTrap].curv || 0;
+          if (Math.abs(ci) <= 0.026 || (ci >= 0 ? -1 : 1) !== outSide) break;
+          if (!runTouches && inTile(pts[iTrap], padM)) runTouches = true;
+          iTrap++;
+        }
+        const end = iTrap; // inclusive endpoint index (wraps via % n)
+        if (!runTouches) continue;
+
+        ctx.save();
+        ctx.fillStyle = biome.trap;
+        ctx.beginPath();
+        for (let k = start; k <= end; k++) {
+          const p = pts[k % n];
+          const off = outSide * ((p.w || avgW) * 0.5 + 2.8);
+          const x = toX(p.x + p.nx * off);
+          const y = toY(p.y + p.ny * off);
+          if (k === start) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let k = end; k >= start; k--) {
+          const p = pts[k % n];
+          const off = outSide * ((p.w || avgW) * 0.5 + 8.4);
+          ctx.lineTo(toX(p.x + p.nx * off), toY(p.y + p.ny * off));
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle parallel raked gravel grooves
+        ctx.strokeStyle = biome.trapGroove;
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let gOff = 3.6; gOff <= 7.8; gOff += 1.0) {
+          ctx.beginPath();
+          for (let k = start; k <= end; k++) {
+            const p = pts[k % n];
+            const off = outSide * ((p.w || avgW) * 0.5 + gOff);
+            const x = toX(p.x + p.nx * off);
+            const y = toY(p.y + p.ny * off);
+            if (k === start) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       fillRibbon((p) => (p.w || avgW) * 0.5 + 0.55, '#141720');
 
       // 3. Main variable-width asphalt ribbon (with subtle crest highlight & wet darkening)
-      fillRibbon((p) => (p.w || avgW) * 0.5, isWet ? '#1e2430' : '#2d323e');
-      fillRibbon((p) => Math.max(1, (p.w || avgW) * 0.5 - 0.4), isWet ? '#232a38' : '#323846');
+      fillRibbon((p) => (p.w || avgW) * 0.5, biome.asphaltA);
+      fillRibbon((p) => Math.max(1, (p.w || avgW) * 0.5 - 0.4), biome.asphaltB);
 
-      // 4. Rubbered-in racing groove
-      strokeCenterline(avgW * 0.34, isWet ? 'rgba(12,18,28,0.45)' : 'rgba(18,20,28,0.28)');
+      // 4. Clipped asphalt materiality: grade tint, aggregate grain, racing groove, braking rubber, marbles, wet puddles
+      ctx.save();
+      traceRibbonPath((p) => (p.w || avgW) * 0.5);
+      ctx.clip();
+
+      // 4a. Subtle grade/elevation shading where p.z exists on track points
+      if (typeof pts[0].z === 'number') {
+        ctx.lineCap = 'butt';
+        for (let i = 0; i < n; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % n];
+          if (typeof a.z !== 'number' || typeof b.z !== 'number') continue;
+          if (!inTile(a, padM) && !inTile(b, padM)) continue;
+          const dz = b.z - a.z;
+          if (Math.abs(dz) < 1e-4) continue;
+          const ds = a.ds || Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          const grade = Math.max(-0.14, Math.min(0.14, dz / Math.max(0.5, ds)));
+          if (Math.abs(grade) < 0.006) continue;
+          const alpha = Math.min(0.11, Math.abs(grade) * 0.8);
+          ctx.strokeStyle = grade > 0
+            ? 'rgba(255,244,214,' + alpha.toFixed(3) + ')'
+            : 'rgba(12,22,44,' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = ((a.w || avgW) + 0.8) * WORLD_PX_PER_M;
+          ctx.beginPath();
+          ctx.moveTo(toX(a.x), toY(a.y));
+          ctx.lineTo(toX(b.x), toY(b.y));
+          ctx.stroke();
+        }
+      }
+
+      // 4b. Deterministic asphalt aggregate speckles
+      const aspRng = _mulberry32((tx * 92837111) ^ (ty * 689287499) ^ 713);
+      ctx.fillStyle = isWet ? 'rgba(255,255,255,0.032)' : 'rgba(255,255,255,0.052)';
+      for (let g = 0; g < 160; g++) {
+        const sz = (g & 3) === 0 ? 2 : 1;
+        ctx.fillRect(Math.floor(aspRng() * WORLD_TILE_PX), Math.floor(aspRng() * WORLD_TILE_PX), sz, sz);
+      }
+      ctx.fillStyle = isWet ? 'rgba(6,8,14,0.11)' : 'rgba(8,10,16,0.09)';
+      for (let g = 0; g < 160; g++) {
+        const sz = (g & 3) === 0 ? 2 : 1;
+        ctx.fillRect(Math.floor(aspRng() * WORLD_TILE_PX), Math.floor(aspRng() * WORLD_TILE_PX), sz, sz);
+      }
+
+      // 4c. Rubbered-in racing groove (follows corner apexes)
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = avgW * 0.30 * WORLD_PX_PER_M;
+      ctx.strokeStyle = isWet ? 'rgba(10,15,24,0.42)' : 'rgba(16,18,24,0.28)';
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const p = pts[i % n];
+        const off = Math.max(-1, Math.min(1, (p.curv || 0) * 18)) * (p.w || avgW) * 0.24;
+        const x = toX(p.x + p.nx * off);
+        const y = toY(p.y + p.ny * off);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // 4d. Twin dark braking-zone rubber tracks approaching heavy corners
+      const avgDs = (trk && trk.length ? trk.length : n * 6) / Math.max(1, n);
+      const stepNear = Math.max(1, Math.round(20 / Math.max(1, avgDs)));
+      const stepFar = Math.max(2, Math.round(46 / Math.max(1, avgDs)));
+      ctx.strokeStyle = isWet ? 'rgba(8,10,16,0.22)' : 'rgba(10,11,15,0.34)';
+      ctx.lineWidth = Math.max(1.5, 0.34 * WORLD_PX_PER_M);
+      ctx.lineCap = 'butt';
+      for (let i = 0; i < n; i++) {
+        const a = pts[i];
+        if (!inTile(a, padM)) continue;
+        if (Math.abs(a.curv || 0) >= 0.025) continue;
+        const cNear = pts[(i + stepNear) % n].curv || 0;
+        const cFar = pts[(i + stepFar) % n].curv || 0;
+        const aheadCurv = Math.abs(cNear) >= Math.abs(cFar) ? cNear : cFar;
+        if (Math.abs(aheadCurv) < 0.028) continue;
+        const b = pts[(i + 1) % n];
+        const entrySide = aheadCurv >= 0 ? -1 : 1;
+        const baseOffA = entrySide * ((a.w || avgW) * 0.22);
+        const baseOffB = entrySide * ((b.w || avgW) * 0.22);
+        for (let wheel = -1; wheel <= 1; wheel += 2) {
+          const wOff = wheel * 0.78;
+          ctx.beginPath();
+          ctx.moveTo(toX(a.x + a.nx * (baseOffA + wOff)), toY(a.y + a.ny * (baseOffA + wOff)));
+          ctx.lineTo(toX(b.x + b.nx * (baseOffB + wOff)), toY(b.y + b.ny * (baseOffB + wOff)));
+          ctx.stroke();
+        }
+      }
+
+      // 4e. Off-line rubber marbles on the outside of corners
+      ctx.fillStyle = isWet ? 'rgba(10,12,18,0.40)' : 'rgba(12,13,18,0.52)';
+      for (let i = 0; i < n; i++) {
+        const a = pts[i];
+        if (Math.abs(a.curv || 0) <= 0.022) continue;
+        if (!inTile(a, padM)) continue;
+        const b = pts[(i + 1) % n];
+        const outSide = a.curv >= 0 ? -1 : 1;
+        const mRng = _mulberry32((i * 2654435761) ^ 991);
+        const hw = (a.w || avgW) * 0.5;
+        const count = Math.abs(a.curv) > 0.034 ? 6 : 4;
+        for (let m = 0; m < count; m++) {
+          const f = mRng();
+          const lat = outSide * (hw - 0.55 - mRng() * 1.75);
+          const mx = a.x + (b.x - a.x) * f + a.nx * lat;
+          const my = a.y + (b.y - a.y) * f + a.ny * lat;
+          const sz = mRng() > 0.55 ? 2 : 1.5;
+          ctx.fillRect(toX(mx), toY(my), sz, sz);
+        }
+      }
+
+      // 4f. Wet specular puddles when wet > 0.12
+      if (isWet) {
+        const pAlpha = (0.08 + Math.min(0.11, wet * 0.15)).toFixed(3);
+        const hAlpha = (0.07 + Math.min(0.08, wet * 0.10)).toFixed(3);
+        for (let i = 0; i < n; i += 3) {
+          const p = pts[i];
+          if (!inTile(p, padM)) continue;
+          const pRng = _mulberry32((i * 1597334677) ^ 31337);
+          if (pRng() > 0.42) continue;
+          const lat = (pRng() - 0.5) * ((p.w || avgW) * 0.58);
+          const px = toX(p.x + p.nx * lat);
+          const py = toY(p.y + p.ny * lat);
+          const rx = (1.4 + pRng() * 2.2) * WORLD_PX_PER_M;
+          const ry = (0.7 + pRng() * 1.1) * WORLD_PX_PER_M;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.hd);
+          ctx.fillStyle = 'rgba(165,205,240,' + pAlpha + ')';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(218,238,255,' + hAlpha + ')';
+          ctx.beginPath();
+          ctx.ellipse(-rx * 0.18, -ry * 0.18, rx * 0.52, ry * 0.44, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore(); // end asphalt clip
 
       // 5. Alternating red/white apex & exit curbs outside track edge (KERB_W = 0.8 m, racing-line-lap.js)
       const kerbs = trk && trk.kerbs ? trk.kerbs : null;
@@ -612,10 +913,7 @@
           const a = pts[i];
           if (kArr ? !kArr[i] : Math.abs(a.curv) < 0.028) continue;
           const b = pts[(i + 1) % n];
-          if (
-            a.x < ox - padM || a.x > ox + WORLD_TILE_M + padM ||
-            a.y < oy - padM || a.y > oy + WORLD_TILE_M + padM
-          ) continue;
+          if (!inTile(a, padM)) continue;
           const offA = side * ((a.w || avgW) * 0.5 + 0.42);
           const offB = side * ((b.w || avgW) * 0.5 + 0.42);
           ctx.beginPath();
@@ -645,9 +943,57 @@
         ctx.stroke();
       }
 
-      // 7. Start/Finish checkered line (if inside this tile)
-      const sf = pts[0];
-      if (sf.x >= ox - 20 && sf.x <= ox + WORLD_TILE_M + 20 && sf.y >= oy - 20 && sf.y <= oy + WORLD_TILE_M + 20) {
+      // 7. Staggered F1/GT starting grid boxes behind station 0 + Start/Finish checkered line
+      if (inTile(sf, 85)) {
+        const gridCount = 8;
+        const gridSpacing = 7.5;
+        let backDist = 0;
+        let nextSlot = 0;
+        let targetDist = 7.5;
+        let idx = n - 1;
+        let guard = 0;
+        ctx.save();
+        ctx.strokeStyle = isWet ? 'rgba(226,232,240,0.56)' : 'rgba(241,245,249,0.82)';
+        ctx.lineWidth = Math.max(1.2, 0.18 * WORLD_PX_PER_M);
+        ctx.lineCap = 'square';
+        while (nextSlot < gridCount && guard < n) {
+          const a = pts[idx];
+          const b = pts[(idx + 1) % n];
+          const seg = a.ds || Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          while (nextSlot < gridCount && backDist + seg >= targetDist) {
+            const frac = 1 - (targetDist - backDist) / seg;
+            const gx = a.x + (b.x - a.x) * frac;
+            const gy = a.y + (b.y - a.y) * frac;
+            const gw = (a.w || avgW);
+            const side = nextSlot % 2 === 0 ? -1 : 1;
+            const lat = side * Math.max(0.9, Math.min(2.4, gw * 0.5 - 2.0));
+            const px = gx + a.nx * lat;
+            const py = gy + a.ny * lat;
+            if (px >= ox - 12 && px <= ox + WORLD_TILE_M + 12 && py >= oy - 12 && py <= oy + WORLD_TILE_M + 12) {
+              const halfBoxW = 1.15 * WORLD_PX_PER_M;
+              const tickLen = 1.45 * WORLD_PX_PER_M;
+              ctx.save();
+              ctx.translate(toX(px), toY(py));
+              ctx.rotate(a.hd);
+              ctx.beginPath();
+              ctx.moveTo(-tickLen, -halfBoxW);
+              ctx.lineTo(0, -halfBoxW);
+              ctx.lineTo(0, halfBoxW);
+              ctx.lineTo(-tickLen, halfBoxW);
+              ctx.stroke();
+              ctx.restore();
+            }
+            nextSlot++;
+            targetDist = 7.5 + nextSlot * gridSpacing;
+          }
+          backDist += seg;
+          idx = (idx - 1 + n) % n;
+          guard++;
+        }
+        ctx.restore();
+      }
+
+      if (inTile(sf, 20)) {
         ctx.save();
         ctx.translate(toX(sf.x), toY(sf.y));
         ctx.rotate(sf.hd);
