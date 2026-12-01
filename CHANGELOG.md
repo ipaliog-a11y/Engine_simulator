@@ -18,11 +18,31 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Time-of-day lighting pools, deterministic camera feel, and close-zoom race proximity arrows (build 484)
+### Time-of-day lighting pools, deterministic camera feel, and close-zoom race proximity arrows (build 485)
 
 - **Time-of-day lighting polish**: added additive radial light pools on the asphalt beneath visible `floodlight` towers at night (warm sodium/halogen) and sunset (subtle amber) after ground pre-darkening in `src/js/track-scene-v2.js`, replaced the flat sunset wash with a vertical golden-orange → amber → cool twilight gradient, and lengthened live car ground shadows at sunset (`4.6, 3.0` vs `2.2, 1.6`) in `src/js/car-stacks.js`.
 - **Deterministic camera feel**: added deterministic `trauma²` micro-shake driven by accumulated camera time and `_pseudoNoise` (heavy braking `brk > 0.65`, corner load `|latG| > 1.25`, or gravel/off-track; strictly zero when paused or `prefers-reduced-motion: reduce`), critically-damped speed-adaptive zoom breathing (up to −7% at high speed, +2.5% in slow hairpins), and corner apex look-ahead bias (`car.curv`) in `sceneFollow` and `sceneChaseV2` (`car` forwarded from `src/js/track-scene.js`).
 - **Close-zoom race proximity arrows**: pinned crisp 8-bit directional chevrons in each rival's slot color along the viewport safe edge in `scenePaintV2` when `cars.length > 1` and `cam.scale >= 10` for off-screen rivals within 85 m. Pure Canvas 2D with zero physics changes.
+
+### Variable compression (Nissan VC-T) on the KR15DDT, and as an optional part (build 484)
+
+`plans/v1-scope.md` item 7 (E8).
+
+- **What changed**: a new ENGINE option, VARIABLE COMPRESSION (multi-link, VC-T). It is off by default. With it on,
+  the set compression is the top ratio. At each operating point the ECU uses the highest ratio whose end gas survives
+  best-torque spark, solved on the model's own knock trace (`crAt`, `engine-physics.js`). Only where even the lowest
+  ratio knocks does it retard the spark.
+- **Not fitted**: Nissan publishes the range, 14:1 for efficiency to 8:1 for torque (Kiga, Moteki & Kojima, MTZ
+  10/2017; TRID 1560784), but no ratio-against-load table. The model follows the rule that schedule serves, not a copied
+  curve. The lowest ratio comes from the clearance volume: 14 → 8 adds 0.066 Vd above the piston, and a custom build
+  gets the same added volume below its own ratio (11:1 → 6.9:1).
+- **KR15DDT (Qashqai e-POWER)**: it was fixed at 12:1 and is now 14:1 with VC-T. 'compression' is off its `unsure`
+  list. At full boost it runs 9.8:1 at 2000 rpm, 11.9 at 3000 rpm, 13.6 at 4000 rpm and 14 at 5000 rpm. Engine power
+  is 147 → 152 hp (real 155.6), WLTP 5.77 → 5.70 L/100 km (Nissan 5.3). 0–100 km/h is 7.24 → 7.20 s.
+- **Fingerprint**: only the Qashqai e-POWER moves (18 values). Every other car is identical.
+- **Still open**: the residual in the VE, the wall heat, the trapped fraction and the spark-phasing work are still read
+  at the top ratio. The part has no added mass or cost, because no sourced figure was found. At 5000 rpm on 0.4 bar the
+  model finds no knock at 14:1, so the KR15DDT never reaches 8:1 on its stock boost.
 
 ### Zero-alloc multi-phase 2D racing VFX, persistent skidmarks, and diagonal rain (build 483)
 
