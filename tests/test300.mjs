@@ -3,7 +3,7 @@
 // knob at once: a one-cylinder 2.5-bar two-stroke on water-methanol with an MGU-H in a kei body. This test makes such
 // designs from a fixed seed (so a failure names the seed and replays exactly) and runs each through every simulator:
 // the engine's score, 0-100 and top speed, a lap, a race, the open road (economy run and stage), and the driving model
-// (sprint, stop, sine with dwell, a driven stretch of a circuit). What must hold, for every design:
+// (sprint, stop, sine with dwell, the moose test). What must hold, for every design:
 //   - no page error, and no simulator throws;
 //   - every number a simulator returns is finite (no NaN, no Infinity);
 //   - nothing negative that cannot be: power, torque, efficiency, times, distances, fuel;
@@ -134,7 +134,7 @@ const out = await page.evaluate(({ N, SEED0, partIds, forceOn, slow }) => {
     if (E && E.ok) { pos('eco.time', E.time); nonneg('eco.fuelL', E.fuelL); }
     const St = run('stage', () => simulateStageChallenge('dragon', 1e9));
     if (St && St.ok) pos('stage.time', St.time);
-    // 5. the driving model: sprint, stop, the sine with dwell, and a driven stretch of the lap
+    // 5. the driving model: sprint, stop, the sine with dwell, the moose test
     const car = run('driveCar', () => driveCar());
     if (car) {
       const sp = run('sprint', () => driveSprint(car));
