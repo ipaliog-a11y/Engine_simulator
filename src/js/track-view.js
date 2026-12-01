@@ -372,7 +372,9 @@ function drawTrack(){
   sceneWeather(cond.weather,cond.wet);
   let car=null;
   if(live){
-    car=Object.assign(scenePose(T.line,live.i+live.f),{name:vehicle.chLabel,col:carLivery(vehicle),brk:live.brk||0,steer:(live.steer||0)*Math.PI/180,pos:1});   // a smooth place and heading
+    const vMs=(live.v||0)/3.6;
+    const slip=Math.max(-0.18,Math.min(0.18,(live.gLat||0)*(cond.wet>0.1?0.095:0.065)));
+    car=Object.assign(scenePose(T.line,live.i+live.f),{name:vehicle.chLabel,col:carLivery(vehicle),brk:live.brk||0,steer:(live.steer||0)*Math.PI/180,pos:1,speed:vMs,latG:live.gLat||0,longG:live.gLong||0,slip,gear:live.gear});   // a smooth place and heading
   }
   // The zoom scales the picture about the car and the pan slides it, both in screen units, so the point
   // under the cursor stays put (trackZoomAt). With no car to sit behind, the whole circuit is shown.
@@ -380,7 +382,7 @@ function drawTrack(){
   const frac=isFollow?0.52:0.70;
   trackView.mcx=W/2;trackView.mcy=car&&!isOv?H*frac:H/2;
   const ovOpts={t:topBar,b:botBar+6,r:narrow?0:REPLAY_HUD_W+14};
-  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,14*Math.max(1,z),frac):sceneChase(car,W,H,14*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
+  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,18.5*Math.max(1,z),frac):sceneChase(car,W,H,18.5*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
   if(!car||isOv)cam.scale*=Math.max(1,z);
   else if(z<1)cam=sceneBlend(cam,sceneOverview(W,H,ovOpts),trackZoomOut(z));
   scenePan(cam,trackView.x||0,trackView.y||0);

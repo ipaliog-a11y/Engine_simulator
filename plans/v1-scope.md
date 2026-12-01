@@ -49,8 +49,8 @@ owner at build 417.
    density and wall thickness, as the DPF's Darcy model in build 469) and the silencer's from build 454's model.
 6. **G2 · turbine A/R matching** (owner: before v1.0). After build 1's baseline: residual-gas knock if missing, then
    `stock` A/R sized from exhaust flow at rated power; report boost-threshold RMS against `tests/proto/housing.mjs`.
-   **Closed as a rule (owner, build 480).** Residual-gas knock was already in; no derived sizing beat the frame table
-   (measurements in CHANGELOG build 480). C1 goes to the VGT schedule and sourced `tqLimit`s instead.
+   **Closed as a rule (owner, build 484).** Residual-gas knock was already in; no derived sizing beat the frame table
+   (measurements in CHANGELOG build 484). C1 goes to the VGT schedule and sourced `tqLimit`s instead.
 7. **E8 · variable compression (VC-T)** (owner: before v1.0). Nissan's 8–14:1 schedule on the KR15DDT preset; an
    optional part, off by default for custom builds.
 8. **Fixes from build 1's review**, one build each, only those the owner picks. Expected: few.
