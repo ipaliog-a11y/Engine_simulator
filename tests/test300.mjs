@@ -1,4 +1,4 @@
-// WHY THIS EXISTS (build 483): the sweep for absurd builds (plans/v1-scope.md item 9).
+// WHY THIS EXISTS (build 485): the sweep for absurd builds (plans/v1-scope.md item 9).
 // Every other test drives a real or archetype engine. Nothing drove the designs a player can make by turning every
 // knob at once: a one-cylinder 2.5-bar two-stroke on water-methanol with an MGU-H in a kei body. This test makes such
 // designs from a fixed seed (so a failure names the seed and replays exactly) and runs each through every simulator:
@@ -11,8 +11,8 @@
 //     no faster than the gearing allows at the limiter (test43's ceiling) or than the engine's peak power can hold
 //     against drag (P = 1/2 rho CdA v^3); 0-100 km/h and 100-0 no quicker than 2.5 g allows (G_MAX).
 //   - the newer parts are each exercised at least once: water-methanol injection, the MGU-H (e-turbo), the particulate
-//     filter, start-stop, cylinder deactivation and the dry sump. VC-T (being built in parallel) joins by itself: any
-//     engine-form select is randomised, and VC_T_IDS below names the ids it may take so the coverage check counts it.
+//     filter, start-stop, cylinder deactivation, the dry sump and variable compression (VC-T, build 484). Any part
+//     added later joins the random half by itself: every engine-form select is randomised.
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -27,17 +27,16 @@ await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 
 await page.waitForTimeout(500);
 const fails = [];
 
-// The newer parts and the value that turns each on. VC-T's control does not exist yet: when it lands under one of
-// these ids, the sweep randomises it with the rest and counts it here.
+// The newer parts and the value that turns each on.
 // FORCE_ON: the value design k sets on part k (mod their count), so each is on at least once whatever N is.
 const NEW_PARTS = { edWaterMeth: v => v !== 'none', edETurbo: v => v !== 'none', edPartFilter: v => v === 'yes',
-  edStartStop: v => v === 'yes', edCylDeact: v => v === 'yes', edDrySump: v => v === 'dry' };
-const FORCE_ON = { edWaterMeth: 'wm50', edETurbo: 'mguh', edPartFilter: 'yes', edStartStop: 'yes', edCylDeact: 'yes', edDrySump: 'dry' };
-// A known gap, named for the owner (build 483): a compound turbo's two-stage balance (compoundNet) takes ~12 s per 0-100
+  edStartStop: v => v === 'yes', edCylDeact: v => v === 'yes', edDrySump: v => v === 'dry', edVcr: v => v === 'yes' };
+const FORCE_ON = { edWaterMeth: 'wm50', edETurbo: 'mguh', edPartFilter: 'yes', edStartStop: 'yes', edCylDeact: 'yes',
+  edDrySump: 'dry', edVcr: 'yes' };
+// A known gap, named for the owner (build 485): a compound turbo's two-stage balance (compoundNet) takes ~12 s per 0-100
 // run and ~100 s per race model, against ~0.5 s and ~2 s for any other charger. Its race and moose runs are skipped
 // here only to keep the sweep inside CI's time; every other check runs on it.
-const SLOW_KNOWN = { compound: 'compoundNet: 4 passes of a 30-step HP-stage bisection per point (reported in build 483)' };
-const VC_T_IDS = ['edVcr'];   // PR #440's control
+const SLOW_KNOWN = { compound: 'compoundNet: 4 passes of a 30-step HP-stage bisection per point (reported in build 485)' };
 
 const out = await page.evaluate(({ N, SEED0, partIds, forceOn, slow }) => {
   // mulberry32: the generator the race uses, so a seed means the same thing everywhere
@@ -163,7 +162,7 @@ const out = await page.evaluate(({ N, SEED0, partIds, forceOn, slow }) => {
     res.push(d);
   }
   return { res, seen };
-}, { N, SEED0, partIds: Object.keys(NEW_PARTS).concat(VC_T_IDS), forceOn: FORCE_ON, slow: Object.keys(SLOW_KNOWN) });
+}, { N, SEED0, partIds: Object.keys(NEW_PARTS), forceOn: FORCE_ON, slow: Object.keys(SLOW_KNOWN) });
 
 console.log(`== the sweep for absurd builds: ${N} designs from seed ${SEED0} ==`);
 for (const d of out.res) {
@@ -182,7 +181,6 @@ for (const [id, on] of Object.entries(NEW_PARTS)) {
   console.log(`  ${id.padEnd(14)} on in ${n} of ${N}`);
   if (!n) fails.push(`${id} was never turned on: the sweep missed a part`);
 }
-for (const id of VC_T_IDS) if (out.seen[id]) console.log(`  ${id.padEnd(14)} (VC-T) values: ${[...new Set(out.seen[id])].join(', ')}`);
 
 await browser.close();
 errors.forEach(e => fails.push(e));

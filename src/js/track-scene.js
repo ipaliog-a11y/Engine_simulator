@@ -865,9 +865,9 @@ function drawWetRoad(ctx, cam) {
   ctx.restore();
 }
 
-function drawAtmosphere(ctx, cam) {
+function drawAtmosphere(ctx, cam, paused) {
   if (TOD === "night") {
-    drawRain(ctx, cam);
+    drawRain(ctx, cam, paused);
     return;
   }
   if (WX.cloud > 0.08) {
@@ -875,7 +875,7 @@ function drawAtmosphere(ctx, cam) {
     ctx.fillRect(0, 0, cam.W, cam.H);
   }
   drawVolumetric(ctx, cam);
-  drawRain(ctx, cam);
+  drawRain(ctx, cam, paused);
   if (WX.rain > 0.45) {
     const g = ctx.createLinearGradient(0, cam.H * 0.4, 0, cam.H);
     g.addColorStop(0, "rgba(170,180,190,0)");
@@ -916,36 +916,76 @@ function drawVolumetric(ctx, cam) {
   ctx.restore();
 }
 
-function drawRain(ctx, cam) {
-  if (WX.rain < 0.04) return;
-  const layers = [
-    { n: 260, len: 6, thick: 1, alpha: 0.16, slant: 0.18, seed: 11 },
-    { n: 150, len: 15, thick: 1.25, alpha: 0.32, slant: 0.28, seed: 29 },
-    { n: 48, len: 30, thick: 2.2, alpha: 0.62, slant: 0.36, seed: 47 }
+let _rainClock = 0;
+let _rainTable = null;
+function _ensureRainTable() {
+  if (_rainTable) return _rainTable;
+  let a = 0x9e3779b9;
+  const rng = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const specs = [
+    { n: 180, len: 7,  thick: 1.0,  alpha: 0.18, slant: 0.24, vy: 420 },
+    { n: 110, len: 14, thick: 1.35, alpha: 0.34, slant: 0.29, vy: 660 },
+    { n: 44,  len: 24, thick: 1.9,  alpha: 0.56, slant: 0.34, vy: 940 }
   ];
-  ctx.lineCap = "round";
-  for (const L of layers) {
-    const count = Math.round(L.n * (0.3 + 0.7 * WX.rain));
-    ctx.lineWidth = L.thick;
-    for (let k = 0; k < count; k++) {
-      const x = hash(k * 13 + L.seed) * (cam.W + 40) - 20;
-      const y = hash(k * 13 + L.seed + 1) * (cam.H + 40) - 20;
-      const slant = L.slant + (hash(k + L.seed) - 0.5) * 0.16;
-      const len = L.len * (0.55 + hash(k * 3 + L.seed) * 0.7) * (0.65 + 0.5 * WX.rain);
-      const a = L.alpha * (0.4 + 0.6 * WX.rain) * (0.5 + hash(k + 5) * 0.5);
-      ctx.strokeStyle = `rgba(198,214,228,${a})`;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - len * slant, y + len);
-      ctx.stroke();
-      if (L.seed === 47) {
-        ctx.fillStyle = `rgba(230,238,245,${Math.min(0.8, a + 0.2)})`;
-        ctx.beginPath();
-        ctx.arc(x - len * slant, y + len, L.thick * 0.7, 0, 7);
-        ctx.fill();
-      }
+  _rainTable = specs.map(spec => {
+    const drops = new Array(spec.n);
+    for (let i = 0; i < spec.n; i++) {
+      const slant = spec.slant + (rng() - 0.5) * 0.05;
+      const vy = spec.vy * (0.85 + rng() * 0.3);
+      drops[i] = {
+        u0: rng(),
+        v0: rng(),
+        slant,
+        vx: -vy * slant,
+        vy,
+        len: spec.len * (0.72 + rng() * 0.56)
+      };
     }
+    return { thick: spec.thick, alpha: spec.alpha, drops };
+  });
+  return _rainTable;
+}
+
+function drawRain(ctx, cam, paused) {
+  if (WX.rain < 0.04) return;
+  if (!paused) _rainClock += 1 / 60;
+  const table = _ensureRainTable();
+  const rain = WX.rain;
+  const pad = 40;
+  const spanX = cam.W + pad * 2;
+  const spanY = cam.H + pad * 2;
+  const lenScale = 0.65 + 0.5 * rain;
+  const countFrac = 0.3 + 0.7 * rain;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let lIdx = 0; lIdx < table.length; lIdx++) {
+    const L = table[lIdx];
+    const drops = L.drops;
+    const count = Math.round(drops.length * countFrac);
+    const a = L.alpha * (0.45 + 0.55 * rain);
+    ctx.lineWidth = L.thick;
+    ctx.strokeStyle = `rgba(198,214,228,${a.toFixed(3)})`;
+    ctx.beginPath();
+    for (let k = 0; k < count; k++) {
+      const d = drops[k];
+      const rx = (d.u0 * spanX + d.vx * _rainClock) % spanX;
+      const ry = (d.v0 * spanY + d.vy * _rainClock) % spanY;
+      const x = (rx < 0 ? rx + spanX : rx) - pad;
+      const y = (ry < 0 ? ry + spanY : ry) - pad;
+      const dy = d.len * lenScale;
+      const dx = -dy * d.slant;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx, y + dy);
+    }
+    ctx.stroke();
   }
+  ctx.restore();
 }
 
 function drawSplashes(ctx, cam) {

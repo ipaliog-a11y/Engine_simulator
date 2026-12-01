@@ -28,7 +28,35 @@
   let _boundKey = '';
   let _sceneProps = [];         // { kind, x, y, hd, scale }
   let _gantry = null;           // { x, y, lx, ly, rx, ry, hd }
-  let _particles = [];          // lightweight batched smoke / spray / skid ring buffer
+  const PARTICLE_CAP = 320;
+  const SKID_CAP = 480;
+  const CAR_VFX_CAP = 24;
+  const PK_SMOKE = 1;
+  const PK_SPRAY = 2;
+  const PK_DUST = 3;
+  const _particles = new Array(PARTICLE_CAP);
+  for (let i = 0; i < PARTICLE_CAP; i++) {
+    _particles[i] = { active: false, kind: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 1, size: 1 };
+  }
+  let _particleHead = 0;
+  let _particleCount = 0;
+  const _projX = new Float32Array(PARTICLE_CAP);
+  const _projY = new Float32Array(PARTICLE_CAP);
+  const _projSz = new Int16Array(PARTICLE_CAP);
+
+  const _skids = new Array(SKID_CAP);
+  for (let i = 0; i < SKID_CAP; i++) {
+    _skids[i] = { active: false, x0: 0, y0: 0, x1: 0, y1: 0, life: 0, max: 7.0, alpha: 0.45 };
+  }
+  let _skidHead = 0;
+  let _skidCount = 0;
+
+  const _carVfx = new Array(CAR_VFX_CAP);
+  for (let i = 0; i < CAR_VFX_CAP; i++) {
+    _carVfx[i] = { key: null, seen: 0, lastGear: -1, lastBrk: 0, popTimer: 0, hasSkidPrev: false, rlx: 0, rly: 0, rrx: 0, rry: 0 };
+  }
+  let _vfxFrame = 0;
+  let _vfxRng = null;
   let _tileHits = 0;
   let _tileMisses = 0;
   let _modeBEnabled = true;
@@ -485,7 +513,7 @@
     _boundKey = key;
     _tileCache.clear();
     _sceneProps = [];
-    _particles = [];
+    _resetVfxPools();
 
     const pts = trk.pts;
     const n = pts.length;
@@ -1303,76 +1331,430 @@
     return true;
   }
 
-  /** Step & draw batched tire smoke and wet spray (1 path per kind). */
-  function _stepAndDrawBatchedParticles(ctx, cam, cars, paused) {
+  function _resetVfxPools() {
+    for (let i = 0; i < PARTICLE_CAP; i++) _particles[i].active = false;
+    _particleHead = 0;
+    _particleCount = 0;
+    for (let i = 0; i < SKID_CAP; i++) _skids[i].active = false;
+    _skidHead = 0;
+    _skidCount = 0;
+    for (let i = 0; i < CAR_VFX_CAP; i++) {
+      const s = _carVfx[i];
+      s.key = null;
+      s.seen = 0;
+      s.lastGear = -1;
+      s.lastBrk = 0;
+      s.popTimer = 0;
+      s.hasSkidPrev = false;
+    }
+    _vfxFrame = 0;
+    _vfxRng = _mulberry32(0x5a17c3d1);
+  }
+
+  function _spawnParticle(kind, x, y, z, vx, vy, vz, max, size) {
+    const p = _particles[_particleHead];
+    if (!p.active) _particleCount++;
+    p.active = true;
+    p.kind = kind;
+    p.x = x;
+    p.y = y;
+    p.z = z;
+    p.vx = vx;
+    p.vy = vy;
+    p.vz = vz;
+    p.life = 0;
+    p.max = max;
+    p.size = size;
+    _particleHead = (_particleHead + 1) % PARTICLE_CAP;
+  }
+
+  function _spawnSkid(x0, y0, x1, y1, alpha) {
+    const s = _skids[_skidHead];
+    if (!s.active) _skidCount++;
+    s.active = true;
+    s.x0 = x0;
+    s.y0 = y0;
+    s.x1 = x1;
+    s.y1 = y1;
+    s.life = 0;
+    s.max = 7.0;
+    s.alpha = alpha;
+    _skidHead = (_skidHead + 1) % SKID_CAP;
+  }
+
+  function _getCarVfxSlot(car, fallbackIdx) {
+    const key = car.id != null ? car.id : (car.pos != null ? car.pos : (car.name || fallbackIdx));
+    let freeSlot = null;
+    let oldestSlot = _carVfx[0];
+    for (let i = 0; i < CAR_VFX_CAP; i++) {
+      const s = _carVfx[i];
+      if (s.key === key) {
+        s.seen = _vfxFrame;
+        return s;
+      }
+      if (s.key === null && !freeSlot) freeSlot = s;
+      if (s.seen < oldestSlot.seen) oldestSlot = s;
+    }
+    const dst = freeSlot || oldestSlot;
+    dst.key = key;
+    dst.seen = _vfxFrame;
+    dst.lastGear = -1;
+    dst.lastBrk = 0;
+    dst.popTimer = 0;
+    dst.hasSkidPrev = false;
+    return dst;
+  }
+
+  function _findCarVfxSlot(car, fallbackIdx) {
+    const key = car.id != null ? car.id : (car.pos != null ? car.pos : (car.name || fallbackIdx));
+    for (let i = 0; i < CAR_VFX_CAP; i++) {
+      if (_carVfx[i].key === key) return _carVfx[i];
+    }
+    return null;
+  }
+
+  /** Step zero-alloc particle, skidmark, and car VFX cue pools (frozen when paused). */
+  function _stepVfx(cars, paused) {
+    if (paused) return;
+    if (!_vfxRng) _vfxRng = _mulberry32(0x5a17c3d1);
     const wx = _getWX();
     const wet = wx ? (wx.wet || 0) : 0;
-    if (!paused) {
-      if (cars && _particles.length < 280) {
-        for (let i = 0; i < cars.length; i++) {
-          const car = cars[i];
-          const brk = typeof car.brk === 'number' ? car.brk : car.brk ? 1 : 0;
-          if (wet > 0.12 && Math.random() < 0.32) {
-            _particles.push({
-              x: car.x - Math.cos(car.hd) * 1.9,
-              y: car.y - Math.sin(car.hd) * 1.9,
-              vx: -Math.cos(car.hd) * 3.2,
-              vy: -Math.sin(car.hd) * 3.2,
-              life: 0,
-              max: 0.36,
-              kind: 'spray',
-            });
-          } else if (brk > 0.55 && Math.random() < 0.35) {
-            _particles.push({
-              x: car.x - Math.cos(car.hd) * 1.8,
-              y: car.y - Math.sin(car.hd) * 1.8,
-              vx: (Math.random() - 0.5) * 1.2,
-              vy: (Math.random() - 0.5) * 1.2,
-              life: 0,
-              max: 0.45,
-              kind: 'smoke',
+    const dt = 1 / 60;
+    _vfxFrame++;
+
+    if (_skidCount > 0) {
+      for (let i = 0; i < SKID_CAP; i++) {
+        const s = _skids[i];
+        if (!s.active) continue;
+        s.life += dt;
+        if (s.life >= s.max) {
+          s.active = false;
+          _skidCount--;
+        }
+      }
+    }
+
+    if (_particleCount > 0) {
+      for (let i = 0; i < PARTICLE_CAP; i++) {
+        const p = _particles[i];
+        if (!p.active) continue;
+        p.life += dt;
+        if (p.life >= p.max) {
+          p.active = false;
+          _particleCount--;
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+      }
+    }
+
+    if (!cars) return;
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i];
+      const brk = typeof car.brk === 'number' ? car.brk : car.brk ? 1 : 0;
+      const slip = Math.abs(car.slip || 0);
+      const speed = car.speed != null ? car.speed : 22;
+      const offGravel = !!(car.offTrack || car.surface === 'gravel');
+      const fx = Math.cos(car.hd);
+      const fy = Math.sin(car.hd);
+      const rx = -fy;
+      const ry = fx;
+      const rearOff = (car.L || 4.4) * 0.34;
+      const halfTrack = (car.W || 1.85) * 0.40;
+      const rlx = car.x - fx * rearOff - rx * halfTrack;
+      const rly = car.y - fy * rearOff - ry * halfTrack;
+      const rrx = car.x - fx * rearOff + rx * halfTrack;
+      const rry = car.y - fy * rearOff + ry * halfTrack;
+
+      const slot = _getCarVfxSlot(car, i);
+      if (slot.popTimer > 0) slot.popTimer = Math.max(0, slot.popTimer - dt);
+      if (!car.electric) {
+        if (car.gear != null && slot.lastGear > 0 && car.gear > slot.lastGear) {
+          slot.popTimer = 0.14;
+        } else if (((slot.lastBrk > 0.55 && brk < 0.25) || (slot.lastBrk < 0.15 && brk > 0.65)) && speed > 14) {
+          slot.popTimer = 0.12;
+        }
+      }
+      if (car.gear != null) slot.lastGear = car.gear;
+      slot.lastBrk = brk;
+
+      // Twin rear-wheel skidmarks during heavy braking or high corner slip
+      const skidding = !offGravel && (brk > 0.55 || slip > 0.11);
+      if (skidding) {
+        if (slot.hasSkidPrev) {
+          const dx = rlx - slot.rlx;
+          const dy = rly - slot.rly;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0.04 && d2 < 64) {
+            const brkInt = brk > 0.55 ? (brk - 0.55) / 0.45 : 0;
+            const slipInt = slip > 0.11 ? (slip - 0.11) / 0.10 : 0;
+            const intensity = brkInt > slipInt ? brkInt : slipInt;
+            const alpha = (wet > 0.15 ? 0.22 : 0.34) + (intensity < 1 ? intensity : 1) * 0.22;
+            _spawnSkid(slot.rlx, slot.rly, rlx, rly, alpha);
+            _spawnSkid(slot.rrx, slot.rry, rrx, rry, alpha);
+            slot.rlx = rlx;
+            slot.rly = rly;
+            slot.rrx = rrx;
+            slot.rry = rry;
+          } else if (d2 >= 64) {
+            slot.rlx = rlx;
+            slot.rly = rly;
+            slot.rrx = rrx;
+            slot.rry = rry;
+          }
+        } else {
+          slot.hasSkidPrev = true;
+          slot.rlx = rlx;
+          slot.rly = rly;
+          slot.rrx = rrx;
+          slot.rry = rry;
+        }
+      } else {
+        slot.hasSkidPrev = false;
+      }
+
+      // Tan gravel dust puffs when off-asphalt / on gravel
+      if (offGravel && speed > 2 && _vfxRng() < 0.65) {
+        const side = _vfxRng() < 0.5 ? -1 : 1;
+        const wx0 = side < 0 ? rlx : rrx;
+        const wy0 = side < 0 ? rly : rry;
+        const kick = -(1.4 + Math.min(4.0, speed * 0.12));
+        _spawnParticle(
+          PK_DUST,
+          wx0,
+          wy0,
+          0.25,
+          fx * kick + rx * side * (0.6 + _vfxRng() * 0.9),
+          fy * kick + ry * side * (0.6 + _vfxRng() * 0.9),
+          1.3 + _vfxRng() * 0.8,
+          0.55 + _vfxRng() * 0.25,
+          1.15 + Math.min(0.6, speed * 0.015)
+        );
+      }
+
+      // Speed-scaled wet rooster-tail spray behind rear tires when wet > 0.10
+      if (wet > 0.10 && speed > 4) {
+        const vNorm = Math.min(1, Math.max(0, (speed - 4) / 56));
+        const sprayProb = (0.18 + 0.52 * vNorm) * Math.min(1, 0.45 + wet * 0.85);
+        if (_vfxRng() < sprayProb) {
+          const side = _vfxRng() < 0.5 ? -1 : 1;
+          const wx0 = side < 0 ? rlx : rrx;
+          const wy0 = side < 0 ? rly : rry;
+          const eject = -(2.4 + vNorm * 6.5);
+          _spawnParticle(
+            PK_SPRAY,
+            wx0 - fx * 0.35,
+            wy0 - fy * 0.35,
+            0.30,
+            fx * eject + rx * side * (0.35 + _vfxRng() * 0.75),
+            fy * eject + ry * side * (0.35 + _vfxRng() * 0.75),
+            1.2 + vNorm * 2.4,
+            0.30 + vNorm * 0.22,
+            0.90 + vNorm * 0.85
+          );
+        }
+      }
+
+      // Tire smoke on heavy braking or high corner slip
+      if (!offGravel && (brk > 0.55 || slip > 0.11)) {
+        const smokeProb = brk > 0.55 ? 0.48 : 0.38;
+        if (_vfxRng() < smokeProb) {
+          const useL = _vfxRng() < 0.5;
+          const wx0 = useL ? rlx : rrx;
+          const wy0 = useL ? rly : rry;
+          _spawnParticle(
+            PK_SMOKE,
+            wx0,
+            wy0,
+            0.25,
+            (_vfxRng() - 0.5) * 1.4 - fx * 0.8,
+            (_vfxRng() - 0.5) * 1.4 - fy * 0.8,
+            1.1 + _vfxRng() * 0.7,
+            0.48 + _vfxRng() * 0.22,
+            1.05 + (brk > 0.75 || slip > 0.15 ? 0.35 : 0)
+          );
+        }
+      }
+    }
+  }
+
+  /** Draw persistent fading twin skidmarks on the asphalt under cars (3 batched tiers, zero allocs). */
+  function _drawSkids(ctx, cam) {
+    if (_skidCount === 0) return;
+    ctx.save();
+    ctx.setTransform(_base.multiply(_worldMatrix(cam)));
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 0.28;
+
+    const styles = ['rgba(14, 16, 22, 0.44)', 'rgba(14, 16, 22, 0.26)', 'rgba(14, 16, 22, 0.12)'];
+    for (let tier = 0; tier < 3; tier++) {
+      const tMin = tier * (7.0 / 3);
+      const tMax = (tier + 1) * (7.0 / 3);
+      ctx.strokeStyle = styles[tier];
+      ctx.beginPath();
+      for (let i = 0; i < SKID_CAP; i++) {
+        const s = _skids[i];
+        if (!s.active || s.life < tMin || s.life >= tMax) continue;
+        ctx.moveTo(s.x0, s.y0);
+        ctx.lineTo(s.x1, s.y1);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** Draw per-car exhaust shift/overrun pop and night/sunset cherry-red brake-rotor glint. */
+  function _drawCarVfxCues(ctx, cam, car, fallbackIdx, tod, nightGlowOps) {
+    const fx = Math.cos(car.hd);
+    const fy = Math.sin(car.hd);
+    const rx = -fy;
+    const ry = fx;
+    const halfL = (car.L || 4.4) * 0.5;
+    const halfW = (car.W || 1.85) * 0.44;
+    const brk = typeof car.brk === 'number' ? car.brk : car.brk ? 1 : 0;
+
+    // 1. Exhaust pop behind rear diffuser on gear upshifts / overrun
+    const slot = _findCarVfxSlot(car, fallbackIdx);
+    if (slot && slot.popTimer > 0) {
+      const frac = Math.min(1, slot.popTimer / 0.14);
+      const ex = car.x - fx * (halfL + 0.12);
+      const ey = car.y - fy * (halfL + 0.12);
+      const ep = _project(cam, ex, ey, 0.34);
+      const sz = Math.max(3, Math.round((0.26 + 0.16 * frac) * cam.scale));
+      const x0 = Math.round(ep.sx - sz * 0.5);
+      const y0 = Math.round(ep.sy - sz * 0.5);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(x0, y0, sz, sz);
+      const mid = Math.max(2, sz - 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(Math.round(ep.sx - mid * 0.5), Math.round(ep.sy - mid * 0.5), mid, mid);
+      const core = Math.max(1, sz - 4);
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(Math.round(ep.sx - core * 0.5), Math.round(ep.sy - core * 0.5), core, core);
+      if (tod === 'night' || tod === 'sunset') {
+        const gSz = sz + 4;
+        const gx = Math.round(ep.sx - gSz * 0.5);
+        const gy = Math.round(ep.sy - gSz * 0.5);
+        nightGlowOps.push(() => {
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.55)';
+          ctx.fillRect(gx, gy, gSz, gSz);
+        });
+      }
+    }
+
+    // 2. Subtle warm cherry-red brake-rotor glint during heavy braking at night/sunset
+    if ((tod === 'night' || tod === 'sunset') && brk > 0.55) {
+      const fOff = halfL * 0.62;
+      const rOff = -halfL * 0.66;
+      const rSz = Math.max(2, Math.round(0.14 * cam.scale));
+      const cSz = Math.max(1, rSz - 1);
+      const alpha = tod === 'night' ? 0.82 : 0.55;
+      const rotorStyle = 'rgba(220, 38, 38, ' + alpha + ')';
+      const coreStyle = 'rgba(255, 118, 84, ' + alpha + ')';
+      for (let axle = 0; axle < 2; axle++) {
+        const aOff = axle === 0 ? fOff : rOff;
+        for (let side = -1; side <= 1; side += 2) {
+          const wx = car.x + fx * aOff + rx * side * halfW;
+          const wy = car.y + fy * aOff + ry * side * halfW;
+          const wp = _project(cam, wx, wy, 0.28);
+          const rx0 = Math.round(wp.sx - rSz * 0.5);
+          const ry0 = Math.round(wp.sy - rSz * 0.5);
+          ctx.fillStyle = rotorStyle;
+          ctx.fillRect(rx0, ry0, rSz, rSz);
+          ctx.fillStyle = coreStyle;
+          ctx.fillRect(rx0, ry0, cSz, cSz);
+          if (axle === 0 && tod === 'night') {
+            const gSz = rSz + 2;
+            const gx = rx0 - 1;
+            const gy = ry0 - 1;
+            nightGlowOps.push(() => {
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.34)';
+              ctx.fillRect(gx, gy, gSz, gSz);
             });
           }
         }
       }
+    }
+  }
 
-      const dt = 1 / 60;
-      for (let i = _particles.length - 1; i >= 0; i--) {
-        const p = _particles[i];
-        p.life += dt;
-        if (p.life >= p.max) { _particles.splice(i, 1); continue; }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
+  /** Draw batched 3-tone expanding 8-bit pixel puffs (smoke, wet spray, gravel dust; zero allocs). */
+  function _drawBatchedParticles(ctx, cam) {
+    if (_particleCount === 0) return;
+    const scaleK = cam.scale / 12;
+    const hasRoll = !!cam.roll;
+    const rc = hasRoll ? Math.cos(cam.roll) : 1;
+    const rs = hasRoll ? Math.sin(cam.roll) : 0;
+
+    for (let i = 0; i < PARTICLE_CAP; i++) {
+      const p = _particles[i];
+      if (!p.active) continue;
+      const dx = p.x - cam.ox;
+      const dy = p.y - cam.oy;
+      const px = (dx * cam.lx + dy * cam.ly) * cam.scale;
+      const py = -(dx * cam.fx + dy * cam.fy) * cam.scale * cam.pitch - p.z * cam.lift;
+      if (hasRoll) {
+        _projX[i] = cam.cx + px * rc - py * rs;
+        _projY[i] = cam.cy + px * rs + py * rc;
+      } else {
+        _projX[i] = cam.cx + px;
+        _projY[i] = cam.cy + py;
       }
+      const age = p.life / p.max;
+      const rawSz = (2.2 + age * 4.4) * p.size * scaleK;
+      _projSz[i] = rawSz < 2 ? 2 : (rawSz > 18 ? 18 : Math.round(rawSz));
     }
 
-    if (_particles.length === 0) return;
     ctx.save();
     ctx.setTransform(_base);
 
-    ctx.fillStyle = 'rgba(218, 224, 236, 0.44)';
-    ctx.beginPath();
-    for (let i = 0; i < _particles.length; i++) {
-      const p = _particles[i];
-      if (p.kind !== 'smoke') continue;
-      const pr = _project(cam, p.x, p.y, 0.4 + p.life * 1.2);
-      const sz = Math.max(1, Math.round((1.8 + p.life * 2.4) * (cam.scale / 6)));
-      ctx.rect(Math.round(pr.sx - sz * 0.5), Math.round(pr.sy - sz * 0.5), sz, sz);
-    }
-    ctx.fill();
-
-    if (wet > 0.08) {
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.40)';
+    const drawKind3Tone = (kind, rimCol, midCol, coreCol) => {
+      // Pass 1: dark outer rim
+      ctx.fillStyle = rimCol;
       ctx.beginPath();
-      for (let i = 0; i < _particles.length; i++) {
+      for (let i = 0; i < PARTICLE_CAP; i++) {
         const p = _particles[i];
-        if (p.kind !== 'spray') continue;
-        const pr = _project(cam, p.x, p.y, 0.45 + p.life * 1.5);
-        const sz = Math.max(1, Math.round(1.7 * (cam.scale / 6)));
-        ctx.rect(Math.round(pr.sx), Math.round(pr.sy), sz, sz);
+        if (!p.active || p.kind !== kind) continue;
+        const sz = _projSz[i];
+        ctx.rect(Math.round(_projX[i] - sz * 0.5), Math.round(_projY[i] - sz * 0.5), sz, sz);
       }
       ctx.fill();
-    }
+
+      // Pass 2: mid body tone
+      ctx.fillStyle = midCol;
+      ctx.beginPath();
+      for (let i = 0; i < PARTICLE_CAP; i++) {
+        const p = _particles[i];
+        if (!p.active || p.kind !== kind) continue;
+        const sz = _projSz[i];
+        if (sz < 3) continue;
+        const m = sz - 2;
+        ctx.rect(Math.round(_projX[i] - m * 0.5), Math.round(_projY[i] - m * 0.5), m, m);
+      }
+      ctx.fill();
+
+      // Pass 3: top-left bright 8-bit highlight core
+      ctx.fillStyle = coreCol;
+      ctx.beginPath();
+      for (let i = 0; i < PARTICLE_CAP; i++) {
+        const p = _particles[i];
+        if (!p.active || p.kind !== kind) continue;
+        const sz = _projSz[i];
+        if (sz < 4) continue;
+        const c = Math.max(1, (sz - 2) >> 1);
+        const x0 = Math.round(_projX[i] - sz * 0.5) + 1;
+        const y0 = Math.round(_projY[i] - sz * 0.5) + 1;
+        ctx.rect(x0, y0, c, c);
+      }
+      ctx.fill();
+    };
+
+    drawKind3Tone(PK_SMOKE, 'rgba(98, 108, 126, 0.42)', 'rgba(176, 186, 202, 0.50)', 'rgba(234, 240, 248, 0.58)');
+    drawKind3Tone(PK_SPRAY, 'rgba(84, 134, 172, 0.36)', 'rgba(164, 212, 242, 0.46)', 'rgba(228, 246, 255, 0.58)');
+    drawKind3Tone(PK_DUST,  'rgba(116, 94, 66, 0.44)',  'rgba(178, 152, 114, 0.52)', 'rgba(226, 208, 172, 0.58)');
     ctx.restore();
   }
 
@@ -1396,6 +1778,15 @@
     }
     opts = opts || {};
     const tod = _getTOD();
+    const wx = _getWX();
+    const isWet = !!(wx && ((wx.wet || 0) > 0.12 || (wx.rain || 0) > 0.05));
+    const paused = opts.paused != null ? !!opts.paused :
+      (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
+      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
+    const cars = opts.cars || [];
+
+    // Step zero-alloc VFX pools (particles, persistent skidmarks, exhaust pops) before drawing
+    _stepVfx(cars, paused);
 
     g.save();
     g.setTransform(_base);
@@ -1418,8 +1809,11 @@
       b.drawLimits(g, cam, opts);
     }
 
+    // 2b. Persistent fading twin rear-wheel skidmarks on asphalt under cars
+    _drawSkids(g, cam);
+
     // 3. Pre-car asphalt lighting (twin headlamp beams + red tarmac brake wash)
-    const cars = opts.cars || [];
+    g.setTransform(_base);
     for (let i = 0; i < cars.length; i++) {
       const car = cars[i];
       const handled = typeof drawStackedCarLights === 'function' && drawStackedCarLights(g, cam, car);
@@ -1433,7 +1827,7 @@
     for (let i = 0; i < cars.length; i++) {
       const pr = _project(cam, cars[i].x, cars[i].y, 0);
       if (pr.sx < -90 || pr.sx > cam.W + 90 || pr.sy < -90 || pr.sy > cam.H + 90) continue;
-      drawList.push({ sy: pr.sy, kind: 'car', car: cars[i], pr });
+      drawList.push({ sy: pr.sy, kind: 'car', car: cars[i], carIdx: i, pr });
     }
     if (_modeBEnabled) {
       for (let i = 0; i < _sceneProps.length; i++) {
@@ -1452,11 +1846,6 @@
     drawList.sort((a, bItem) => a.sy - bItem.sy);
 
     const nightGlowOps = [];
-    const wx = _getWX();
-    const isWet = !!(wx && ((wx.wet || 0) > 0.12 || (wx.rain || 0) > 0.05));
-    const paused = opts.paused != null ? !!opts.paused :
-      (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
-      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
     const flagNow = paused ? 0 : (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.009;
 
     for (let i = 0; i < drawList.length; i++) {
@@ -1466,6 +1855,7 @@
         if (!usedStack && b && b.drawCar) {
           b.drawCar(g, cam, item.car);
         }
+        _drawCarVfxCues(g, cam, item.car, item.carIdx, tod, nightGlowOps);
       } else if (item.kind === 'prop') {
         const prop = item.prop;
         const atl = atlases[prop.kind];
@@ -1617,8 +2007,8 @@
       }
     }
 
-    // 5. Batched smoke & wet spray particles (frozen while replay/race is paused)
-    _stepAndDrawBatchedParticles(g, cam, cars, paused);
+    // 5. Batched 3-tone pixel puffs (smoke, wet rooster-tail spray, gravel dust)
+    _drawBatchedParticles(g, cam);
 
     // 6. Time-of-day atmospheric grading + additive night prop glow
     g.setTransform(_base);
@@ -1636,7 +2026,7 @@
       g.restore();
     }
 
-    if (b && b.drawAtmosphere) b.drawAtmosphere(g, cam);
+    if (b && b.drawAtmosphere) b.drawAtmosphere(g, cam, paused);
     g.restore();
 
     ctx.save();
@@ -1650,14 +2040,23 @@
   window.sceneChaseV2 = sceneChaseV2;
   window.scenePaintV2 = scenePaintV2;
   window.sceneV2Stats = function () {
+    let p0 = null;
+    for (let i = 0; i < PARTICLE_CAP; i++) {
+      const p = _particles[i];
+      if (p.active) {
+        p0 = { x: p.x, y: p.y, life: p.life };
+        break;
+      }
+    }
     return {
       modeB: _modeBEnabled,
       tilesCached: _tileCache.size,
       tileHits: _tileHits,
       tileMisses: _tileMisses,
       propsPlaced: _sceneProps.length,
-      particles: _particles.length,
-      particle0: _particles.length ? { x: _particles[0].x, y: _particles[0].y, life: _particles[0].life } : null,
+      particles: _particleCount,
+      skids: _skidCount,
+      particle0: p0,
     };
   };
   window.sceneSetModeB = function (on) {

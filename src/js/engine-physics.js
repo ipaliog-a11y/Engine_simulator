@@ -423,7 +423,8 @@ function creviceEta(cr){
 function sparkGrossImep(rpm,map,ve){
   const e=engine,st=e.stoichAFR||14.7;
   const x=egrRate(rpm,map),air=map*1e5/(287*(effIAT(map,rpm)+273.15))*ve*(1-x);   // kg of trapped air per m3 swept (less the EGR)
-  const eta=REAL_TO_FUELAIR*(1-Math.pow(Math.max(1.5,e.compression),1-GAMMA_FA))*wallImepFactor(rpm,x)*(e.ports?1:creviceEta(e.compression));
+  const cr=crAt(rpm,map);   // the ratio at this point: the build's own, or VC-T's (crAt)
+  const eta=REAL_TO_FUELAIR*(1-Math.pow(Math.max(1.5,cr),1-GAMMA_FA))*wallImepFactor(rpm,x)*(e.ports?1:creviceEta(cr));
   return eta*e.typeImep*air/st*(e.fuelLHV||44)*1e6*sparkMixture(curAFR(rpm,map)/st)/1e5;   // bar
 }
 function tempFactors(coolant,oil){
@@ -486,7 +487,7 @@ function endGasTrace(rpm,map,ca50,retard){
 }
 function endGasIntegral(rpm,map,ca50,retard){return endGasTrace(rpm,map,ca50,retard).I;}
 function endGasTraceAt(rpm,map,ca50){
-  const e=engine,cr=Math.max(1.5,e.compression),R=287,g=1.30,cv=R/(g-1),k=(1.35-1)/1.35;
+  const e=engine,cr=Math.max(1.5,_crTrace!=null?_crTrace:e.compression),R=287,g=1.30,cv=R/(g-1),k=(1.35-1)/1.35;
   const st=e.stoichAFR||14.7,lam=curAFR(rpm,map)/st,xEgr=egrRate(rpm,map);
   // Cooled EGR dilutes the trapped charge by (1 - xEgr) (Heywood §9.3, §9.6), lowering bulk burn
   // temperature and pressure and holding off end-gas autoignition.
@@ -642,15 +643,52 @@ function cylTraceAt(rpm,map,adv){
   const e=engine;
   if(e.ci||e.ports)return {I:0,Ipre:0,pMax:ciPortedPmax(rpm,map,adv)};
   if(!_knockCache||_knockCache.score!==e.score)_knockCache={score:e.score,m:new Map()};
-  const lam=curAFR(rpm,map)/(e.stoichAFR||14.7),tc=Math.round(state.coolant!=null?state.coolant:90);
-  const key=Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+adv.toFixed(2)+'|'+effIAT(map,rpm).toFixed(1)+'|'+lam.toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
+  const lam=curAFR(rpm,map)/(e.stoichAFR||14.7),tc=Math.round(state.coolant!=null?state.coolant:90),cr=crAt(rpm,map);
+  const key=cr.toFixed(2)+'|'+Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+adv.toFixed(2)+'|'+effIAT(map,rpm).toFixed(1)+'|'+lam.toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
   let tr=_knockCache.m.get(key);
   if(tr==null){
-    tr=endGasTrace(rpm,map,knockCa50(rpm,map,adv),mbtAdvance(rpm,map)-adv);
+    const prev=_crTrace;_crTrace=cr;
+    try{tr=endGasTrace(rpm,map,knockCa50(rpm,map,adv),mbtAdvance(rpm,map)-adv);}finally{_crTrace=prev;}
     if(_knockCache.m.size>20000)_knockCache.m.clear();
     _knockCache.m.set(key,tr);
   }
   return tr;
+}
+// ---- Variable compression, VC-T (build 484) ----
+// Nissan's VC-T multi-link moves the piston's top dead centre, so the compression ratio runs continuously from 14:1 at
+// light load, for thermal efficiency, to 8:1 at full boost, for torque (Kiga, Moteki & Kojima, "The New Nissan
+// VC-Turbo with Variable Compression Ratio", MTZ worldwide 78(10), 2017; Nissan, "Development of a New 2L Gasoline
+// VC-Turbo Engine with the World's First Variable Compression Ratio Technology", TRID 1560784). No CR-vs-load table is
+// published, so none is copied here: the ratio follows the rule the schedule serves, the HIGHEST ratio whose end gas
+// survives best-torque spark (the knock trace at MBT within KNOCK_TARGET), solved on this model's own trace. Where even
+// the lowest ratio knocks, the spark retards from there as on any engine.
+// The span is a clearance volume: 14:1 -> 8:1 adds Vd x (1/7 - 1/13) = 0.066 Vd above the piston. A custom build's
+// VC-T adds the same below its own (top) ratio, so 14:1 reaches 8:1 and 11:1 reaches 6.9:1.
+// Still read at the top ratio: the residual in the VE, the wall heat, the trapped fraction and the spark-phasing work.
+const VCR_DVC=1/7-1/13;
+const vcrMin=cr=>1+1/(1/(Math.max(1.5,cr)-1)+VCR_DVC);
+let _crTrace=null,_vcrSolving=false;
+function crAt(rpm,map){
+  const e=engine;
+  if(_vcrSolving)return _crTrace!=null?_crTrace:e.compression;
+  if(!e.vcr||e.ci||e.ports||!(e.compression>1))return e.compression;
+  if(!_knockCache||_knockCache.score!==e.score)_knockCache={score:e.score,m:new Map()};
+  const tc=Math.round(state.coolant!=null?state.coolant:90);
+  const key='V|'+Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+effIAT(map,rpm).toFixed(1)+'|'+(curAFR(rpm,map)/(e.stoichAFR||14.7)).toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
+  const hit=_knockCache.m.get(key);if(hit!=null)return hit;
+  const prev=_crTrace;_vcrSolving=true;
+  let cr;
+  try{
+    const ca=knockCa50(rpm,map,mbtAdvance(rpm,map)),n4=nitrousImep()*4;
+    const ok=c=>{_crTrace=c;return KNOCK_TARGET*endGasTrace(rpm,map,ca,0).I+n4<=KNOCK_TARGET;};
+    let hi=e.compression,lo=vcrMin(hi);
+    if(ok(hi))cr=hi;
+    else if(!ok(lo))cr=lo;
+    else{for(let i=0;i<7;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}cr=lo;}   // to ~0.05 of a ratio
+  }finally{_crTrace=prev;_vcrSolving=false;}
+  if(_knockCache.m.size>20000)_knockCache.m.clear();
+  _knockCache.m.set(key,cr);
+  return cr;
 }
 function knockAt(rpm,map,adv){
   const e=engine;
