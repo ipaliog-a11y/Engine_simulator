@@ -654,7 +654,7 @@ function cylTraceAt(rpm,map,adv){
   }
   return tr;
 }
-// ---- Variable compression, VC-T (build 480) ----
+// ---- Variable compression, VC-T (build 484) ----
 // Nissan's VC-T multi-link moves the piston's top dead centre, so the compression ratio runs continuously from 14:1 at
 // light load, for thermal efficiency, to 8:1 at full boost, for torque (Kiga, Moteki & Kojima, "The New Nissan
 // VC-Turbo with Variable Compression Ratio", MTZ worldwide 78(10), 2017; Nissan, "Development of a New 2L Gasoline

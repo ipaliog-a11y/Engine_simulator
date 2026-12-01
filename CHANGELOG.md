@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Variable compression (Nissan VC-T) on the KR15DDT, and as an optional part (build 480)
+### Variable compression (Nissan VC-T) on the KR15DDT, and as an optional part (build 484)
 
 `plans/v1-scope.md` item 7 (E8).
 
@@ -37,6 +37,44 @@ they are accurate about *what* shipped but not about the day it shipped.
 - **Still open**: the residual in the VE, the wall heat, the trapped fraction and the spark-phasing work are still read
   at the top ratio. The part has no added mass or cost, because no sourced figure was found. At 5000 rpm on 0.4 bar the
   model finds no knock at 14:1, so the KR15DDT never reaches 8:1 on its stock boost.
+
+### Zero-alloc multi-phase 2D racing VFX, persistent skidmarks, and diagonal rain (build 483)
+
+- **Zero-alloc ring buffers & persistent skidmarks**: replaced per-frame array allocations and `Math.random()` in `src/js/track-scene-v2.js` with pre-allocated fixed-size ring buffers (`_particles` pool of 320, `_skids` pool of 480, `_carVfx` pool of 24) and a deterministic `_mulberry32` RNG. Heavy braking (`brk > 0.55`) and high corner slip (`|slip| > 0.11`) now lay twin rear-wheel skidmarks directly on the asphalt under cars, fading over ~7 s and freezing cleanly when paused.
+- **Layered 3-tone pixel puffs & car VFX cues**: upgraded particles to 3-tone expanding 8-bit pixel puffs (dark rim, mid body, top-left highlight) for tire smoke, speed-scaled wet rooster-tail spray (`wet > 0.10`), and tan gravel dust (`offTrack` / `surface === 'gravel'`). Added brief orange/yellow exhaust pops behind the rear diffuser on gear upshifts (`gear` passed from `src/js/track-view.js`, stable entrant `id` from `src/js/race-tab.js`) and brake overrun, plus warm cherry-red brake-rotor glints at night/sunset.
+- **True diagonal rain**: upgraded `drawRain` in `src/js/track-scene.js` to a pre-allocated seeded non-lattice drop table across 3 depth layers whose travel velocity `(-vx, +vy)` matches each streak's diagonal slant `(-dx, +dy)`, batched per layer and frozen when paused. Pure Canvas 2D with zero physics changes.
+
+### Motorsport prop kit, braking boards, floodlight towers, and truss start gantry (build 482)
+
+- **Braking boards, floodlight towers, & marshal posts**: baked 3D sprite-stacked atlases in `src/js/track-scene-v2.js` for `150 / 100 / 50` m braking boards (3/2/1 bold bars for distance legibility, placed on the outer approach before heavy corners with `|curv| > 0.028`), tall `floodlight` towers with night emissive lamp heads along the pit straight and key bends, and orange/white `marshal` booths near sharp apexes with an animated waving flag (green in dry conditions, yellow when wet/raining), all checked clear of track segments.
+- **Outer Armco barriers & truss start/finish gantry**: baked continuous metallic Armco W-beam rails with steel support posts along the outer edge of corner gravel traps in `_getOrBakeWorldTile`, and upgraded the start/finish overhead gantry in `scenePaintV2` to a pixel-art Pratt/Warren truss bridge with 5 race start light pods and night/sunset emissive glow. Pure Canvas 2D with zero physics changes.
+
+### Track surface materiality, corner gravel traps, and per-track biomes (build 481)
+
+- **Per-track biomes & turf detail**: `_getOrBakeWorldTile` now derives deterministic biome palettes from `trk.label`
+  (dark Eifel forest for Nordschleife, warm southern turf for Cape Speedway, crisp stadium turf for Riverside GP,
+  and club greens for Ashdown Park / default), with cross-mowed turf bands, infield variation patches, pixel grain,
+  and a pit service tarmac apron behind the pit building area near station 0.
+- **Corner gravel traps & clipped asphalt materiality**: painted raked outer gravel traps (`w/2 + 2.8 m` to `8.4 m`
+  on bends with `|curv| > 0.026`, matching `SCENE_TRAP`), deterministic asphalt aggregate speckles, apex-following
+  rubber groove, twin braking-zone rubber tracks approaching heavy corners, off-line corner marbles, staggered
+  starting grid boxes behind the start/finish line, subtle grade shading where `p.z` is present, and wet specular
+  puddles when `wet > 0.12`. Everything bakes once per `120 m` tile with zero per-frame or physics impact.
+
+### Crisp 1:1 track rendering, physics-driven car dynamics, and procedural 3D fallback (build 480)
+
+- **Higher-res Mode B rendering & 1:1 car-to-track scale**: raised Mode B's internal buffer cap from `480` to `960 px`
+  on desktop (`560 px` on phones `<= 640 px`) and world tiles from `4` to `6 px/m` (`120 m` tiles, LRU 20). Set
+  close/mid `visualBoost` to `1.00×` (true physical scale against the 7.6–14 m track widths) and brought default close
+  camera scales to `18.5` (Track / single-car Race) and `13.0` (Race pack) so the 22–26 slice car strips draw at
+  ~75–90 crisp pixels instead of ~24–36.
+- **Physics-driven car motion & overtake heading**: piped solved `latG`, `longG`, `speed`, and corner slip into
+  `car-stacks.js` for subtle slice-stack body roll, brake dive/accel squat, and yaw slip (lights stay synced to the
+  rolled/pitched body). In Race mode, passing cars now rotate their nose and front wheels into the lateral pass
+  velocity (`dPassF`) instead of sliding sideways.
+- **Procedural 3D fallback**: unsheeted, custom, and EV cars now render with a cached 10-slice procedural voxel stack
+  sized from `CAR_DIMS` + car paint instead of flat 2D rectangles.
+- **Plan & physics**: saved the 5-build roadmap in `plans/track-graphics-upgrade.md`. No physics or solver code changed.
 
 ### The exhaust's pumping work read at the engine's load, and an untouched VE cell kept exact (build 479)
 

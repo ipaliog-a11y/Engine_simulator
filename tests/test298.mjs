@@ -1,4 +1,4 @@
-// Variable compression, Nissan VC-T (build 480).
+// Variable compression, Nissan VC-T (build 484).
 //
 // WHY THIS EXISTS. The KR15DDT runs 14:1 at light load and down to 8:1 under boost (Nissan); the model held it at a
 // fixed 12:1. The VC-T part picks, at each point, the highest ratio whose end gas survives best-torque spark. What
