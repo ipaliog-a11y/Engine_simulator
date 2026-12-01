@@ -18,6 +18,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Track surface materiality, corner gravel traps, and per-track biomes (build 481)
+
+- **Per-track biomes & turf detail**: `_getOrBakeWorldTile` now derives deterministic biome palettes from `trk.label`
+  (dark Eifel forest for Nordschleife, warm southern turf for Cape Speedway, crisp stadium turf for Riverside GP,
+  and club greens for Ashdown Park / default), with cross-mowed turf bands, infield variation patches, pixel grain,
+  and a pit service tarmac apron behind the pit building area near station 0.
+- **Corner gravel traps & clipped asphalt materiality**: painted raked outer gravel traps (`w/2 + 2.8 m` to `8.4 m`
+  on bends with `|curv| > 0.026`, matching `SCENE_TRAP`), deterministic asphalt aggregate speckles, apex-following
+  rubber groove, twin braking-zone rubber tracks approaching heavy corners, off-line corner marbles, staggered
+  starting grid boxes behind the start/finish line, subtle grade shading where `p.z` is present, and wet specular
+  puddles when `wet > 0.12`. Everything bakes once per `120 m` tile with zero per-frame or physics impact.
+
 ### Crisp 1:1 track rendering, physics-driven car dynamics, and procedural 3D fallback (build 480)
 
 - **Higher-res Mode B rendering & 1:1 car-to-track scale**: raised Mode B's internal buffer cap from `480` to `960 px`
