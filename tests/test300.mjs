@@ -1,4 +1,4 @@
-// WHY THIS EXISTS (build 480): the sweep for absurd builds (plans/v1-scope.md item 9).
+// WHY THIS EXISTS (build 483): the sweep for absurd builds (plans/v1-scope.md item 9).
 // Every other test drives a real or archetype engine. Nothing drove the designs a player can make by turning every
 // knob at once: a one-cylinder 2.5-bar two-stroke on water-methanol with an MGU-H in a kei body. This test makes such
 // designs from a fixed seed (so a failure names the seed and replays exactly) and runs each through every simulator:
@@ -33,11 +33,11 @@ const fails = [];
 const NEW_PARTS = { edWaterMeth: v => v !== 'none', edETurbo: v => v !== 'none', edPartFilter: v => v === 'yes',
   edStartStop: v => v === 'yes', edCylDeact: v => v === 'yes', edDrySump: v => v === 'dry' };
 const FORCE_ON = { edWaterMeth: 'wm50', edETurbo: 'mguh', edPartFilter: 'yes', edStartStop: 'yes', edCylDeact: 'yes', edDrySump: 'dry' };
-// A known gap, named for the owner (build 480): a compound turbo's two-stage balance (compoundNet) takes ~12 s per 0-100
+// A known gap, named for the owner (build 483): a compound turbo's two-stage balance (compoundNet) takes ~12 s per 0-100
 // run and ~100 s per race model, against ~0.5 s and ~2 s for any other charger. Its race and moose runs are skipped
 // here only to keep the sweep inside CI's time; every other check runs on it.
-const SLOW_KNOWN = { compound: 'compoundNet: 4 passes of a 30-step HP-stage bisection per point (reported in build 480)' };
-const VC_T_IDS = ['edVcr', 'edVCT', 'edVcT', 'edVarCR'];
+const SLOW_KNOWN = { compound: 'compoundNet: 4 passes of a 30-step HP-stage bisection per point (reported in build 483)' };
+const VC_T_IDS = ['edVcr'];   // PR #440's control
 
 const out = await page.evaluate(({ N, SEED0, partIds, forceOn, slow }) => {
   // mulberry32: the generator the race uses, so a seed means the same thing everywhere
