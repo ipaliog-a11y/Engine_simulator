@@ -27,7 +27,7 @@ they are accurate about *what* shipped but not about the day it shipped.
   thermal efficiency under 60%, top speed within the gearing at the limiter and within peak power against drag, and
   0–100 and 100–0 no quicker than 2.5 g (a slick's peak friction is ~1.9). Each design also turns one newer part on in
   turn (water-methanol, MGU-H, particulate filter, start-stop, cylinder deactivation, dry sump), so all six are always
-  covered. VC-T's control (`edVcr`, PR #440) is already on the list and joins when it lands. About 2.5 minutes.
+  covered. VC-T's control (`edVcr`, PR #440) is already on the list and joins when it lands. About 3–5 minutes.
 - **Result**: 72 designs (seeds 1–72) pass. No NaN, Infinity, negative or impossible number in any simulator, so no
   physics change in this build.
 - **Left open, for the owner's ruling** (not folded in: both touch shared solvers):
