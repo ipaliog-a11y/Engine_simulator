@@ -1034,9 +1034,10 @@ function drawStackedCar(ctx, cam, car) {
     const wheelLen = Math.max(5, Math.round(h * 0.165)) * drawScale;
     const wheelThick = Math.max(2, Math.round(w * 0.145)) * drawScale;
 
-    // Ground shadow
+    // Ground shadow (lengthened at low-sun sunset)
+    const isSunset = _stackTod() === 'sunset';
     ctx.save();
-    ctx.translate(o.sx + 2.2 * drawScale, o.sy + 1.6 * drawScale);
+    ctx.translate(o.sx + (isSunset ? 4.6 : 2.2) * drawScale, o.sy + (isSunset ? 3.0 : 1.6) * drawScale);
     ctx.scale(1, squash);
     ctx.rotate(atlasAngle);
     ctx.drawImage(live.shadowCanvas, -halfW, -halfH, dw, dh);

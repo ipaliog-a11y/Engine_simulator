@@ -84,7 +84,7 @@ function sceneWeather(kind, wet) {
 function sceneChase(car, W, H, scale, carFrac) {
   const raw = chaseCam(car, W, H, scale, carFrac);
   if (typeof window !== "undefined" && typeof window.sceneChaseV2 === "function" && window._useSceneV2 !== false) {
-    return window.sceneChaseV2(raw);
+    return window.sceneChaseV2(raw, car);
   }
   return raw;
 }
