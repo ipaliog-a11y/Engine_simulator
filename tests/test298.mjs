@@ -9,7 +9,7 @@
 //   - nothing negative that cannot be: power, torque, efficiency, times, distances, fuel;
 //   - nothing physically impossible: brake thermal efficiency under 60% (the best engines built reach ~50%); top speed
 //     no faster than the gearing allows at the limiter (test43's ceiling) or than the engine's peak power can hold
-//     against drag (P = 1/2 rho CdA v^3); 0-100 km/h no quicker than 1 g of tyre grip allows can... (see TMIN_100).
+//     against drag (P = 1/2 rho CdA v^3); 0-100 km/h and 100-0 no quicker than 2.5 g allows (G_MAX).
 //   - the newer parts are each exercised at least once: water-methanol injection, the MGU-H (e-turbo), the particulate
 //     filter, start-stop, cylinder deactivation and the dry sump. VC-T (being built in parallel) joins by itself: any
 //     engine-form select is randomised, and VC_T_IDS below names the ids it may take so the coverage check counts it.
@@ -39,6 +39,9 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
     t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
   const g = id => document.getElementById(id);
   const opts = s => [...s.options].filter(o => !o.disabled).map(o => o.value);
+  // The most grip anything here can have below 100 km/h: a racing slick's peak friction is ~1.9 (Milliken &
+  // Milliken, Race Car Vehicle Dynamics, ch. 2), and downforce at that speed adds little. 2.5 g is out of reach.
+  const G_MAX = 2.5;
   const res = [], seen = {};
   for (let k = 0; k < N; k++) {
     const seed = SEED0 + k, rnd = rng(seed * 2654435761), pick = a => a[Math.floor(rnd() * a.length)];
@@ -84,8 +87,10 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
         if (key === 'track' || key === 'road' || key === 'samples') continue;   // geometry, not results
         walk(x[key], p + '.' + key, depth + 1); }
     };
-    const run = (name, f) => { try { const r = f(); walk(r, name, 0); return r; }
-      catch (e) { bad.push(name + ' THREW ' + (e && e.message)); return null; } };
+    d.ms = {};
+    const run = (name, f) => { const t0 = performance.now(); try { const r = f(); walk(r, name, 0); return r; }
+      catch (e) { bad.push(name + ' THREW ' + (e && e.message)); return null; }
+      finally { d.ms[name] = (d.ms[name] || 0) + Math.round(performance.now() - t0); } };
     const pos = (name, v) => { if (!(v > 0)) bad.push(name + ' = ' + v + ' (must be > 0)'); };
     const nonneg = (name, v) => { if (!(v >= 0)) bad.push(name + ' = ' + v + ' (must be >= 0)'); };
 
@@ -110,8 +115,8 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
         const vRed = pt.maxRpm() * 2 * Math.PI * vehicle.rTire / 60 / (R[R.length - 1] * vehicle.finalDrive) * 3.6;
         if (A.topSpeed > vRed * 1.03) bad.push(`top speed ${A.topSpeed.toFixed(0)} over the gearing's ${vRed.toFixed(0)} km/h`);
       }
-      // 0-100 km/h: no road tyre gives 1.5 g from rest with no downforce at walking pace
-      if (A.t100 != null && !(A.t100 >= 27.78 / (1.5 * 9.81))) bad.push('accel.t100 = ' + A.t100);
+      // 0-100 km/h no quicker than G_MAX allows
+      if (A.t100 != null && !(A.t100 >= 27.78 / (G_MAX * 9.81))) bad.push('accel.t100 = ' + A.t100);
     }
     // 3. a lap
     const L = run('lap', () => simulateLap('tech'));
@@ -125,21 +130,21 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
     const car = run('driveCar', () => driveCar());
     if (car) {
       const sp = run('sprint', () => driveSprint(car));
-      if (sp && sp.t != null && !(sp.t >= 27.78 / (1.5 * 9.81))) bad.push('sprint.t = ' + sp.t);
+      if (sp && sp.t != null && !(sp.t >= 27.78 / (G_MAX * 9.81))) bad.push('sprint.t = ' + sp.t);
       const st = run('stop', () => driveStop100(car));
-      // 100 km/h to rest in less than 1.5 g's distance (26 m) needs grip no road tyre has
-      if (st && !(st.dist >= 27.78 * 27.78 / (2 * 1.5 * 9.81))) bad.push('stop.dist = ' + st.dist);
+      // 100 km/h to rest no shorter than G_MAX allows (15.7 m)
+      if (st && !(st.dist >= 27.78 * 27.78 / (2 * G_MAX * 9.81))) bad.push('stop.dist = ' + st.dist);
       run('sineDwell', () => { const r = driveSineDwell(car); delete r.path; return r; });
-      if (L) run('course', () => courseRun(car, driveLine(L), 0, Math.min(400, L.track.line.length - 50)));
+      run('moose', () => { const r = simulateMooseChallenge(); if (r) { delete r.samples; delete r.line; } return r; });
     }
     // 6. a race: two laps against itself
     try {
       const entry = { name: 'sweep', build: serializeBuild('sweep', '') };
-      const M = run('raceModel', () => { const m = raceCarModel(entry, 'tech'); return { fuelPerLapKg: m.fuelPerLapKg, qual: m.qual, lapNom: m.lapNom }; });
+      const M = run('raceModel', () => raceCarModel(entry, 'tech'));
       if (M) {
-        const R = raceInit([raceCarModel(entry, 'tech'), raceCarModel(Object.assign({}, entry, { name: 'sweep2' }), 'tech')],
-          { track: 'tech', laps: 2, seed: seed });
-        raceRun(R);
+        const t0 = performance.now();
+        const R = raceInit([M, Object.assign({}, M, { name: 'sweep2' })], { track: 'tech', laps: 2, seed: seed });
+        raceRun(R); d.ms.race = Math.round(performance.now() - t0);
         const laps = R.cars.map(c => c.laps.map(l => l.t));
         walk(laps, 'race.laps', 0);
         if (!R.done) bad.push('race did not finish');
@@ -156,7 +161,7 @@ console.log(`== the sweep for absurd builds: ${N} designs from seed ${SEED0} ==`
 for (const d of out.res) {
   const tag = `seed ${String(d.seed).padStart(3)}${d.extreme ? ' X' : '  '} ${String(d.type).padEnd(10)} ${String(d.kind || '').padEnd(8)} ${String(d.chassis).padEnd(9)}`;
   console.log(`  ${tag} ${String(d.hp).padStart(5)} hp · top ${d.top != null ? d.top.toFixed(0) : '-'} · 0-100 ${d.t100 != null ? d.t100.toFixed(2) : '-'} · lap ${d.lap != null ? d.lap.toFixed(1) : '-'}` +
-    (d.bad.length ? '  FAIL' : ''));
+    (d.bad.length ? '  FAIL' : '') + (process.env.SWEEP_MS ? '  ' + JSON.stringify(d.ms) : ''));
   if (d.bad.length) {
     d.bad.forEach(b => console.log('      ' + b));
     console.log('      design: ' + JSON.stringify(d.set));
