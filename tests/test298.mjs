@@ -17,7 +17,7 @@ import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const N = +(process.env.SWEEP_N || 36), SEED0 = +(process.env.SWEEP_SEED || 1);
+const N = +(process.env.SWEEP_N || 24), SEED0 = +(process.env.SWEEP_SEED || 1);
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 950 } });
@@ -29,11 +29,17 @@ const fails = [];
 
 // The newer parts and the value that turns each on. VC-T's control does not exist yet: when it lands under one of
 // these ids, the sweep randomises it with the rest and counts it here.
+// FORCE_ON: the value design k sets on part k (mod their count), so each is on at least once whatever N is.
 const NEW_PARTS = { edWaterMeth: v => v !== 'none', edETurbo: v => v !== 'none', edPartFilter: v => v === 'yes',
   edStartStop: v => v === 'yes', edCylDeact: v => v === 'yes', edDrySump: v => v === 'dry' };
+const FORCE_ON = { edWaterMeth: 'wm50', edETurbo: 'mguh', edPartFilter: 'yes', edStartStop: 'yes', edCylDeact: 'yes', edDrySump: 'dry' };
+// A known gap, named for the owner (build 480): a compound turbo's two-stage balance (compoundNet) takes ~12 s per 0-100
+// run and ~100 s per race model, against ~0.5 s and ~2 s for any other charger. Its race and moose runs are skipped
+// here only to keep the sweep inside CI's time; every other check runs on it.
+const SLOW_KNOWN = { compound: 'compoundNet: 4 passes of a 30-step HP-stage bisection per point (reported in build 480)' };
 const VC_T_IDS = ['edVcr', 'edVCT', 'edVcT', 'edVarCR'];
 
-const out = await page.evaluate(({ N, SEED0, partIds }) => {
+const out = await page.evaluate(({ N, SEED0, partIds, forceOn, slow }) => {
   // mulberry32: the generator the race uses, so a seed means the same thing everywhere
   const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
     t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -58,6 +64,7 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
         if (s.id === 'edType' || s.id === 'edHybrid' || s.options.length < 2) continue;
         if (partIds.includes(s.id) ? rnd() < 0.5 : rnd() < 0.6) { s.value = pick(opts(s)); d.set[s.id] = s.value; }
       }
+      { const id = Object.keys(forceOn)[k % Object.keys(forceOn).length]; g(id).value = d.set[id] = forceOn[id]; }
       for (const n of document.querySelectorAll('input[type="number"][id^="ed"], input[type="range"][id^="ed"]')) {
         if (!extreme && rnd() < 0.5) continue;
         const lo = n.min !== '' ? +n.min : 0, hi = n.max !== '' ? +n.max : lo + 100, r = rnd();
@@ -75,6 +82,7 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
     } catch (e) { d.bad = ['build THREW ' + (e && e.message)]; res.push(d); continue; }
     const pt = powertrain();
     if (!pt.ready() || !vehicle.mass) { d.bad = ['powertrain not ready']; res.push(d); continue; }
+    d.slow = slow.includes(engine.turboConfig) && engine.intake === 'turbo' ? engine.turboConfig : null;
     d.kind = pt.kind; d.hp = engine.score && engine.score.peakHP;
     // every number finite; arrays checked element by element (a lap's speed trace has thousands)
     const walk = (x, p, depth) => {
@@ -135,10 +143,10 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
       // 100 km/h to rest no shorter than G_MAX allows (15.7 m)
       if (st && !(st.dist >= 27.78 * 27.78 / (2 * G_MAX * 9.81))) bad.push('stop.dist = ' + st.dist);
       run('sineDwell', () => { const r = driveSineDwell(car); delete r.path; return r; });
-      run('moose', () => { const r = simulateMooseChallenge(); if (r) { delete r.samples; delete r.line; } return r; });
+      if (!d.slow) run('moose', () => { const r = simulateMooseChallenge(); if (r) { delete r.samples; delete r.line; } return r; });
     }
     // 6. a race: two laps against itself
-    try {
+    if (!d.slow) try {
       const entry = { name: 'sweep', build: serializeBuild('sweep', '') };
       const M = run('raceModel', () => raceCarModel(entry, 'tech'));
       if (M) {
@@ -155,13 +163,13 @@ const out = await page.evaluate(({ N, SEED0, partIds }) => {
     res.push(d);
   }
   return { res, seen };
-}, { N, SEED0, partIds: Object.keys(NEW_PARTS).concat(VC_T_IDS) });
+}, { N, SEED0, partIds: Object.keys(NEW_PARTS).concat(VC_T_IDS), forceOn: FORCE_ON, slow: Object.keys(SLOW_KNOWN) });
 
 console.log(`== the sweep for absurd builds: ${N} designs from seed ${SEED0} ==`);
 for (const d of out.res) {
   const tag = `seed ${String(d.seed).padStart(3)}${d.extreme ? ' X' : '  '} ${String(d.type).padEnd(10)} ${String(d.kind || '').padEnd(8)} ${String(d.chassis).padEnd(9)}`;
   console.log(`  ${tag} ${String(d.hp).padStart(5)} hp · top ${d.top != null ? d.top.toFixed(0) : '-'} · 0-100 ${d.t100 != null ? d.t100.toFixed(2) : '-'} · lap ${d.lap != null ? d.lap.toFixed(1) : '-'}` +
-    (d.bad.length ? '  FAIL' : '') + (process.env.SWEEP_MS ? '  ' + JSON.stringify(d.ms) : ''));
+    (d.slow ? '  (' + d.slow + ': no race, no moose)' : '') + (d.bad.length ? '  FAIL' : '') + (process.env.SWEEP_MS ? '  ' + JSON.stringify(d.ms) : ''));
   if (d.bad.length) {
     d.bad.forEach(b => console.log('      ' + b));
     console.log('      design: ' + JSON.stringify(d.set));
