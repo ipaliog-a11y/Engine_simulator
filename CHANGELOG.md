@@ -18,6 +18,29 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The Prius charges its pack again on the WLTP cycle, and test51 presses GO (build 487)
+
+- **Prius WLTP 6.28 → 4.46 L/100 km** (maker 4.14; build 450 gave 4.51). Build 451's cooled-EGR dilution moved the
+  2ZR-FXE's best operating line to 90–98% of full-load torque. `psOol` builds the line up to 98%, but the cycle's
+  power-split candidates were refused above `FUEL_CYCLE.reserve` (90%, a gearbox's torque in hand), so every engine
+  candidate was dropped and the pack could not be charged. The equivalence factor then ran to its bracket's end
+  (0.22, normally ~8e-5) and the cycle was charge-corrected. Both checks now use the line's own ceiling (`PS_OOL_TQ`,
+  0.98). Fingerprint: only the Prius's cycle moves.
+- **test51** read `lapResult` after opening the TRACK tab, but that tab now runs a lap only on GO. The test presses GO
+  (`buildVehicle(); refreshLap();`) first; none of its checks changed.
+- **Left open, for the owner's ruling** (none of these was changed):
+  - test42: three labels with no Greek (CRANKING, COASTING DOWN, STOPPED — PRESS STARTER, from build 442). Greek is
+    paused.
+  - test117: the Ioniq 4.88 against its floor of 4.75 (build 441's crevice loss, then 476's valve pumping work), and
+    the Qashqai 5.70 against 5.66 (build 441).
+  - test136: the Plaid continuous 750 → 749 kW (build 446's magnet eddy loss), and 0–100 2.525 → 2.570 s (the same
+    build, then 450's per-axle AWD launch grip). The lock was not re-locked.
+  - test250: build 403's figures to 1e-9. They moved at build 425 (the 2ZR-FXE's valves) and have not been re-locked.
+  - test145 (B2): the 25 m/s `PISTON_SPEED_LIMIT` (build 451) lies below the published redlines: Huracán 92.8 mm ×
+    8500 rpm = 26.3 m/s, Murciélago LP640 25.2, BAC Mono Duratec 25.1.
+  - test170 (B1): build 450's tyre-temperature grip in `stepCar`. The driver follows the lap solver's speeds, which
+    assume full grip; with that grip off no car leaves the line, but they still run 5–10 m off.
+
 ### Turbine A/R matching (G2) closed as a rule: measured, no derived sizing beats the frame table (build 486)
 
 - **Residual-gas knock was already in**: the end-gas integral starts from the fresh charge mixed with the residual

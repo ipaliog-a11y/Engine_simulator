@@ -135,6 +135,9 @@ function psCurves(){
 }
 // The engine's best line (the optimal operating line): for each power, the speed that burns least, at the map's
 // warm temperature. A power-split's controller holds the engine on it. Cached per build.
+// PS_OOL_TQ: the line runs to 98% of full-load torque. MG1 sets the engine's speed, so there is no downshift to keep
+// torque in hand for; the cycle's candidates (hybridCycle's psCands) take the same ceiling (build 487).
+const PS_OOL_TQ=0.98;
 function psOol(){
   const e=engine;
   if(e._ool&&e._ool.score===e.score&&e._ool.tqAt)return e._ool;
@@ -145,7 +148,7 @@ function psOol(){
     const Pi=Pmax*i/NP;let b=null;
     for(let j=0;j<=NR;j++){
       const rpm=r0+(r1-r0)*j/NR,w=rpm*Math.PI/30,T=Pi/w;
-      if(T>tqAt(rpm)*0.98)continue;
+      if(T>tqAt(rpm)*PS_OOL_TQ)continue;
       const f=engineFuelAt(rpm,T,95);if(isFinite(f)&&(!b||f<b.f))b={f,rpm};
     }
     if(b){P.push(Pi);ne.push(b.rpm);gs.push(b.f);}
