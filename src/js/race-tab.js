@@ -325,7 +325,7 @@ function drawRace(){
     if(x.dnf&&s.v<0.1&&s.flag===3)continue;
     if(s.flag===1||(x.fin&&s.v<0.1&&t>x.fin.t+0.5)){pitN.push(x);continue;}
     // a smooth place and heading along the line; the car moves off it to pass over about a second, turning its nose into the pass
-    const car=Object.assign(scenePose(M.line,s.pos),{name:M.name,col:RACE_COLS[x.c.id],brk:s.dv<-1.5?Math.min(1,-s.dv/12):0,pos:x.pos,speed:s.v});
+    const car=Object.assign(scenePose(M.line,s.pos),{id:x.c.id,name:M.name,col:RACE_COLS[x.c.id],brk:s.dv<-1.5?Math.min(1,-s.dv/12):0,pos:x.pos,speed:s.v});
     const off=2.4*s.passF*s.passF*(3-2*s.passF);
     const vLat=2.4*6*s.passF*(1-s.passF)*(s.dPassF||0);
     const passAng=Math.max(-0.28,Math.min(0.28,Math.atan2(-vLat,Math.max(4,s.v))));

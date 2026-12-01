@@ -374,7 +374,7 @@ function drawTrack(){
   if(live){
     const vMs=(live.v||0)/3.6;
     const slip=Math.max(-0.18,Math.min(0.18,(live.gLat||0)*(cond.wet>0.1?0.095:0.065)));
-    car=Object.assign(scenePose(T.line,live.i+live.f),{name:vehicle.chLabel,col:carLivery(vehicle),brk:live.brk||0,steer:(live.steer||0)*Math.PI/180,pos:1,speed:vMs,latG:live.gLat||0,longG:live.gLong||0,slip});   // a smooth place and heading
+    car=Object.assign(scenePose(T.line,live.i+live.f),{name:vehicle.chLabel,col:carLivery(vehicle),brk:live.brk||0,steer:(live.steer||0)*Math.PI/180,pos:1,speed:vMs,latG:live.gLat||0,longG:live.gLong||0,slip,gear:live.gear});   // a smooth place and heading
   }
   // The zoom scales the picture about the car and the pan slides it, both in screen units, so the point
   // under the cursor stays put (trackZoomAt). With no car to sit behind, the whole circuit is shown.
