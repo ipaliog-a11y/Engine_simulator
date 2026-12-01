@@ -18,6 +18,12 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Zero-alloc multi-phase 2D racing VFX, persistent skidmarks, and diagonal rain (build 483)
+
+- **Zero-alloc ring buffers & persistent skidmarks**: replaced per-frame array allocations and `Math.random()` in `src/js/track-scene-v2.js` with pre-allocated fixed-size ring buffers (`_particles` pool of 320, `_skids` pool of 480, `_carVfx` pool of 24) and a deterministic `_mulberry32` RNG. Heavy braking (`brk > 0.55`) and high corner slip (`|slip| > 0.11`) now lay twin rear-wheel skidmarks directly on the asphalt under cars, fading over ~7 s and freezing cleanly when paused.
+- **Layered 3-tone pixel puffs & car VFX cues**: upgraded particles to 3-tone expanding 8-bit pixel puffs (dark rim, mid body, top-left highlight) for tire smoke, speed-scaled wet rooster-tail spray (`wet > 0.10`), and tan gravel dust (`offTrack` / `surface === 'gravel'`). Added brief orange/yellow exhaust pops behind the rear diffuser on gear upshifts (`gear` passed from `src/js/track-view.js`, stable entrant `id` from `src/js/race-tab.js`) and brake overrun, plus warm cherry-red brake-rotor glints at night/sunset.
+- **True diagonal rain**: upgraded `drawRain` in `src/js/track-scene.js` to a pre-allocated seeded non-lattice drop table across 3 depth layers whose travel velocity `(-vx, +vy)` matches each streak's diagonal slant `(-dx, +dy)`, batched per layer and frozen when paused. Pure Canvas 2D with zero physics changes.
+
 ### Motorsport prop kit, braking boards, floodlight towers, and truss start gantry (build 482)
 
 - **Braking boards, floodlight towers, & marshal posts**: baked 3D sprite-stacked atlases in `src/js/track-scene-v2.js` for `150 / 100 / 50` m braking boards (3/2/1 bold bars for distance legibility, placed on the outer approach before heavy corners with `|curv| > 0.028`), tall `floodlight` towers with night emissive lamp heads along the pit straight and key bends, and orange/white `marshal` booths near sharp apexes with an animated waving flag (green in dry conditions, yellow when wet/raining), all checked clear of track segments.
