@@ -662,9 +662,9 @@ function _buildLiveStackFromStrip(img, meta) {
 
 /** Bake 64-heading overview atlas on demand for far zoomed-out multi-car grids. */
 function _bakeOverviewAtlas(live) {
-  const { slicesData: slices, img, sliceW: w, sliceL: h, slices: count, spacing, frontAxle, meta } = live;
+  const { slicesData: slices, img, stripCanvas, sliceW: w, sliceL: h, slices: count, spacing, frontAxle, meta } = live;
   if (!slices) {
-    return _bakeCarAtlasCanvas2D(img, meta, w, h, count, spacing, frontAxle);
+    return _bakeCarAtlasCanvas2D(img || stripCanvas, meta, w, h, count, spacing, frontAxle);
   }
   const sample = _renderStackFrame(slices, w, h, 0, spacing, frontAxle, 0);
   const fw = sample.w;
@@ -870,7 +870,7 @@ function _getProceduralStackRec(car) {
   shctx.fillRect(0, 0, w, h);
 
   const meta = { slug: 'proc', slices, sliceW, sliceL, spacing, frontAxle: 0.76, len, w: wid, h: hgt };
-  const live = { meta, stripCanvas, cleanStrip: stripCanvas, outlineStrip, shadowCanvas, sliceW, sliceL, slices, spacing, frontAxle: 0.76 };
+  const live = { meta, img: stripCanvas, stripCanvas, cleanStrip: stripCanvas, outlineStrip, shadowCanvas, sliceW, sliceL, slices, spacing, frontAxle: 0.76 };
   const rec = { status: 'ready', live, atlas: null };
   if (_procStackCache.size >= 16) _procStackCache.delete(_procStackCache.keys().next().value);
   _procStackCache.set(key, rec);
