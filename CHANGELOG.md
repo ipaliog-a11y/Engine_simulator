@@ -18,6 +18,12 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Time-of-day lighting pools, deterministic camera feel, and close-zoom race proximity arrows (build 484)
+
+- **Time-of-day lighting polish**: added additive radial light pools on the asphalt beneath visible `floodlight` towers at night (warm sodium/halogen) and sunset (subtle amber) after ground pre-darkening in `src/js/track-scene-v2.js`, replaced the flat sunset wash with a vertical golden-orange → amber → cool twilight gradient, and lengthened live car ground shadows at sunset (`4.6, 3.0` vs `2.2, 1.6`) in `src/js/car-stacks.js`.
+- **Deterministic camera feel**: added deterministic `trauma²` micro-shake driven by accumulated camera time and `_pseudoNoise` (heavy braking `brk > 0.65`, corner load `|latG| > 1.25`, or gravel/off-track; strictly zero when paused or `prefers-reduced-motion: reduce`), critically-damped speed-adaptive zoom breathing (up to −7% at high speed, +2.5% in slow hairpins), and corner apex look-ahead bias (`car.curv`) in `sceneFollow` and `sceneChaseV2` (`car` forwarded from `src/js/track-scene.js`).
+- **Close-zoom race proximity arrows**: pinned crisp 8-bit directional chevrons in each rival's slot color along the viewport safe edge in `scenePaintV2` when `cars.length > 1` and `cam.scale >= 10` for off-screen rivals within 85 m. Pure Canvas 2D with zero physics changes.
+
 ### Zero-alloc multi-phase 2D racing VFX, persistent skidmarks, and diagonal rain (build 483)
 
 - **Zero-alloc ring buffers & persistent skidmarks**: replaced per-frame array allocations and `Math.random()` in `src/js/track-scene-v2.js` with pre-allocated fixed-size ring buffers (`_particles` pool of 320, `_skids` pool of 480, `_carVfx` pool of 24) and a deterministic `_mulberry32` RNG. Heavy braking (`brk > 0.55`) and high corner slip (`|slip| > 0.11`) now lay twin rear-wheel skidmarks directly on the asphalt under cars, fading over ~7 s and freezing cleanly when paused.
