@@ -27,6 +27,7 @@
   let _propAtlases = null;
   let _boundKey = '';
   let _sceneProps = [];         // { kind, x, y, hd, scale }
+  let _floodlights = [];        // { x, y } asphalt pool centers beneath floodlight towers
   let _gantry = null;           // { x, y, lx, ly, rx, ry, hd }
   const PARTICLE_CAP = 320;
   const SKID_CAP = 480;
@@ -101,7 +102,26 @@
     };
   }
 
-  // ---- Critically Damped Spring State for Silky Follow & Chase Cameras ----
+  function _pseudoNoise(t) {
+    return (
+      Math.sin(t * 17.3 + 0.7) * 0.50 +
+      Math.sin(t * 31.7 + 2.1) * 0.32 +
+      Math.sin(t * 53.1 + 4.3) * 0.18
+    );
+  }
+
+  function _prefersReducedMotion() {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function _isPaused(optsPaused) {
+    if (optsPaused != null) return !!optsPaused;
+    return (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
+      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
+  }
+
+  // ---- Critically Damped Spring & Camera Feel State for Follow & Chase Cameras ----
   const _camSpring = {
     mode: '',
     x: 0,
@@ -110,13 +130,36 @@
     vy: 0,
     hd: 0,
     hdVel: 0,
+    zoomMult: 1,
+    zoomVel: 0,
+    trauma: 0,
+    shakeClock: 0,
+    shakeX: 0,
+    shakeY: 0,
     lastTs: 0,
   };
 
-  function _stepCamSpring(mode, tx, ty, tHd) {
+  function _targetZoomMult(car) {
+    if (!car || car.speed == null) return 1.0;
+    const v = car.speed;
+    if (v > 45) {
+      // Ease zoom out up to ~7% at high speed so braking zones stay visible
+      return 1.0 - 0.07 * Math.min(1, (v - 45) / 45);
+    }
+    if (v < 22) {
+      // Gently tighten up to +2.5% in slow hairpins
+      return 1.0 + 0.025 * Math.min(1, (22 - v) / 18);
+    }
+    return 1.0;
+  }
+
+  function _stepCamSpring(mode, tx, ty, tHd, car) {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const rawDt = _camSpring.lastTs ? (now - _camSpring.lastTs) / 1000 : 1;
     _camSpring.lastTs = now;
+    const paused = _isPaused();
+    const reduced = _prefersReducedMotion();
+    const targetZoom = reduced ? 1.0 : _targetZoomMult(car);
     const jumped = Math.hypot(tx - _camSpring.x, ty - _camSpring.y) > 40;
     if (_camSpring.mode !== mode || rawDt > 0.25 || rawDt <= 0 || jumped) {
       _camSpring.mode = mode;
@@ -126,6 +169,11 @@
       _camSpring.vy = 0;
       _camSpring.hd = tHd;
       _camSpring.hdVel = 0;
+      _camSpring.zoomMult = targetZoom;
+      _camSpring.zoomVel = 0;
+      _camSpring.trauma = 0;
+      _camSpring.shakeX = 0;
+      _camSpring.shakeY = 0;
       return _camSpring;
     }
     const dt = Math.min(0.05, rawDt);
@@ -141,6 +189,52 @@
     const wRot = 6.2;
     _camSpring.hdVel += (dHd * (wRot * wRot) - 2 * wRot * _camSpring.hdVel) * dt;
     _camSpring.hd += _camSpring.hdVel * dt;
+
+    if (!paused) {
+      const wZoom = 3.0;
+      _camSpring.zoomVel += ((targetZoom - _camSpring.zoomMult) * (wZoom * wZoom) - 2 * wZoom * _camSpring.zoomVel) * dt;
+      _camSpring.zoomMult = Math.max(0.90, Math.min(1.04, _camSpring.zoomMult + _camSpring.zoomVel * dt));
+    }
+
+    if (paused || reduced) {
+      if (reduced) _camSpring.trauma = 0;
+      _camSpring.shakeX = 0;
+      _camSpring.shakeY = 0;
+      return _camSpring;
+    }
+
+    // Deterministic trauma^2 micro-shake (heavy braking, high corner/kerb load, or off-track/gravel)
+    _camSpring.shakeClock += dt;
+    let excite = 0;
+    if (car) {
+      const brk = car.brk || 0;
+      if (brk > 0.65) {
+        const bt = Math.min(1, (brk - 0.65) / 0.35) * 0.48;
+        if (bt > excite) excite = bt;
+      }
+      const absLat = Math.abs(car.latG || 0);
+      if (absLat > 1.25) {
+        const lt = Math.min(1, (absLat - 1.25) / 1.2) * 0.45;
+        if (lt > excite) excite = lt;
+      }
+      if (car.offTrack || car.surface === 'gravel') {
+        if (0.78 > excite) excite = 0.78;
+      }
+    }
+    if (excite > _camSpring.trauma) {
+      _camSpring.trauma = Math.min(1, _camSpring.trauma + (excite - _camSpring.trauma) * Math.min(1, dt * 10));
+    } else {
+      _camSpring.trauma = Math.max(0, _camSpring.trauma - dt * 1.65);
+    }
+    const sq = _camSpring.trauma * _camSpring.trauma;
+    if (sq > 1e-4) {
+      const maxPx = 3.2;
+      _camSpring.shakeX = _pseudoNoise(_camSpring.shakeClock) * maxPx * sq;
+      _camSpring.shakeY = _pseudoNoise(_camSpring.shakeClock * 1.13 + 19.7) * maxPx * sq;
+    } else {
+      _camSpring.shakeX = 0;
+      _camSpring.shakeY = 0;
+    }
     return _camSpring;
   }
 
@@ -148,9 +242,11 @@
   function sceneFollow(car, W, H, scale, carFrac) {
     const hd = car.camHd == null ? car.hd : car.camHd;
     const look = Math.max(2.2, 34 / Math.max(2, scale));
-    const tx = car.x + Math.cos(hd) * look;
-    const ty = car.y + Math.sin(hd) * look;
-    const sp = _stepCamSpring('follow', tx, ty, 0);
+    const apexBias = Math.max(-3.6, Math.min(3.6, (car.curv || 0) * 55));
+    const tx = car.x + Math.cos(hd) * look - Math.sin(hd) * apexBias;
+    const ty = car.y + Math.sin(hd) * look + Math.cos(hd) * apexBias;
+    const sp = _stepCamSpring('follow', tx, ty, 0, car);
+    const effScale = scale * sp.zoomMult;
     return {
       ox: sp.x,
       oy: sp.y,
@@ -158,11 +254,11 @@
       fy: 1,
       lx: 1,
       ly: 0,
-      cx: W * 0.5,
-      cy: H * (carFrac || 0.52),
-      scale,
+      cx: W * 0.5 + sp.shakeX,
+      cy: H * (carFrac || 0.52) + sp.shakeY,
+      scale: effScale,
       pitch: 0.78,
-      lift: scale * 0.42,
+      lift: effScale * 0.42,
       roll: 0,
       W,
       H,
@@ -170,12 +266,16 @@
   }
 
   // ---- Smooth Critically Damped Chase Camera Wrapper ----
-  function sceneChaseV2(raw) {
+  function sceneChaseV2(raw, car) {
     if (!raw) return raw;
     const targetHd = Math.atan2(raw.fy, raw.fx);
-    const sp = _stepCamSpring('chase', raw.ox, raw.oy, targetHd);
+    const apexBias = car ? Math.max(-3.6, Math.min(3.6, (car.curv || 0) * 55)) : 0;
+    const tx = raw.ox + (raw.lx || 0) * apexBias;
+    const ty = raw.oy + (raw.ly || 0) * apexBias;
+    const sp = _stepCamSpring('chase', tx, ty, targetHd, car);
     const fx = Math.cos(sp.hd);
     const fy = Math.sin(sp.hd);
+    const effScale = raw.scale * sp.zoomMult;
     return Object.assign({}, raw, {
       ox: sp.x,
       oy: sp.y,
@@ -183,6 +283,10 @@
       fy,
       lx: -fy,
       ly: fx,
+      cx: raw.cx + sp.shakeX,
+      cy: raw.cy + sp.shakeY,
+      scale: effScale,
+      lift: raw.lift != null ? raw.lift * sp.zoomMult : effScale * 0.42,
     });
   }
 
@@ -513,6 +617,7 @@
     _boundKey = key;
     _tileCache.clear();
     _sceneProps = [];
+    _floodlights = [];
     _resetVfxPools();
 
     const pts = trk.pts;
@@ -576,6 +681,7 @@
       const fy = p.y + p.ny * side * ((p.w || 12) * 0.5 + 9.2);
       if (clearOfTrack(fx, fy, 5.5)) {
         _sceneProps.push({ kind: 'floodlight', x: fx, y: fy, hd: side > 0 ? p.hd + Math.PI : p.hd, scale: 1 });
+        _floodlights.push({ x: p.x + p.nx * side * 2.5, y: p.y + p.ny * side * 2.5 });
       }
     }
 
@@ -666,6 +772,7 @@
         const fy = apexP.y + apexP.ny * outSide * ((apexP.w || 12) * 0.5 + 11.2);
         if (clearOfTrack(fx, fy, 6.5)) {
           _sceneProps.push({ kind: 'floodlight', x: fx, y: fy, hd: outSide > 0 ? apexP.hd + Math.PI : apexP.hd, scale: 1 });
+          _floodlights.push({ x: apexP.x + apexP.nx * outSide * 2.5, y: apexP.y + apexP.ny * outSide * 2.5 });
           lastFloodS = apexS;
         }
       }
@@ -1758,6 +1865,109 @@
     ctx.restore();
   }
 
+  /** Additive radial light pools on the asphalt beneath visible floodlight towers. */
+  function _drawFloodlightPools(g, cam, tod) {
+    if (!_modeBEnabled || _floodlights.length === 0) return;
+    if (tod !== 'night' && tod !== 'sunset') return;
+    const rPx = Math.max(24, 16.5 * cam.scale);
+    const pitch = cam.pitch || 0.78;
+    const isNight = tod === 'night';
+    let saved = false;
+    for (let i = 0; i < _floodlights.length; i++) {
+      const fl = _floodlights[i];
+      const pr = _project(cam, fl.x, fl.y, 0);
+      if (pr.sx < -rPx || pr.sx > cam.W + rPx || pr.sy < -rPx || pr.sy > cam.H + rPx) continue;
+      if (!saved) {
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        saved = true;
+      }
+      g.save();
+      g.translate(pr.sx, pr.sy);
+      g.scale(1, pitch);
+      const grad = g.createRadialGradient(0, 0, rPx * 0.08, 0, 0, rPx);
+      if (isNight) {
+        grad.addColorStop(0, 'rgba(255, 224, 158, 0.26)');
+        grad.addColorStop(0.55, 'rgba(255, 198, 112, 0.11)');
+        grad.addColorStop(1, 'rgba(255, 180, 90, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 188, 102, 0.11)');
+        grad.addColorStop(0.55, 'rgba(255, 162, 76, 0.045)');
+        grad.addColorStop(1, 'rgba(255, 150, 60, 0)');
+      }
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(0, 0, rPx, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    if (saved) g.restore();
+  }
+
+  /** Crisp 8-bit edge-pinned proximity arrows for nearby off-screen rivals at close/mid zoom. */
+  function _drawProximityArrows(g, cam, cars) {
+    if (cars.length <= 1 || cam.scale < 10) return;
+    const minX = 14;
+    const maxX = cam.W - 14;
+    const minY = 36;
+    const maxY = cam.H - 36;
+    if (maxX <= minX || maxY <= minY) return;
+    const cx = cam.W * 0.5;
+    const cy = cam.H * 0.5;
+    const maxDist = 85;
+    const maxDistSq = maxDist * maxDist;
+
+    g.save();
+    g.setTransform(_base);
+    g.lineJoin = 'miter';
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i];
+      const wx = car.x - cam.ox;
+      const wy = car.y - cam.oy;
+      const distSq = wx * wx + wy * wy;
+      if (distSq > maxDistSq || distSq < 0.01) continue;
+      const pr = _project(cam, car.x, car.y, 0);
+      if (pr.sx >= minX && pr.sx <= maxX && pr.sy >= minY && pr.sy <= maxY) continue;
+      const dx = pr.sx - cx;
+      const dy = pr.sy - cy;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-3) continue;
+      const ux = dx / len;
+      const uy = dy / len;
+      let t = Infinity;
+      if (ux > 1e-4) t = Math.min(t, (maxX - cx) / ux);
+      else if (ux < -1e-4) t = Math.min(t, (minX - cx) / ux);
+      if (uy > 1e-4) t = Math.min(t, (maxY - cy) / uy);
+      else if (uy < -1e-4) t = Math.min(t, (minY - cy) / uy);
+      if (!isFinite(t) || t <= 0) continue;
+
+      const ex = Math.round(cx + ux * t);
+      const ey = Math.round(cy + uy * t);
+      const prox = Math.max(0, Math.min(1, 1 - Math.sqrt(distSq) / maxDist));
+      const sz = 4.5 + prox * 3.5;
+      const ang = Math.atan2(uy, ux);
+
+      g.save();
+      g.translate(ex, ey);
+      g.rotate(ang);
+      g.beginPath();
+      g.moveTo(sz, 0);
+      g.lineTo(-sz * 0.72, -sz * 0.68);
+      g.lineTo(-sz * 0.34, 0);
+      g.lineTo(-sz * 0.72, sz * 0.68);
+      g.closePath();
+      g.fillStyle = car.col || '#facc15';
+      g.fill();
+      g.strokeStyle = '#0e1018';
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.fillStyle = '#ffffff';
+      g.fillRect(Math.round(sz * 0.1) - 1, -1, 2, 2);
+      g.restore();
+    }
+    g.restore();
+  }
+
   /** Paint unified Mode B world + depth-sorted 3D props & stacked cars + night glow. */
   function scenePaintV2(ctx, cam, opts) {
     _rebuildPropsForBoundTrack();
@@ -1780,9 +1990,7 @@
     const tod = _getTOD();
     const wx = _getWX();
     const isWet = !!(wx && ((wx.wet || 0) > 0.12 || (wx.rain || 0) > 0.05));
-    const paused = opts.paused != null ? !!opts.paused :
-      (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
-      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
+    const paused = _isPaused(opts.paused);
     const cars = opts.cars || [];
 
     // Step zero-alloc VFX pools (particles, persistent skidmarks, exhaust pops) before drawing
@@ -1797,12 +2005,16 @@
       b.drawStill(g, cam, opts);
     }
 
-    // 1b. Pre-light ground darkening at night so headlamp beams illuminate dark asphalt
+    // 1b. Pre-light ground darkening at night/sunset + additive floodlight asphalt pools
     g.setTransform(_base);
     if (paintedTiles && tod === 'night') {
       g.fillStyle = 'rgba(6, 10, 24, 0.50)';
       g.fillRect(0, 0, cam.W, cam.H);
+    } else if (paintedTiles && tod === 'sunset') {
+      g.fillStyle = 'rgba(28, 16, 26, 0.10)';
+      g.fillRect(0, 0, cam.W, cam.H);
     }
+    _drawFloodlightPools(g, cam, tod);
 
     // 2. Color-coded racing-line overlay (drawStill already painted it in daytime overview)
     if (b && b.drawLimits && (paintedTiles || tod === 'night')) {
@@ -2016,7 +2228,11 @@
       g.fillStyle = 'rgba(6, 10, 24, 0.20)';
       g.fillRect(0, 0, cam.W, cam.H);
     } else if (tod === 'sunset') {
-      g.fillStyle = 'rgba(249, 115, 22, 0.14)';
+      const grad = g.createLinearGradient(0, 0, 0, cam.H);
+      grad.addColorStop(0, 'rgba(249, 115, 22, 0.20)');
+      grad.addColorStop(0.45, 'rgba(251, 146, 60, 0.08)');
+      grad.addColorStop(1, 'rgba(49, 46, 129, 0.14)');
+      g.fillStyle = grad;
       g.fillRect(0, 0, cam.W, cam.H);
     }
     if (nightGlowOps.length > 0) {
@@ -2027,6 +2243,9 @@
     }
 
     if (b && b.drawAtmosphere) b.drawAtmosphere(g, cam, paused);
+
+    // 7. Close-zoom off-screen rival proximity arrows (Race awareness)
+    _drawProximityArrows(g, cam, cars);
     g.restore();
 
     ctx.save();
@@ -2054,9 +2273,12 @@
       tileHits: _tileHits,
       tileMisses: _tileMisses,
       propsPlaced: _sceneProps.length,
+      floodlights: _floodlights.length,
       particles: _particleCount,
       skids: _skidCount,
       particle0: p0,
+      camZoomMult: _camSpring.zoomMult,
+      camTrauma: _camSpring.trauma,
     };
   };
   window.sceneSetModeB = function (on) {
