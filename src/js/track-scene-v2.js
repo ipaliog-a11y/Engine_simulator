@@ -396,7 +396,83 @@
       1.05
     );
 
-    _propAtlases = { pine, oak, tirewall, grandstand, pitbuilding, gantryPillar };
+    // 7. Braking Distance Boards (150 / 100 / 50 m -> 3 / 2 / 1 bold bars for distance legibility)
+    function makeBrakeBoard(bars) {
+      return _bakePropAtlas(
+        _makeVoxelSlices(14, 4, 11, (z, x, y) => {
+          if (y < 1 || y > 2) return null;
+          if (z < 3) {
+            return (x === 2 || x === 3 || x === 10 || x === 11) ? [66, 74, 88, 255] : null;
+          }
+          if (x < 1 || x > 12) return null;
+          if (z === 10) return [220, 38, 38, 255];
+          if (z >= 4 && z <= 9) {
+            let isBar = false;
+            if (bars === 3) isBar = (x >= 2 && x <= 3) || (x >= 6 && x <= 7) || (x >= 10 && x <= 11);
+            else if (bars === 2) isBar = (x >= 4 && x <= 5) || (x >= 8 && x <= 9);
+            else isBar = (x >= 6 && x <= 7);
+            if (isBar) return [18, 22, 30, 255];
+          }
+          return [244, 247, 252, 255];
+        }),
+        PROP_HEADINGS,
+        0.9
+      );
+    }
+    const brakeboard150 = makeBrakeBoard(3);
+    const brakeboard100 = makeBrakeBoard(2);
+    const brakeboard50 = makeBrakeBoard(1);
+
+    // 8. Floodlight / Lamp Tower + night emissive lamp head
+    const floodSlices = _makeVoxelSlices(8, 8, 20, (z, x, y) => {
+      if (z < 2) {
+        return (x >= 2 && x <= 5 && y >= 2 && y <= 5) ? [110, 118, 130, 255] : null;
+      }
+      if (z < 16) {
+        if (x >= 3 && x <= 4 && y >= 3 && y <= 4) {
+          return z % 2 === 0 ? [138, 148, 164, 255] : [96, 106, 122, 255];
+        }
+        return null;
+      }
+      if (z < 18) {
+        return (x >= 3 && x <= 6 && y >= 3 && y <= 4) ? [120, 130, 146, 255] : null;
+      }
+      if (x >= 5 && x <= 7 && y >= 1 && y <= 6) {
+        return x === 5 ? [42, 48, 60, 255] : [248, 250, 255, 255];
+      }
+      return null;
+    });
+    const floodGlow = _makeVoxelSlices(8, 8, 20, (z, x, y) => {
+      if (z >= 17 && z <= 19 && x >= 5 && x <= 7 && y >= 1 && y <= 6) {
+        return [255, 248, 214, 255];
+      }
+      return null;
+    });
+    const floodlight = _bakePropAtlas(floodSlices, PROP_HEADINGS, 1.15, floodGlow);
+
+    // 9. Motorsport Marshal Post (orange/white booth; animated flag drawn in scenePaintV2)
+    const marshal = _bakePropAtlas(
+      _makeVoxelSlices(10, 10, 9, (z, x, y) => {
+        if (z === 0) {
+          return (x >= 1 && x <= 8 && y >= 1 && y <= 8) ? [52, 58, 70, 255] : null;
+        }
+        if (z <= 6) {
+          if (x < 2 || x > 7 || y < 2 || y > 7) return null;
+          if (z <= 3) return [249, 115, 22, 255];
+          if (x === 7 && y >= 3 && y <= 6 && z <= 5) return [24, 32, 48, 255];
+          return [238, 242, 248, 255];
+        }
+        if (x < 1 || x > 8 || y < 1 || y > 8) return null;
+        return z === 7 ? [234, 88, 12, 255] : [244, 247, 252, 255];
+      }),
+      PROP_HEADINGS,
+      0.95
+    );
+
+    _propAtlases = {
+      pine, oak, tirewall, grandstand, pitbuilding, gantryPillar,
+      brakeboard150, brakeboard100, brakeboard50, floodlight, marshal,
+    };
     return _propAtlases;
   }
 
@@ -444,7 +520,7 @@
       return true;
     }
 
-    // Pit building & main grandstand along start/finish straight
+    // Pit building, main grandstand, & pit-straight floodlights along start/finish straight
     for (let k = -1; k <= 1; k++) {
       const idx = (k * 4 + n) % n;
       const p = pts[idx];
@@ -457,6 +533,113 @@
       const gy = p.y - p.ny * ((p.w || 12) * 0.5 + 13.5);
       if (clearOfTrack(gx, gy, 7.0)) {
         _sceneProps.push({ kind: 'grandstand', x: gx, y: gy, hd: p.hd + Math.PI, scale: 1 });
+      }
+    }
+
+    // Floodlight towers along pit straight (every ~60 m around station 0)
+    const trkLen = trk.length || n * 6;
+    const avgDs = trkLen / Math.max(1, n);
+    const pitLightStep = Math.max(3, Math.round(58 / Math.max(1, avgDs)));
+    for (let k = -2; k <= 2; k++) {
+      const idx = ((k * pitLightStep) % n + n) % n;
+      const p = pts[idx];
+      const side = k % 2 === 0 ? -1 : 1;
+      const fx = p.x + p.nx * side * ((p.w || 12) * 0.5 + 9.2);
+      const fy = p.y + p.ny * side * ((p.w || 12) * 0.5 + 9.2);
+      if (clearOfTrack(fx, fy, 5.5)) {
+        _sceneProps.push({ kind: 'floodlight', x: fx, y: fy, hd: side > 0 ? p.hd + Math.PI : p.hd, scale: 1 });
+      }
+    }
+
+    // Heavy corners (|curv| > 0.028): 150/100/50 braking boards on outer approach, marshal posts & floodlights
+    const boardDists = [50, 100, 150];
+    const boardKinds = ['brakeboard50', 'brakeboard100', 'brakeboard150'];
+    let lastBrakeS = -999;
+    let lastMarshalS = -999;
+    let lastFloodS = -999;
+    let cIdx = 0;
+    while (cIdx < n) {
+      const c0 = pts[cIdx].curv || 0;
+      if (Math.abs(c0) <= 0.028) {
+        cIdx++;
+        continue;
+      }
+      const outSide = c0 >= 0 ? -1 : 1;
+      const start = cIdx;
+      let apexIdx = cIdx;
+      let maxAbsC = Math.abs(c0);
+      cIdx++;
+      while (cIdx < n) {
+        const ci = pts[cIdx].curv || 0;
+        if (Math.abs(ci) <= 0.028 || (ci >= 0 ? -1 : 1) !== outSide) break;
+        if (Math.abs(ci) > maxAbsC) {
+          maxAbsC = Math.abs(ci);
+          apexIdx = cIdx;
+        }
+        cIdx++;
+      }
+      const runPts = cIdx - start;
+      const entryP = pts[start];
+      const entryS = typeof entryP.s === 'number' ? entryP.s : start * avgDs;
+
+      // Braking boards (50 / 100 / 150 m before corner entry on outer approach)
+      if (runPts >= 2 && entryS - lastBrakeS >= 150) {
+        let backDist = 0;
+        let bIdx = (start - 1 + n) % n;
+        let nextBoard = 0;
+        let guard = 0;
+        let placedAny = false;
+        while (nextBoard < 3 && guard < n) {
+          const a = pts[bIdx];
+          if (Math.abs(a.curv || 0) > 0.028) break;
+          const b = pts[(bIdx + 1) % n];
+          const seg = a.ds || Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          while (nextBoard < 3 && backDist + seg >= boardDists[nextBoard]) {
+            const frac = 1 - (boardDists[nextBoard] - backDist) / seg;
+            const bxBase = a.x + (b.x - a.x) * frac;
+            const byBase = a.y + (b.y - a.y) * frac;
+            const off = outSide * ((a.w || 12) * 0.5 + 3.2);
+            const bx = bxBase + a.nx * off;
+            const by = byBase + a.ny * off;
+            if (clearOfTrack(bx, by, 2.2)) {
+              _sceneProps.push({ kind: boardKinds[nextBoard], x: bx, y: by, hd: a.hd, scale: 1 });
+              placedAny = true;
+            }
+            nextBoard++;
+          }
+          backDist += seg;
+          bIdx = (bIdx - 1 + n) % n;
+          guard++;
+        }
+        if (placedAny) lastBrakeS = entryS;
+      }
+
+      // Marshal post near sharp corner apex (prefer inside apex, fallback outside gravel trap)
+      const apexP = pts[apexIdx];
+      const apexS = typeof apexP.s === 'number' ? apexP.s : apexIdx * avgDs;
+      if (maxAbsC > 0.030 && apexS - lastMarshalS >= 170) {
+        const inSide = -outSide;
+        const mxIn = apexP.x + apexP.nx * inSide * ((apexP.w || 12) * 0.5 + 5.2);
+        const myIn = apexP.y + apexP.ny * inSide * ((apexP.w || 12) * 0.5 + 5.2);
+        const mxOut = apexP.x + apexP.nx * outSide * ((apexP.w || 12) * 0.5 + 10.2);
+        const myOut = apexP.y + apexP.ny * outSide * ((apexP.w || 12) * 0.5 + 10.2);
+        if (clearOfTrack(mxIn, myIn, 3.8)) {
+          _sceneProps.push({ kind: 'marshal', x: mxIn, y: myIn, hd: inSide > 0 ? apexP.hd + Math.PI : apexP.hd, scale: 1 });
+          lastMarshalS = apexS;
+        } else if (clearOfTrack(mxOut, myOut, 4.0)) {
+          _sceneProps.push({ kind: 'marshal', x: mxOut, y: myOut, hd: outSide > 0 ? apexP.hd + Math.PI : apexP.hd, scale: 1 });
+          lastMarshalS = apexS;
+        }
+      }
+
+      // Corner floodlight tower on key bends
+      if (maxAbsC > 0.032 && apexS - lastFloodS >= 220) {
+        const fx = apexP.x + apexP.nx * outSide * ((apexP.w || 12) * 0.5 + 11.2);
+        const fy = apexP.y + apexP.ny * outSide * ((apexP.w || 12) * 0.5 + 11.2);
+        if (clearOfTrack(fx, fy, 6.5)) {
+          _sceneProps.push({ kind: 'floodlight', x: fx, y: fy, hd: outSide > 0 ? apexP.hd + Math.PI : apexP.hd, scale: 1 });
+          lastFloodS = apexS;
+        }
       }
     }
 
@@ -751,6 +934,59 @@
             else ctx.lineTo(x, y);
           }
           ctx.stroke();
+        }
+
+        // Continuous metallic Armco barrier rail + posts along outer edge of gravel trap
+        const traceArmco = (extraM) => {
+          ctx.beginPath();
+          for (let k = start; k <= end; k++) {
+            const p = pts[k % n];
+            const off = outSide * ((p.w || avgW) * 0.5 + 8.55 + extraM);
+            const x = toX(p.x + p.nx * off);
+            const y = toY(p.y + p.ny * off);
+            if (k === start) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+        };
+        ctx.lineCap = 'butt';
+        ctx.lineJoin = 'round';
+        // Ground shadow behind rail
+        traceArmco(0.38);
+        ctx.strokeStyle = 'rgba(8,12,18,0.52)';
+        ctx.lineWidth = 0.68 * WORLD_PX_PER_M;
+        ctx.stroke();
+        // Dark steel casing
+        traceArmco(0);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.56 * WORLD_PX_PER_M;
+        ctx.stroke();
+        // Galvanized metallic W-beam face
+        ctx.strokeStyle = isWet ? '#78879a' : '#9aa8ba';
+        ctx.lineWidth = 0.36 * WORLD_PX_PER_M;
+        ctx.stroke();
+        // Specular top ridge
+        ctx.strokeStyle = isWet ? '#cbd5e1' : '#e2e8f0';
+        ctx.lineWidth = 0.14 * WORLD_PX_PER_M;
+        ctx.stroke();
+
+        // Crisp Armco support posts spaced every ~4.5 m along the run
+        let postDist = 0;
+        for (let k = start; k <= end; k++) {
+          const p = pts[k % n];
+          if (k > start) {
+            const prev = pts[(k - 1) % n];
+            postDist += prev.ds || Math.hypot(p.x - prev.x, p.y - prev.y) || 1;
+          }
+          if (k === start || k === end || postDist >= 4.5) {
+            postDist = 0;
+            const off = outSide * ((p.w || avgW) * 0.5 + 8.85);
+            const px = Math.round(toX(p.x + p.nx * off));
+            const py = Math.round(toY(p.y + p.ny * off));
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(px - 2, py - 2, 4, 4);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(px - 1, py - 1, 2, 2);
+          }
         }
         ctx.restore();
       }
@@ -1216,6 +1452,12 @@
     drawList.sort((a, bItem) => a.sy - bItem.sy);
 
     const nightGlowOps = [];
+    const wx = _getWX();
+    const isWet = !!(wx && ((wx.wet || 0) > 0.12 || (wx.rain || 0) > 0.05));
+    const paused = opts.paused != null ? !!opts.paused :
+      (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
+      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
+    const flagNow = paused ? 0 : (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.009;
 
     for (let i = 0; i < drawList.length; i++) {
       const item = drawList[i];
@@ -1232,7 +1474,11 @@
           prop.kind === 'grandstand' ? 15.0 :
           prop.kind === 'pitbuilding' ? 14.0 :
           prop.kind === 'tirewall' ? 4.2 :
-          prop.kind === 'gantryPillar' ? 3.2 : 6.6 * prop.scale;
+          prop.kind === 'floodlight' ? 4.2 :
+          prop.kind === 'marshal' ? 3.6 :
+          prop.kind === 'gantryPillar' ? 3.2 :
+          (prop.kind === 'brakeboard150' || prop.kind === 'brakeboard100' || prop.kind === 'brakeboard50') ? 2.6 :
+          6.6 * prop.scale;
         let bin = 0;
         if (atl.headings > 1) {
           const p1 = _project(cam, prop.x + Math.cos(prop.hd), prop.y + Math.sin(prop.hd), 0);
@@ -1248,6 +1494,21 @@
         const dy = Math.round(item.pr.sy - atl.anchorY * ds);
         g.imageSmoothingEnabled = false;
         g.drawImage(atl.canvas, bin * atl.frameW, 0, atl.frameW, atl.frameH, dx, dy, dw, dh);
+        if (prop.kind === 'marshal' && dh >= 10) {
+          const poleX = Math.round(item.pr.sx + dw * 0.14);
+          const poleTopY = Math.round(dy - Math.max(4, dh * 0.28));
+          const poleBotY = Math.round(dy + dh * 0.12);
+          const flagW = Math.max(4, Math.round(dw * 0.36));
+          const flagH = Math.max(3, Math.round(dh * 0.18));
+          const wave = Math.round(Math.sin(flagNow + prop.x * 0.17 + prop.y * 0.13) * Math.max(1, flagH * 0.35));
+          const halfW = Math.max(2, flagW >> 1);
+          g.fillStyle = '#cbd5e1';
+          g.fillRect(poleX, poleTopY, 1, Math.max(2, poleBotY - poleTopY));
+          g.fillStyle = isWet ? '#eab308' : '#16a34a';
+          g.fillRect(poleX + 1, poleTopY, halfW, flagH);
+          g.fillStyle = isWet ? '#fef08a' : '#4ade80';
+          g.fillRect(poleX + 1 + halfW, poleTopY + wave, Math.max(2, flagW - halfW), flagH);
+        }
         if (tod === 'night' && atl.glowCanvas) {
           const gc = atl.glowCanvas;
           const fw = atl.frameW;
@@ -1256,28 +1517,107 @@
           nightGlowOps.push(() => g.drawImage(gc, bIdx * fw, 0, fw, fh, dx, dy, dw, dh));
         }
       } else if (item.kind === 'gantry' && _gantry) {
-        const pL = _project(cam, _gantry.lx, _gantry.ly, 6.0);
-        const pR = _project(cam, _gantry.rx, _gantry.ry, 6.0);
-        const thick = Math.max(4, Math.round(1.5 * cam.scale));
+        const pL0 = _project(cam, _gantry.lx, _gantry.ly, 5.4);
+        const pR0 = _project(cam, _gantry.rx, _gantry.ry, 5.4);
+        const pL1 = _project(cam, _gantry.lx, _gantry.ly, 6.9);
+        const pR1 = _project(cam, _gantry.rx, _gantry.ry, 6.9);
+        const beamW = Math.max(2, Math.round(0.42 * cam.scale));
+        const strutW = Math.max(1, Math.round(0.18 * cam.scale));
+        const bays = 8;
+
         g.save();
         g.lineCap = 'butt';
-        g.strokeStyle = '#0e1018';
-        g.lineWidth = thick + 2;
-        g.beginPath(); g.moveTo(pL.sx, pL.sy); g.lineTo(pR.sx, pR.sy); g.stroke();
-        g.strokeStyle = '#1e293b';
-        g.lineWidth = thick;
-        g.stroke();
-        g.strokeStyle = '#00e5ff';
-        g.lineWidth = Math.max(1, Math.round(thick * 0.25));
-        g.stroke();
+        g.lineJoin = 'miter';
+
+        // Truss vertical & diagonal struts (dark outline + steel core)
+        const strokeTruss = (style, lw) => {
+          g.strokeStyle = style;
+          g.lineWidth = lw;
+          g.beginPath();
+          for (let s = 0; s <= bays; s++) {
+            const t = s / bays;
+            const bx = pL0.sx + (pR0.sx - pL0.sx) * t;
+            const by = pL0.sy + (pR0.sy - pL0.sy) * t;
+            const tx = pL1.sx + (pR1.sx - pL1.sx) * t;
+            const ty = pL1.sy + (pR1.sy - pL1.sy) * t;
+            g.moveTo(bx, by);
+            g.lineTo(tx, ty);
+            if (s < bays) {
+              const tNext = (s + 1) / bays;
+              const nbx = pL0.sx + (pR0.sx - pL0.sx) * tNext;
+              const nby = pL0.sy + (pR0.sy - pL0.sy) * tNext;
+              const ntx = pL1.sx + (pR1.sx - pL1.sx) * tNext;
+              const nty = pL1.sy + (pR1.sy - pL1.sy) * tNext;
+              if (s % 2 === 0) {
+                g.moveTo(bx, by);
+                g.lineTo(ntx, nty);
+              } else {
+                g.moveTo(tx, ty);
+                g.lineTo(nbx, nby);
+              }
+            }
+          }
+          g.stroke();
+        };
+        strokeTruss('#0e1018', strutW + 2);
+        strokeTruss('#64748b', strutW);
+
+        // Lower & upper steel chords with cyan accent
+        const strokeChord = (aPt, bPt, accent) => {
+          g.strokeStyle = '#0e1018';
+          g.lineWidth = beamW + 2;
+          g.beginPath(); g.moveTo(aPt.sx, aPt.sy); g.lineTo(bPt.sx, bPt.sy); g.stroke();
+          g.strokeStyle = '#1e293b';
+          g.lineWidth = beamW;
+          g.stroke();
+          if (accent) {
+            g.strokeStyle = '#00e5ff';
+            g.lineWidth = Math.max(1, Math.round(beamW * 0.28));
+            g.stroke();
+          }
+        };
+        strokeChord(pL0, pR0, false);
+        strokeChord(pL1, pR1, true);
+
+        // 5 race start light pods across center 50% of lower chord
+        const podW = Math.max(3, Math.round(0.55 * cam.scale));
+        const podH = Math.max(4, Math.round(0.75 * cam.scale));
+        const lensR = Math.max(1, Math.round(podW * 0.34));
+        const lightPods = [];
+        for (let pIdx = 0; pIdx < 5; pIdx++) {
+          const t = 0.25 + (pIdx / 4) * 0.5;
+          const px = Math.round(pL0.sx + (pR0.sx - pL0.sx) * t);
+          const py = Math.round(pL0.sy + (pR0.sy - pL0.sy) * t);
+          g.fillStyle = '#0e1018';
+          g.fillRect(px - (podW >> 1) - 1, py - 1, podW + 2, podH + 2);
+          g.fillStyle = '#334155';
+          g.fillRect(px - (podW >> 1), py, podW, podH);
+          g.fillStyle = '#ef4444';
+          g.fillRect(px - (lensR >> 1), py + Math.max(1, (podH - lensR) >> 1), lensR, lensR);
+          lightPods.push({ px, py });
+        }
+        if (tod === 'night' || tod === 'sunset') {
+          const glowAlpha = tod === 'night' ? 0.65 : 0.38;
+          const glowR = Math.max(2, Math.round(podW * 0.9));
+          nightGlowOps.push(() => {
+            g.fillStyle = 'rgba(239, 68, 68, ' + glowAlpha + ')';
+            for (let pIdx = 0; pIdx < lightPods.length; pIdx++) {
+              const lp = lightPods[pIdx];
+              g.fillRect(lp.px - (glowR >> 1), lp.py, glowR, glowR);
+            }
+            g.strokeStyle = tod === 'night' ? 'rgba(0, 229, 255, 0.55)' : 'rgba(0, 229, 255, 0.30)';
+            g.lineWidth = Math.max(1, Math.round(beamW * 0.35));
+            g.beginPath();
+            g.moveTo(pL1.sx, pL1.sy);
+            g.lineTo(pR1.sx, pR1.sy);
+            g.stroke();
+          });
+        }
         g.restore();
       }
     }
 
     // 5. Batched smoke & wet spray particles (frozen while replay/race is paused)
-    const paused = opts.paused != null ? !!opts.paused :
-      (typeof vizMode !== 'undefined' && vizMode === 'track' && typeof lapReplay !== 'undefined' && !lapReplay.playing) ||
-      (typeof vizMode !== 'undefined' && vizMode === 'race' && typeof raceUI !== 'undefined' && (!raceUI.playing || !!raceUI.scrubbing));
     _stepAndDrawBatchedParticles(g, cam, cars, paused);
 
     // 6. Time-of-day atmospheric grading + additive night prop glow
