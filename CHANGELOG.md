@@ -32,6 +32,10 @@ they are accurate about *what* shipped but not about the day it shipped.
   peaks at f_H/(N/60) 1.92-2.10 on the presets' runners, against Engelman's measured ~2; the lumped column gave
   1.56-1.95. The S2000 fills best at 7550 rpm (real torque peak 7500), the Integra R at 7500 (real 7500).
 - Nothing fitted. Needs builds 480 (#436) and 481 (#437).
+- **Numbers**: against main, 3315 of 5323 values move; car power −12.1% (F355, 382 → 340 hp against a real 375) to
+  +4.4% (Sierra Cosworth), median −0.5%. Against build 481, −11.3% (Radical SR3) to +5.5%, median −0.4%.
+- **Tests**: 44 and 46 pass again (the 6.5 V12 NA Supercar is off its limiter, 649 hp at 7800). 48 fails (S2000 −15%,
+  past its cap), 60 (S2000, M3 E46, Integra R, Cayman GT4, Atom 3.5 at their limiters), 143, 159 and 263 fail as on #437.
 - **Open, for the owner (G1 is not closed)**: past its peak the S2000's fill falls only ~2% by 9000 rpm, and its
   power still climbs to the limiter (214 hp at 8900, real 240 at 8300); the M3 E46, Integra R, Cayman GT4 and
   Atom 3.5 too. The F355 now turns over (340 hp at 7800, real 375 at 8250). A real engine's torque falls ~10% in the
