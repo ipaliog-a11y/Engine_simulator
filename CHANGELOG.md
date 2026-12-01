@@ -18,6 +18,26 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Variable compression (Nissan VC-T) on the KR15DDT, and as an optional part (build 484)
+
+`plans/v1-scope.md` item 7 (E8).
+
+- **What changed**: a new ENGINE option, VARIABLE COMPRESSION (multi-link, VC-T). It is off by default. With it on,
+  the set compression is the top ratio. At each operating point the ECU uses the highest ratio whose end gas survives
+  best-torque spark, solved on the model's own knock trace (`crAt`, `engine-physics.js`). Only where even the lowest
+  ratio knocks does it retard the spark.
+- **Not fitted**: Nissan publishes the range, 14:1 for efficiency to 8:1 for torque (Kiga, Moteki & Kojima, MTZ
+  10/2017; TRID 1560784), but no ratio-against-load table. The model follows the rule that schedule serves, not a copied
+  curve. The lowest ratio comes from the clearance volume: 14 → 8 adds 0.066 Vd above the piston, and a custom build
+  gets the same added volume below its own ratio (11:1 → 6.9:1).
+- **KR15DDT (Qashqai e-POWER)**: it was fixed at 12:1 and is now 14:1 with VC-T. 'compression' is off its `unsure`
+  list. At full boost it runs 9.8:1 at 2000 rpm, 11.9 at 3000 rpm, 13.6 at 4000 rpm and 14 at 5000 rpm. Engine power
+  is 147 → 152 hp (real 155.6), WLTP 5.77 → 5.70 L/100 km (Nissan 5.3). 0–100 km/h is 7.24 → 7.20 s.
+- **Fingerprint**: only the Qashqai e-POWER moves (18 values). Every other car is identical.
+- **Still open**: the residual in the VE, the wall heat, the trapped fraction and the spark-phasing work are still read
+  at the top ratio. The part has no added mass or cost, because no sourced figure was found. At 5000 rpm on 0.4 bar the
+  model finds no knock at 14:1, so the KR15DDT never reaches 8:1 on its stock boost.
+
 ### Zero-alloc multi-phase 2D racing VFX, persistent skidmarks, and diagonal rain (build 483)
 
 - **Zero-alloc ring buffers & persistent skidmarks**: replaced per-frame array allocations and `Math.random()` in `src/js/track-scene-v2.js` with pre-allocated fixed-size ring buffers (`_particles` pool of 320, `_skids` pool of 480, `_carVfx` pool of 24) and a deterministic `_mulberry32` RNG. Heavy braking (`brk > 0.55`) and high corner slip (`|slip| > 0.11`) now lay twin rear-wheel skidmarks directly on the asphalt under cars, fading over ~7 s and freezing cleanly when paused.

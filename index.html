@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 483</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 484</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -1022,6 +1022,7 @@ body.guided-open{overflow:hidden}
 <div class="field"><label for="edSpring">HEAD &amp; SPRINGS</label><select id="edSpring"><option value="stock">STOCK</option><option value="perf">PERFORMANCE</option><option value="race">RACE</option></select><input type="hidden" id="edSpringRpm" value="0"><input type="hidden" id="edValveSpec" value=""><input type="hidden" id="edCamSpec" value=""></div>
 <div class="field"><label>VALVE FLOAT</label><span class="val" id="valFloat">—</span></div>
 <div class="field"><label for="edEgr">EGR</label><select id="edEgr"><option value="none">NONE</option><option value="cooled">COOLED, OFF AT FULL LOAD</option><option value="cooled-full">COOLED, TO FULL LOAD</option></select></div>
+<div class="field"><label for="edVcr">VARIABLE COMPRESSION</label><select id="edVcr"><option value="no">NONE</option><option value="yes">MULTI-LINK (VC-T)</option></select></div>
 <div class="field"><label for="edCylDeact">CYLINDER DEACTIVATION</label><select id="edCylDeact"><option value="no">NONE</option><option value="yes">HALF CYLINDERS (ACT / AFM)</option></select></div>
 </div></section>
 <section class="evd-card" id="icdCard-air" data-card="air"><div class="evd-fields">
@@ -2330,6 +2331,10 @@ the flame gets there. That is why a turbo engine is built at 8.5–9.5:1 where a
 same era runs 11:1 or more, and why the ECU is pulling timing long before you see the knock bar
 move. Push boost up on a high-compression engine and you can watch it happen: the AUTO ignition
 retards, and the power stops following the boost.
+<b>Variable compression</b> (ENGINE → VARIABLE COMPRESSION, Nissan's VC-T) dodges the choice: a multi-link crank moves
+top dead centre while the engine runs. The set compression is the top ratio, used where the end gas survives best-torque
+spark; where it would knock, the ECU lowers the ratio to the highest that does not, down to about 6 points less (14:1
+to 8:1 on the KR15DDT), and only then pulls spark.
 </div>
 <div class="guide-body" data-gk="knockMore1">
 The <b>KNOCK</b> bar shows how close the engine is. On AUTO timing the ECU pulls spark to stay just short of it; on FIXED you can drive straight into it. Above about 60 on the knock scale the engine loses power fast (up to a third), and with WEAR on detonation is the quickest way to blow it up.
@@ -6431,7 +6436,7 @@ const DEFAULT_ENGINE={
   cylinders:4,bore_mm:81,stroke_mm:78,compression:12.5,layout:'inline',redline:7200,
   intake:'na',boost_bar:0,intercooler:'large',turboSize:'medium',compExd_mm:0,taperRpm:0,taperPct:100,tqLimit:0,govRpm:0,turboConfig:'single',housing:'stock',vgt:false,scType:'roots',antilag:false,eTurbo:'none',nitrous:'none',waterMeth:'none',exhaust:'sport',cat:'stock',partFilter:false,
   intakeSys:'efi',airFilter:'perf',
-  cam:'stock',vvt:true,cylDeact:false,balShaft:false,drySump:false,rings:'stock',crankDamper:'stock',valves:4,valveMat:'steel',valveSpring:'stock',runner:'medium',
+  cam:'stock',vvt:true,cylDeact:false,vcr:false,balShaft:false,drySump:false,rings:'stock',crankDamper:'stock',valves:4,valveMat:'steel',valveSpring:'stock',runner:'medium',
   fuel:'gasoline',octane:95,injector:'direct',railPress:'stock',pilotSplit:false,glowPlugs:false,ignitionAdv:22,ignitionType:'coil',timingMode:'auto',afrMode:'auto',
   radiator:'stock',radHp:0,springRpm:0,ivValve_mm:0,evValve_mm:0,camDur_deg:0,camLsa_deg:0,camLift_mm:0,fan:'electric',oilCooler:false,thermostat:88,
   alternator:'120',startStop:false
@@ -10644,6 +10649,7 @@ function readEngineFromForm(){
     cam:g('edCam').value,egr:g('edEgr').value,
     vvt:g('edVVT').value==='yes',
     cylDeact:g('edCylDeact').value==='yes',
+    vcr:g('edVcr').value==='yes',
     valves:clamp(Math.round(+g('edValves').value||4),2,5),
     valvetrain:g('edValvetrain').value,
     valveMat:g('edValveMat').value,
@@ -10708,7 +10714,7 @@ function applyEngineToForm(e){
   if(g('edETurbo'))g('edETurbo').value=E_TURBO[e.eTurbo]?e.eTurbo:'none';
   g('edScType').value=e.scType||'roots';g('edNitrous').value=e.nitrous||'none';
   g('edIntakeSys').value=e.intakeSys||'efi';
-  g('edCam').value=e.cam||'stock';g('edEgr').value=e.egr||'none';g('edVVT').value=e.vvt?'yes':'no';g('edCylDeact').value=e.cylDeact?'yes':'no';
+  g('edCam').value=e.cam||'stock';g('edEgr').value=e.egr||'none';g('edVVT').value=e.vvt?'yes':'no';g('edCylDeact').value=e.cylDeact?'yes':'no';g('edVcr').value=e.vcr?'yes':'no';
   g('edValves').value=String(e.valves||4);g('edValvetrain').value=VALVETRAIN[e.valvetrain]?e.valvetrain:valvetrainDefault(e.valves);g('edValveMat').value=e.valveMat||'steel';
   const specTag=(+e.cylinders||4)+'/'+(+e.bore_mm)+'/'+(+e.stroke_mm)+'/'+(+e.redline)+'/'+e.intake+'/'+(e.intake==='na'?0:(+e.boost_bar||0));
   g('edSpring').value=e.valveSpring||'stock';g('edSpringRpm').value=e.springRpm>0?e.springRpm+'@'+specTag:'0';
@@ -10794,6 +10800,8 @@ function syncDesignEnable(){
   const cdaOk=!tp.ports&&!tp.ci&&(+cylSel.value)>=4&&(+cylSel.value)%2===0;
   if(!cdaOk)g('edCylDeact').value='no';
   g('edCylDeact').disabled=!cdaOk;
+  if(tp.ports||tp.ci)g('edVcr').value='no';   // VC-T: a four-stroke spark engine's multi-link crank
+  g('edVcr').disabled=tp.ports||tp.ci;
   ['edValves','edValvetrain','edValveMat','edSpring'].forEach(id=>{g(id).disabled=tp.ports;});
   // Spark & timing only exist on spark-ignition engines (diesel is CI).
   g('edIgnType').disabled=tp.ci;
@@ -10854,6 +10862,7 @@ function buildEngineCore(prevStoich,quiet){
   engine.chargesPerRev=2*Math.PI/engine.strokeDiv;
   if(engine.ports){engine.cam='stock';delete engine.camPart;delete engine.headPart;engine.vvt=false;}   // 2-stroke / rotary: no poppet valvetrain
   if(engine.ports||engine.ci||engine.cylinders<4||engine.cylinders%2!==0)engine.cylDeact=false;
+  if(engine.ports||engine.ci)engine.vcr=false;
   if(engine.ci)engine.injector='direct';                   // diesel: direct injection
   else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
@@ -11756,7 +11765,8 @@ function creviceEta(cr){
 function sparkGrossImep(rpm,map,ve){
   const e=engine,st=e.stoichAFR||14.7;
   const x=egrRate(rpm,map),air=map*1e5/(287*(effIAT(map,rpm)+273.15))*ve*(1-x);   // kg of trapped air per m3 swept (less the EGR)
-  const eta=REAL_TO_FUELAIR*(1-Math.pow(Math.max(1.5,e.compression),1-GAMMA_FA))*wallImepFactor(rpm,x)*(e.ports?1:creviceEta(e.compression));
+  const cr=crAt(rpm,map);   // the ratio at this point: the build's own, or VC-T's (crAt)
+  const eta=REAL_TO_FUELAIR*(1-Math.pow(Math.max(1.5,cr),1-GAMMA_FA))*wallImepFactor(rpm,x)*(e.ports?1:creviceEta(cr));
   return eta*e.typeImep*air/st*(e.fuelLHV||44)*1e6*sparkMixture(curAFR(rpm,map)/st)/1e5;   // bar
 }
 function tempFactors(coolant,oil){
@@ -11819,7 +11829,7 @@ function endGasTrace(rpm,map,ca50,retard){
 }
 function endGasIntegral(rpm,map,ca50,retard){return endGasTrace(rpm,map,ca50,retard).I;}
 function endGasTraceAt(rpm,map,ca50){
-  const e=engine,cr=Math.max(1.5,e.compression),R=287,g=1.30,cv=R/(g-1),k=(1.35-1)/1.35;
+  const e=engine,cr=Math.max(1.5,_crTrace!=null?_crTrace:e.compression),R=287,g=1.30,cv=R/(g-1),k=(1.35-1)/1.35;
   const st=e.stoichAFR||14.7,lam=curAFR(rpm,map)/st,xEgr=egrRate(rpm,map);
   // Cooled EGR dilutes the trapped charge by (1 - xEgr) (Heywood §9.3, §9.6), lowering bulk burn
   // temperature and pressure and holding off end-gas autoignition.
@@ -11975,15 +11985,52 @@ function cylTraceAt(rpm,map,adv){
   const e=engine;
   if(e.ci||e.ports)return {I:0,Ipre:0,pMax:ciPortedPmax(rpm,map,adv)};
   if(!_knockCache||_knockCache.score!==e.score)_knockCache={score:e.score,m:new Map()};
-  const lam=curAFR(rpm,map)/(e.stoichAFR||14.7),tc=Math.round(state.coolant!=null?state.coolant:90);
-  const key=Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+adv.toFixed(2)+'|'+effIAT(map,rpm).toFixed(1)+'|'+lam.toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
+  const lam=curAFR(rpm,map)/(e.stoichAFR||14.7),tc=Math.round(state.coolant!=null?state.coolant:90),cr=crAt(rpm,map);
+  const key=cr.toFixed(2)+'|'+Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+adv.toFixed(2)+'|'+effIAT(map,rpm).toFixed(1)+'|'+lam.toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
   let tr=_knockCache.m.get(key);
   if(tr==null){
-    tr=endGasTrace(rpm,map,knockCa50(rpm,map,adv),mbtAdvance(rpm,map)-adv);
+    const prev=_crTrace;_crTrace=cr;
+    try{tr=endGasTrace(rpm,map,knockCa50(rpm,map,adv),mbtAdvance(rpm,map)-adv);}finally{_crTrace=prev;}
     if(_knockCache.m.size>20000)_knockCache.m.clear();
     _knockCache.m.set(key,tr);
   }
   return tr;
+}
+// ---- Variable compression, VC-T (build 484) ----
+// Nissan's VC-T multi-link moves the piston's top dead centre, so the compression ratio runs continuously from 14:1 at
+// light load, for thermal efficiency, to 8:1 at full boost, for torque (Kiga, Moteki & Kojima, "The New Nissan
+// VC-Turbo with Variable Compression Ratio", MTZ worldwide 78(10), 2017; Nissan, "Development of a New 2L Gasoline
+// VC-Turbo Engine with the World's First Variable Compression Ratio Technology", TRID 1560784). No CR-vs-load table is
+// published, so none is copied here: the ratio follows the rule the schedule serves, the HIGHEST ratio whose end gas
+// survives best-torque spark (the knock trace at MBT within KNOCK_TARGET), solved on this model's own trace. Where even
+// the lowest ratio knocks, the spark retards from there as on any engine.
+// The span is a clearance volume: 14:1 -> 8:1 adds Vd x (1/7 - 1/13) = 0.066 Vd above the piston. A custom build's
+// VC-T adds the same below its own (top) ratio, so 14:1 reaches 8:1 and 11:1 reaches 6.9:1.
+// Still read at the top ratio: the residual in the VE, the wall heat, the trapped fraction and the spark-phasing work.
+const VCR_DVC=1/7-1/13;
+const vcrMin=cr=>1+1/(1/(Math.max(1.5,cr)-1)+VCR_DVC);
+let _crTrace=null,_vcrSolving=false;
+function crAt(rpm,map){
+  const e=engine;
+  if(_vcrSolving)return _crTrace!=null?_crTrace:e.compression;
+  if(!e.vcr||e.ci||e.ports||!(e.compression>1))return e.compression;
+  if(!_knockCache||_knockCache.score!==e.score)_knockCache={score:e.score,m:new Map()};
+  const tc=Math.round(state.coolant!=null?state.coolant:90);
+  const key='V|'+Math.round(rpm/10)+'|'+map.toFixed(3)+'|'+effIAT(map,rpm).toFixed(1)+'|'+(curAFR(rpm,map)/(e.stoichAFR||14.7)).toFixed(3)+'|'+e.effOctane+'|'+e.ignitionType+'|'+tc+'|'+nitrousImep()+'|'+(e.waterMeth||'none')+'|'+wmActiveFrac(map).toFixed(2);
+  const hit=_knockCache.m.get(key);if(hit!=null)return hit;
+  const prev=_crTrace;_vcrSolving=true;
+  let cr;
+  try{
+    const ca=knockCa50(rpm,map,mbtAdvance(rpm,map)),n4=nitrousImep()*4;
+    const ok=c=>{_crTrace=c;return KNOCK_TARGET*endGasTrace(rpm,map,ca,0).I+n4<=KNOCK_TARGET;};
+    let hi=e.compression,lo=vcrMin(hi);
+    if(ok(hi))cr=hi;
+    else if(!ok(lo))cr=lo;
+    else{for(let i=0;i<7;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}cr=lo;}   // to ~0.05 of a ratio
+  }finally{_crTrace=prev;_vcrSolving=false;}
+  if(_knockCache.m.size>20000)_knockCache.m.clear();
+  _knockCache.m.set(key,cr);
+  return cr;
 }
 function knockAt(rpm,map,adv){
   const e=engine;
@@ -40788,10 +40835,10 @@ const HYB_ENGINE_PRESETS=[
     evMotorType:'pm',evRotorD:150,evStatorOD:226,evStack:60,evPoles:8,evTurns:92,evMagnet:'ndfeb',evRetention:'bridges',evCooling:'jacket',evMaxRpm:17000,
     evInverter:'igbt',evAmps:100,evRearCount:1,evFront:'none',evChem:'nimhHEV',evSeries:168,evKWh:1.31,evYear:2016}},
   // The Nissan Qashqai e-POWER (2022; build 193, step 3.4): a series hybrid. The KR15DDT, a 1.5 turbo three (84 x 90.1 mm,
-  // variable compression 8-14:1, the model's fixed 12:1 between them), 116 kW (158 PS), drives a generator only; a 140 kW /
+  // variable compression 8-14:1: compression 14 with the VC-T part, build 484), 116 kW (158 PS), drives a generator only; a 140 kW /
   // 330 Nm motor drives the front wheels through one reduction, with a 2.1 kWh pack (Nissan; UK press release).
   {cat:'Hybrid',name:'Nissan KR15DDT 1.5 VC-T + series (Qashqai e-POWER)',real:{hp:155.6,hpRpm:5000,tq:250,tqRpm:2400,motorKW:140,motorNm:330},
-   unsure:['stator','redline','compression','boost'],engine:{type:'petrol4',radiator:'large',oilCooler:true,cylinders:3,bore_mm:84,stroke_mm:90.1,compression:12,redline:5600,intake:'turbo',boost_bar:0.4,turboSize:'small',
+   unsure:['stator','redline','boost'],engine:{type:'petrol4',radiator:'large',oilCooler:true,cylinders:3,bore_mm:84,stroke_mm:90.1,compression:14,vcr:true,redline:5600,intake:'turbo',boost_bar:0.4,turboSize:'small',
     injector:'direct',vvt:true,cam:'stock',valves:4,octane:95,airFilter:'stock',exhaust:'stock',cat:'stock',intakeSys:'efi',hyMode:'series',hyDeploy:'full',
     evMotorType:'pm',evRotorD:160,evStatorOD:241,evStack:100,evPoles:8,evTurns:23,evMagnet:'ndfeb',evRetention:'bridges',evCooling:'jacket',evMaxRpm:14000,
     evInverter:'igbt',evAmps:450,evRearCount:1,evFront:'none',evChem:'liHEV',evSeries:96,evKWh:2.1,evYear:2021}},
@@ -41563,6 +41610,8 @@ const ICD_FIELDS={
     trade:'It dilutes the charge, which slows and cools the burn: it holds off knock and cuts NOx. Where it is on it costs a little power.'},
   edCylDeact:{adv:true,guide:'valvetrain',what:'Deactivates half the cylinders at light load by closing their intake and exhaust valves.',
     trade:'Active cylinders run at higher load with less throttling loss and halved valvetrain friction, cutting cruise fuel use without hurting peak power.'},
+  edVcr:{adv:true,guide:'knock',what:'A multi-link crank that moves top dead centre, so the compression ratio varies while the engine runs (Nissan VC-T).',
+    trade:'The set compression becomes the top ratio, used at light load for efficiency. Under load the ECU lowers it, down to about 6 points less, to the highest ratio that does not knock, so boost needs less spark retard.'},
   edIntake:{what:'How the air gets in: drawn in by the pistons, or pushed in by a turbo or a supercharger.',
     trade:'Boost packs more air into the same displacement, so more power, but brings knock closer and loads the internals. A turbo runs on exhaust energy and can lag; a supercharger is driven by the crank and answers at once.'},
   edBoost:{guide:'wastegate',what:'The pressure the turbo or supercharger aims for, above the air outside.',
@@ -41650,7 +41699,7 @@ const ICD_FIELDS={
 };
 // Where a field's value lives on a factory engine, and how a choice is written there.
 const ICD_KEY={edCyl:'cylinders',edLayout:'layout',edBore:'bore_mm',edStroke:'stroke_mm',edEcc:'ecc_mm',edCR:'compression',edRedline:'redline',edBalShaft:'balShaft',edDrySump:'drySump',edRings:'rings',edCrankDamper:'crankDamper',
-  edValves:'valves',edValvetrain:'valvetrain',edCam:'cam',edVVT:'vvt',edCylDeact:'cylDeact',edValveMat:'valveMat',edSpring:'valveSpring',edEgr:'egr',edIntake:'intake',edBoost:'boost_bar',
+  edValves:'valves',edValvetrain:'valvetrain',edCam:'cam',edVVT:'vvt',edCylDeact:'cylDeact',edVcr:'vcr',edValveMat:'valveMat',edSpring:'valveSpring',edEgr:'egr',edIntake:'intake',edBoost:'boost_bar',
   edIntercooler:'intercooler',edWaterMeth:'waterMeth',edTurboSize:'turboSize',edTurboConfig:'turboConfig',edCompWheel:'compExd_mm',edHousing:'housing',edVGT:'vgt',
   edAntilag:'antilag',edScType:'scType',edTaperRpm:'taperRpm',edTaperPct:'taperPct',edTqLimit:'tqLimit',edGovRpm:'govRpm',edNitrous:'nitrous',
   edIntakeSys:'intakeSys',edAirFilter:'airFilter',edRunner:'runner',edExhaust:'exhaust',edSilencer:'silencer',edCat:'cat',edPartFilter:'partFilter',edFuel:'fuel',edOctane:'octane',

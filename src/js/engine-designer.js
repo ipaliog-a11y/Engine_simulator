@@ -58,6 +58,8 @@ const ICD_FIELDS={
     trade:'It dilutes the charge, which slows and cools the burn: it holds off knock and cuts NOx. Where it is on it costs a little power.'},
   edCylDeact:{adv:true,guide:'valvetrain',what:'Deactivates half the cylinders at light load by closing their intake and exhaust valves.',
     trade:'Active cylinders run at higher load with less throttling loss and halved valvetrain friction, cutting cruise fuel use without hurting peak power.'},
+  edVcr:{adv:true,guide:'knock',what:'A multi-link crank that moves top dead centre, so the compression ratio varies while the engine runs (Nissan VC-T).',
+    trade:'The set compression becomes the top ratio, used at light load for efficiency. Under load the ECU lowers it, down to about 6 points less, to the highest ratio that does not knock, so boost needs less spark retard.'},
   edIntake:{what:'How the air gets in: drawn in by the pistons, or pushed in by a turbo or a supercharger.',
     trade:'Boost packs more air into the same displacement, so more power, but brings knock closer and loads the internals. A turbo runs on exhaust energy and can lag; a supercharger is driven by the crank and answers at once.'},
   edBoost:{guide:'wastegate',what:'The pressure the turbo or supercharger aims for, above the air outside.',
@@ -145,7 +147,7 @@ const ICD_FIELDS={
 };
 // Where a field's value lives on a factory engine, and how a choice is written there.
 const ICD_KEY={edCyl:'cylinders',edLayout:'layout',edBore:'bore_mm',edStroke:'stroke_mm',edEcc:'ecc_mm',edCR:'compression',edRedline:'redline',edBalShaft:'balShaft',edDrySump:'drySump',edRings:'rings',edCrankDamper:'crankDamper',
-  edValves:'valves',edValvetrain:'valvetrain',edCam:'cam',edVVT:'vvt',edCylDeact:'cylDeact',edValveMat:'valveMat',edSpring:'valveSpring',edEgr:'egr',edIntake:'intake',edBoost:'boost_bar',
+  edValves:'valves',edValvetrain:'valvetrain',edCam:'cam',edVVT:'vvt',edCylDeact:'cylDeact',edVcr:'vcr',edValveMat:'valveMat',edSpring:'valveSpring',edEgr:'egr',edIntake:'intake',edBoost:'boost_bar',
   edIntercooler:'intercooler',edWaterMeth:'waterMeth',edTurboSize:'turboSize',edTurboConfig:'turboConfig',edCompWheel:'compExd_mm',edHousing:'housing',edVGT:'vgt',
   edAntilag:'antilag',edScType:'scType',edTaperRpm:'taperRpm',edTaperPct:'taperPct',edTqLimit:'tqLimit',edGovRpm:'govRpm',edNitrous:'nitrous',
   edIntakeSys:'intakeSys',edAirFilter:'airFilter',edRunner:'runner',edExhaust:'exhaust',edSilencer:'silencer',edCat:'cat',edPartFilter:'partFilter',edFuel:'fuel',edOctane:'octane',
