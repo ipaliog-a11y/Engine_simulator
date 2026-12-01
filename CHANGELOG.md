@@ -18,6 +18,21 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Crisp 1:1 track rendering, physics-driven car dynamics, and procedural 3D fallback (build 480)
+
+- **Higher-res Mode B rendering & 1:1 car-to-track scale**: raised Mode B's internal buffer cap from `480` to `960 px`
+  on desktop (`560 px` on phones `<= 640 px`) and world tiles from `4` to `6 px/m` (`120 m` tiles, LRU 20). Set
+  close/mid `visualBoost` to `1.00×` (true physical scale against the 7.6–14 m track widths) and brought default close
+  camera scales to `18.5` (Track / single-car Race) and `13.0` (Race pack) so the 22–26 slice car strips draw at
+  ~75–90 crisp pixels instead of ~24–36.
+- **Physics-driven car motion & overtake heading**: piped solved `latG`, `longG`, `speed`, and corner slip into
+  `car-stacks.js` for subtle slice-stack body roll, brake dive/accel squat, and yaw slip (lights stay synced to the
+  rolled/pitched body). In Race mode, passing cars now rotate their nose and front wheels into the lateral pass
+  velocity (`dPassF`) instead of sliding sideways.
+- **Procedural 3D fallback**: unsheeted, custom, and EV cars now render with a cached 10-slice procedural voxel stack
+  sized from `CAR_DIMS` + car paint instead of flat 2D rectangles.
+- **Plan & physics**: saved the 5-build roadmap in `plans/track-graphics-upgrade.md`. No physics or solver code changed.
+
 ### The exhaust's pumping work read at the engine's load, and an untouched VE cell kept exact (build 479)
 
 - **What changed**: build 476 traced the exhaust stroke's work from the full-load cycle and charged it at every
