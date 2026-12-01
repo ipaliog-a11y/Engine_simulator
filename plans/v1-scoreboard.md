@@ -145,7 +145,7 @@ All 17 tests were rerun on build 474. All pass except **test145 and test170, whi
 
 | # | Kind | What |
 |---|---|---|
-| F1 | fix | G2 should close C1 (boosted low-rpm torque, 17 cars); add the test (G4 step 2) |
+| F1 | rule | G2 closed as a rule (owner, build 480): A/R sizing measured worse; C1 stays open, to the VGT schedule and `tqLimit` |
 | F2 | fix | G1 should close C3 over (V8s, limiter lists), and measure C3 under in the same build |
 | F3 | fix | Rotary IMEP factor and port breathing (C2). It is in no plan yet: the owner decides whether it goes before v1.0 |
 | F4 | fix | 0–100 launch and rollout convention (C4) |

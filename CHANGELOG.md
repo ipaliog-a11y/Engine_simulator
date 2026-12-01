@@ -18,6 +18,23 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Turbine A/R matching (G2) closed as a rule: measured, no derived sizing beats the frame table (build 480)
+
+- **Residual-gas knock was already in**: the end-gas integral starts from the fresh charge mixed with the residual
+  (`endGasTraceAt`), and the rotary and two-stroke carry `residualKnockPorted`. Nothing added.
+- **The `stock` A/R from rated exhaust flow was measured and rejected** (main at build 479). Boost threshold (50%
+  boost) against `tests/proto/housing.mjs`'s 8 anchors: the frame table today **689 rpm RMS** (petrol 789). Sized
+  free-floating at rated power (the loosest throat holding target boost, the only rule with no constant): **1659**,
+  every petrol throat running to 3x, because the turbines have power to spare at rated. Sized to an exhaust-over-intake
+  pressure at rated, petrol RMS: 1.3 → 930, 1.5 → 1098, 1.8 → 1321, 2.0 → 1420, all worse.
+- **The real cars pull the other way**: at 1.5, scoreboard C1's 90%-boost point against the maker's plateau start
+  goes 688 → 636 rpm RMS on 8 cars (723 → 311 without the F40, which goes 4350 → 2400 against 4000). That target is the
+  design-intent constant builds 76, 89 and 91 already ruled a choice, and it moves every fixed-geometry turbo car, so
+  the owner ruled: **keep the frame table**.
+- **Left open**: C1 (boosted low-rpm torque short, 17 cars). Next suspects: the diesels' VGT schedule, and sourced
+  `tqLimit`s. `tests/proto/housing.mjs` crashed on the old single `ar`; it reads `engine.turbineAR` now. No physics
+  or preset changed: fingerprint identical.
+
 ### The exhaust's pumping work read at the engine's load, and an untouched VE cell kept exact (build 479)
 
 - **What changed**: build 476 traced the exhaust stroke's work from the full-load cycle and charged it at every

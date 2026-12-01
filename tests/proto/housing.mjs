@@ -162,7 +162,7 @@ const out = await page.evaluate(({ REAL, TARGETS }) => {
     engine.turbineArea = baseArea;
 
     rows.push({ nm, disp: engine.displacement_L, ci: !!engine.ci, frame: engine.turboSize,
-      ar: (TURBO[engine.turboSize] || TURBO.medium).ar, base_mm2: baseArea * 1e6,
+      ar: engine.turbineAR, base_mm2: baseArea * 1e6,
       mEx: mAirNow * 1.06, spoolNow: spoolAt(baseArea), bpNow: bpAt(baseArea),
       real: REAL[nm] ?? null, sweep });
   }
