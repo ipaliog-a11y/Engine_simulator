@@ -114,7 +114,8 @@ const b85 = await page.evaluate(() => {
   out.dyno = { shown: !box.hidden, text: box.textContent, hp: engine.score.peakHP, tq: engine.score.peakTQ, rows: box.querySelectorAll('tbody tr').length };
   setTab('engine'); out.dynoHiddenElsewhere = box.hidden;
   // track zoom: the map point under the cursor must not move, and a new circuit resets the view
-  setTab('track'); drawTrack();
+  // the TRACK tab runs a lap only on GO (trackUI.phase 'live'); press it as a driver would
+  setTab('track'); buildVehicle(); refreshLap(); drawTrack();
   trackViewReset();
   const vx = 200, vy = 260, base = { x: trackView.mcx + (vx - trackView.mcx - trackView.x) / trackView.z, y: trackView.mcy + (vy - trackView.mcy - trackView.y) / trackView.z };
   trackZoomAt(vx, vy, 3.5);
