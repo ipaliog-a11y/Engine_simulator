@@ -18,6 +18,26 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Turbine A/R matching (G2) closed as a rule: measured, no derived sizing beats the frame table (build 486)
+
+- **Residual-gas knock was already in**: the end-gas integral starts from the fresh charge mixed with the residual
+  (`endGasTraceAt`), and the rotary and two-stroke carry `residualKnockPorted`. Nothing added.
+- **The `stock` A/R from rated exhaust flow was measured and rejected** (main at build 479). Boost threshold (50%
+  boost) against `tests/proto/housing.mjs`'s 8 anchors: the frame table today **689 rpm RMS** (petrol 789). Sized
+  free-floating at rated power (the loosest throat holding target boost, the only rule with no constant): **1659**,
+  every petrol throat running to 3x, because the turbines have power to spare at rated. Sized to an exhaust-over-intake
+  pressure at rated, petrol RMS: 1.3 → 930, 1.5 → 1098, 1.8 → 1321, 2.0 → 1420, all worse.
+- **The real cars pull the other way**: at 1.5, scoreboard C1's 90%-boost point against the maker's plateau start
+  goes 688 → 636 rpm RMS on 8 cars (723 → 311 without the F40, which goes 4350 → 2400 against 4000). That target is the
+  design-intent constant builds 76, 89 and 91 already ruled a choice, and it moves every fixed-geometry turbo car, so
+  the owner ruled B (size to a **sourced** p3/p2), with A as the fallback. **No measured production figure was found**:
+  the only one, SAE 2018-01-0161 (SwRI/EPA, Fig. 32-33), is a GT-Power *simulation* of a small VNT on a 1.6 L GDI, p3/p2
+  ~1.6-1.8 at 4500-5000 rpm, which on the archetypes would read ~1100-1300 rpm RMS against 789. So it falls back to A:
+  **the frame table stays**.
+- **Left open**: C1 (boosted low-rpm torque short, 17 cars). Next suspects: the diesels' VGT schedule, and sourced
+  `tqLimit`s. `tests/proto/housing.mjs` crashed on the old single `ar`; it reads `engine.turbineAR` now. No physics
+  or preset changed: fingerprint identical.
+
 ### Time-of-day lighting pools, deterministic camera feel, and close-zoom race proximity arrows (build 485)
 
 - **Time-of-day lighting polish**: added additive radial light pools on the asphalt beneath visible `floodlight` towers at night (warm sodium/halogen) and sunset (subtle amber) after ground pre-darkening in `src/js/track-scene-v2.js`, replaced the flat sunset wash with a vertical golden-orange → amber → cool twilight gradient, and lengthened live car ground shadows at sunset (`4.6, 3.0` vs `2.2, 1.6`) in `src/js/car-stacks.js`.
