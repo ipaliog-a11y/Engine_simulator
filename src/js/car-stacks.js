@@ -754,11 +754,135 @@ function _stackWet() {
   return typeof WX !== 'undefined' && WX ? WX.wet || 0 : 0;
 }
 
+const _procStackCache = new Map(); // key -> { live, atlas }
+
+/**
+ * Procedural 10-slice 3D voxel fallback for unsheeted/custom/EV cars so every car on
+ * the grid renders with true 3D depth, steered wheels, roll/pitch, and twin lights.
+ */
+function _getProceduralStackRec(car) {
+  const dims = typeof carDims === 'function' && car.name ? carDims(car.name) : null;
+  const len = dims && dims.len ? dims.len : 4.35;
+  const wid = dims && dims.w ? dims.w : 1.82;
+  const hgt = dims && dims.h ? dims.h : 1.32;
+  const col = car.col || '#e11d48';
+  const key = col + '|' + Math.round(len * 10) + '|' + Math.round(wid * 10) + '|' + Math.round(hgt * 10);
+  const hit = _procStackCache.get(key);
+  if (hit) return hit;
+
+  const slices = 10;
+  const sliceL = 78;
+  const sliceW = Math.max(26, Math.min(44, Math.round((wid / len) * sliceL)));
+  const spacing = Math.max(0.45, Math.min(0.85, (hgt / len) * sliceL / slices));
+  const w = sliceW, h = sliceL;
+  const stripCanvas = document.createElement('canvas');
+  stripCanvas.width = w * slices;
+  stripCanvas.height = h;
+  const sctx = stripCanvas.getContext('2d');
+
+  for (let z = 0; z < slices; z++) {
+    const ox = z * w;
+    sctx.save();
+    sctx.translate(ox, 0);
+    if (z <= 1) {
+      // Lower chassis + wheel arches
+      sctx.fillStyle = '#181c24';
+      sctx.fillRect(2, 4, w - 4, h - 8);
+      sctx.fillStyle = '#252a36';
+      sctx.fillRect(0, Math.round(h * 0.14), w, Math.round(h * 0.17));
+      sctx.fillRect(0, Math.round(h * 0.68), w, Math.round(h * 0.17));
+    } else if (z <= 4) {
+      // Main body shell + center accent
+      const inset = z === 2 ? 1 : 2;
+      sctx.fillStyle = col;
+      sctx.fillRect(inset, 2, w - inset * 2, h - 4);
+      sctx.fillStyle = 'rgba(0,0,0,0.20)';
+      sctx.fillRect(inset, 2, 2, h - 4);
+      sctx.fillRect(w - inset - 2, 2, 2, h - 4);
+      if (z === 4) {
+        // Hood vent + headlamps + taillights
+        sctx.fillStyle = '#fef08a';
+        sctx.fillRect(4, h - 5, 5, 3);
+        sctx.fillRect(w - 9, h - 5, 5, 3);
+        sctx.fillStyle = '#dc2626';
+        sctx.fillRect(4, 2, 6, 2);
+        sctx.fillRect(w - 10, 2, 6, 2);
+      }
+    } else if (z <= 7) {
+      // Tapered greenhouse / windshield + rear glass
+      const padX = Math.round(4 + (z - 5) * 1.6);
+      const y0 = Math.round(h * 0.22 + (z - 5) * 2.5);
+      const y1 = Math.round(h * 0.68 - (z - 5) * 3.0);
+      sctx.fillStyle = '#1e293b';
+      sctx.fillRect(padX, y0, w - padX * 2, Math.max(8, y1 - y0));
+      sctx.fillStyle = '#38bdf8';
+      sctx.fillRect(padX + 2, y1 - 8, w - padX * 2 - 4, 6);
+      sctx.fillStyle = '#334155';
+      sctx.fillRect(padX + 2, y0 + 2, w - padX * 2 - 4, 5);
+      if (z === 6) {
+        // Subtle rear lip spoiler
+        sctx.fillStyle = '#0f172a';
+        sctx.fillRect(3, 3, w - 6, 4);
+      }
+    } else {
+      // Roof cap + specular highlight
+      const padX = Math.round(7 + (z - 8) * 1.5);
+      const y0 = Math.round(h * 0.30 + (z - 8) * 2);
+      const y1 = Math.round(h * 0.56 - (z - 8) * 2);
+      sctx.fillStyle = col;
+      sctx.fillRect(padX, y0, w - padX * 2, Math.max(6, y1 - y0));
+      if (z === slices - 1) {
+        sctx.fillStyle = 'rgba(255,255,255,0.28)';
+        sctx.fillRect(padX + 2, y0 + 2, Math.max(2, w - padX * 2 - 4), Math.max(2, y1 - y0 - 4));
+      }
+    }
+    sctx.restore();
+  }
+
+  // Pre-dilated 1px dark silhouette strip + shadow
+  const ow = w + 2, oh = h + 2;
+  const outlineStrip = document.createElement('canvas');
+  outlineStrip.width = ow * slices;
+  outlineStrip.height = oh;
+  const octx = outlineStrip.getContext('2d');
+  const tmp = document.createElement('canvas');
+  tmp.width = w; tmp.height = h;
+  const tctx = tmp.getContext('2d');
+  for (let z = 0; z < slices; z++) {
+    tctx.clearRect(0, 0, w, h);
+    tctx.globalCompositeOperation = 'source-over';
+    tctx.drawImage(stripCanvas, z * w, 0, w, h, 0, 0, w, h);
+    tctx.globalCompositeOperation = 'source-in';
+    tctx.fillStyle = '#0c0e14';
+    tctx.fillRect(0, 0, w, h);
+    const ox = z * ow;
+    octx.drawImage(tmp, ox, 1);
+    octx.drawImage(tmp, ox + 2, 1);
+    octx.drawImage(tmp, ox + 1, 0);
+    octx.drawImage(tmp, ox + 1, 2);
+  }
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = w; shadowCanvas.height = h;
+  const shctx = shadowCanvas.getContext('2d');
+  shctx.drawImage(stripCanvas, 0, 0, w, h, 0, 0, w, h);
+  shctx.globalCompositeOperation = 'source-in';
+  shctx.fillStyle = 'rgba(0,0,0,0.44)';
+  shctx.fillRect(0, 0, w, h);
+
+  const meta = { slug: 'proc', slices, sliceW, sliceL, spacing, frontAxle: 0.76, len, w: wid, h: hgt };
+  const live = { meta, stripCanvas, cleanStrip: stripCanvas, outlineStrip, shadowCanvas, sliceW, sliceL, slices, spacing, frontAxle: 0.76 };
+  const rec = { status: 'ready', live, atlas: null };
+  if (_procStackCache.size >= 16) _procStackCache.delete(_procStackCache.keys().next().value);
+  _procStackCache.set(key, rec);
+  return rec;
+}
+
 function _carBasis(cam, car) {
   const proj = typeof sceneProject === 'function' ? sceneProject : project;
+  const hd = car.hd + (car.slip || 0);
   const o = proj(cam, car.x, car.y, 0);
-  const fx = Math.cos(car.hd);
-  const fy = Math.sin(car.hd);
+  const fx = Math.cos(hd);
+  const fy = Math.sin(hd);
   const f1 = proj(cam, car.x + fx, car.y + fy, 0);
   const r1 = proj(cam, car.x - fy, car.y + fx, 0);
   return {
@@ -775,7 +899,7 @@ function _carBasis(cam, car) {
  * red tarmac brake/taillight wash. Returns true if handled by stacked car system.
  */
 function drawStackedCarLights(ctx, cam, car) {
-  const rec = preloadCarStack(car.name);
+  const rec = preloadCarStack(car.name) || _getProceduralStackRec(car);
   if (!rec || !rec.live) return false;
   const live = rec.live;
   const lights = _buildStackLightSprites();
@@ -788,7 +912,7 @@ function drawStackedCarLights(ctx, cam, car) {
   if (!showHead && !hasTailWash) return true;
 
   const { o, ux, uy, vx, vy } = _carBasis(cam, car);
-  const visualBoost = cam.scale < 4 ? 2.4 : 1.15;
+  const visualBoost = cam.scale < 4 ? 2.4 : 1.0;
   const effLen = meta.len * visualBoost;
   const effW = (live.sliceW / live.sliceL) * effLen;
   const drawScale = (effLen * cam.scale) / live.sliceL;
@@ -853,11 +977,12 @@ function drawStackedCarLights(ctx, cam, car) {
 
 /**
  * Draw a sprite-stacked car using continuous floating-point live slice stacking at
- * close/mid zoom (0-degree angular stepping + continuous Ackermann front wheel steering)
- * and a fast 1-blit 64-heading atlas at far overview zoom. Returns false to fall back to drawCar().
+ * close/mid zoom (0-degree angular stepping + continuous Ackermann front wheel steering
+ * + physics-driven body roll/dive) and a fast 1-blit 64-heading atlas at far overview zoom.
+ * Unsheeted/custom cars render with a procedural 10-slice 3D fallback.
  */
 function drawStackedCar(ctx, cam, car) {
-  const rec = preloadCarStack(car.name);
+  const rec = preloadCarStack(car.name) || _getProceduralStackRec(car);
   if (!rec || !rec.live) return false;
   const live = rec.live;
   const meta = live.meta;
@@ -867,7 +992,7 @@ function drawStackedCar(ctx, cam, car) {
   const screenAngle = Math.atan2(uy / squash, ux);
   const atlasAngle = screenAngle - Math.PI * 0.5;
 
-  const visualBoost = cam.scale < 4 ? 2.4 : 1.15;
+  const visualBoost = cam.scale < 4 ? 2.4 : 1.0;
   const effLen = meta.len * visualBoost;
   const effW = (live.sliceW / live.sliceL) * effLen;
   const drawScale = (effLen * cam.scale) / live.sliceL;
@@ -875,6 +1000,14 @@ function drawStackedCar(ctx, cam, car) {
   const steer = car.steer != null ? car.steer : Math.max(-0.5, Math.min(0.5, (car.curv || 0) * 14));
   const prevSmooth = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
+
+  // Physics-driven suspension lean (body roll from latG, brake dive / accel squat from longG)
+  const latG = Math.max(-1.6, Math.min(1.6, car.latG || 0));
+  const longG = Math.max(-1.4, Math.min(1.2, car.longG || 0));
+  const rollDx = vx * (latG * 0.11);
+  const rollDy = vy * (latG * 0.11);
+  const pitchDx = ux * (-longG * 0.08);
+  const pitchDy = uy * (-longG * 0.08);
 
   let topY = Math.round(o.sy - stackHeightPx - effLen * cam.scale * 0.38);
 
@@ -911,9 +1044,10 @@ function drawStackedCar(ctx, cam, car) {
 
     // Exact 1px outer silhouette pass
     for (let z = 0; z < n; z++) {
+      const zf = z / Math.max(1, n - 1);
       const liftY = z * live.spacing * drawScale;
       ctx.save();
-      ctx.translate(o.sx, o.sy - liftY);
+      ctx.translate(o.sx + (rollDx + pitchDx) * zf, o.sy - liftY + (rollDy + pitchDy) * zf);
       ctx.scale(1, squash);
       ctx.rotate(atlasAngle);
       ctx.drawImage(live.outlineStrip, z * ow, 0, ow, oh, -oHalfW, -oHalfH, odw, odh);
@@ -922,9 +1056,10 @@ function drawStackedCar(ctx, cam, car) {
 
     // Colored slices + Z-interleaved continuous Ackermann steered front wheels
     for (let z = 0; z < n; z++) {
+      const zf = z / Math.max(1, n - 1);
       const liftY = z * live.spacing * drawScale;
       ctx.save();
-      ctx.translate(o.sx, o.sy - liftY);
+      ctx.translate(o.sx + (rollDx + pitchDx) * zf, o.sy - liftY + (rollDy + pitchDy) * zf);
       ctx.scale(1, squash);
       ctx.rotate(atlasAngle);
       ctx.drawImage(bodyStrip, z * w, 0, w, h, -halfW, -halfH, dw, dh);
@@ -975,7 +1110,7 @@ function drawStackedCar(ctx, cam, car) {
     ctx.fillRect(Math.round(o.sx) - 2, topY - 4, 4, 2);
   }
 
-  // Twin Headlamp Lens Flares + Twin Rear Brake / Taillights (zero daytime headlight leak)
+  // Twin Headlamp Lens Flares + Twin Rear Brake / Taillights (synced to rolled/pitched body)
   const lights = _buildStackLightSprites();
   const tod = _stackTod();
   const showHead = tod === 'night' || tod === 'sunset';
@@ -986,6 +1121,7 @@ function drawStackedCar(ctx, cam, car) {
     const rearVis = Math.max(0.28, Math.min(1, 0.78 - fwdScrY * 0.48));
     const frontVis = Math.max(0.22, Math.min(1, 0.72 + fwdScrY * 0.48));
     const carPxW = effW * cam.scale;
+    const leanActive = cam.scale >= CAR_STACK_LIVE_SCALE_MIN ? 1 : 0;
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -997,18 +1133,22 @@ function drawStackedCar(ctx, cam, car) {
       const headLift = stackHeightPx * 0.33;
       const hDiam = Math.max(3.6, Math.min(13, carPxW * 0.42));
       const hHalf = hDiam * 0.5;
+      const hLeanX = (rollDx + pitchDx) * 0.33 * leanActive;
+      const hLeanY = (rollDy + pitchDy) * 0.33 * leanActive;
       ctx.globalAlpha = (tod === 'night' ? 0.94 : 0.46) * frontVis;
-      ctx.drawImage(lights.headLens, o.sx + ux * frontLong - vx * headLat - hHalf, o.sy + uy * frontLong - vy * headLat - headLift - hHalf, hDiam, hDiam);
-      ctx.drawImage(lights.headLens, o.sx + ux * frontLong + vx * headLat - hHalf, o.sy + uy * frontLong + vy * headLat - headLift - hHalf, hDiam, hDiam);
+      ctx.drawImage(lights.headLens, o.sx + ux * frontLong - vx * headLat + hLeanX - hHalf, o.sy + uy * frontLong - vy * headLat - headLift + hLeanY - hHalf, hDiam, hDiam);
+      ctx.drawImage(lights.headLens, o.sx + ux * frontLong + vx * headLat + hLeanX - hHalf, o.sy + uy * frontLong + vy * headLat - headLift + hLeanY - hHalf, hDiam, hDiam);
     }
 
     const rearLong = -effLen * 0.465;
     const tailLat = effW * 0.345;
     const tailLift = stackHeightPx * 0.43;
-    const tLx = o.sx + ux * rearLong - vx * tailLat;
-    const tLy = o.sy + uy * rearLong - vy * tailLat - tailLift;
-    const tRx = o.sx + ux * rearLong + vx * tailLat;
-    const tRy = o.sy + uy * rearLong + vy * tailLat - tailLift;
+    const tLeanX = (rollDx + pitchDx) * 0.43 * leanActive;
+    const tLeanY = (rollDy + pitchDy) * 0.43 * leanActive;
+    const tLx = o.sx + ux * rearLong - vx * tailLat + tLeanX;
+    const tLy = o.sy + uy * rearLong - vy * tailLat - tailLift + tLeanY;
+    const tRx = o.sx + ux * rearLong + vx * tailLat + tLeanX;
+    const tRy = o.sy + uy * rearLong + vy * tailLat - tailLift + tLeanY;
 
     if (brkLevel > 0.06) {
       const bDiam = Math.max(4.5, Math.min(17, carPxW * (0.46 + 0.24 * brkLevel)));
@@ -1024,8 +1164,8 @@ function drawStackedCar(ctx, cam, car) {
         ctx.fillRect(tRx - cHalf, tRy - cHalf, coreSz, coreSz);
       }
       if (cam.scale >= 6 && brkLevel > 0.28 && rearVis > 0.54) {
-        const chX = o.sx - ux * (effLen * 0.26);
-        const chY = o.sy - uy * (effLen * 0.26) - stackHeightPx * 0.72;
+        const chX = o.sx - ux * (effLen * 0.26) + (rollDx + pitchDx) * 0.72 * leanActive;
+        const chY = o.sy - uy * (effLen * 0.26) - stackHeightPx * 0.72 + (rollDy + pitchDy) * 0.72 * leanActive;
         ctx.fillStyle = '#ff453a';
         ctx.fillRect(Math.round(chX) - 1, Math.round(chY), 2, 1);
       }

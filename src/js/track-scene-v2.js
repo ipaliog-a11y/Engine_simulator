@@ -16,10 +16,10 @@
 //   6. Seamless integration with car-stacks.js (fallback to legacy drawCar for unsheeted cars).
 
 (function () {
-  const WORLD_TILE_M = 160;
-  const WORLD_PX_PER_M = 4;
-  const WORLD_TILE_PX = WORLD_TILE_M * WORLD_PX_PER_M; // 640x640 px per tile
-  const WORLD_TILE_MAX = 24;                           // LRU cap (~38 MB max RAM)
+  const WORLD_TILE_M = 120;
+  const WORLD_PX_PER_M = 6;
+  const WORLD_TILE_PX = WORLD_TILE_M * WORLD_PX_PER_M; // 720x720 px per tile
+  const WORLD_TILE_MAX = 20;                           // LRU cap (~40 MB max RAM)
   const PROP_HEADINGS = 32;
   const PROP_SQUASH = 0.78;
 
@@ -799,7 +799,8 @@
     _rebuildPropsForBoundTrack();
     const atlases = _ensurePropAtlases();
     const b = _bridge();
-    const maxW = b ? b.SCENE_MAX_W : (typeof SCENE_MAX_W !== 'undefined' ? SCENE_MAX_W : 480);
+    const baseMaxW = b ? b.SCENE_MAX_W : (typeof SCENE_MAX_W !== 'undefined' ? SCENE_MAX_W : 480);
+    const maxW = _modeBEnabled ? (cam.W <= 640 ? Math.max(baseMaxW, 560) : Math.max(baseMaxW, 960)) : baseMaxW;
     const k = Math.min(1, maxW / cam.W);
     const W = Math.max(1, Math.round(cam.W * k));
     const H = Math.max(1, Math.round(cam.H * k));
