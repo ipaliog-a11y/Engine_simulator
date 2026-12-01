@@ -377,6 +377,21 @@ const nozzleY=r=>{
   const g=GAMMA_AIR,q=Math.max(r,Math.pow(2/(g+1),g/(g-1)));
   return Math.sqrt(2*g/(g-1)*(Math.pow(q,2/g)-Math.pow(q,(g+1)/g)))/Math.sqrt(2*(1-r));
 };
+// The runner's own air is compressible (build 482). The column above is lumped: all its mass moves as one and only
+// the cylinder springs, which holds while the runner's volume A L is small beside the cylinder's V. Here A L / V is
+// 1.1 (S2000) to 2.5 (Cayman GT4). A tube open at the plenum and closed by the volume V resonates where
+// x tan x = A L / V, f = x c / (2 pi L) (Kinsler et al., Fundamentals of Acoustics, §10.8; Winterbone & Pearson,
+// Theory of Engine Manifold Design, ch. 4), 15-28% below the lumped Helmholtz frequency at those ratios. The column
+// is given the inertance whose lumped frequency is that one, L A L / (V x^2), on the length with the open entry's
+// end correction, 0.6 r (Levine & Schwinger, an unflanged pipe). V is Engelman's mean induction volume (vEffCyl).
+// Check: the integrated fill now peaks at f_H/(N/60) 1.92-2.10 on the presets' single runners, against Engelman's
+// measured ~2 (ENGELMAN_K); the lumped column put it at 1.56-1.95, longer runners further off.
+function runnerLe(A,L,V){
+  L+=0.6*Math.sqrt(A/Math.PI);
+  const al=A*L/Math.max(1e-9,V);let x=Math.min(Math.sqrt(al),1.5);
+  for(let i=0;i<20;i++){const t=Math.tan(x);x-=(x*t-al)/(t+x/(Math.cos(x)*Math.cos(x)));}
+  return L*al/(x*x);
+}
 function intakeFill(rpm,adv,L,Tres,Cd){
   const e=engine,dur=e.camDur,abd=ivcAbdc(dur,e.camLSA,adv);
   Cd=Cd||intakeCd();
@@ -386,6 +401,7 @@ function intakeFill(rpm,adv,L,Tres,Cd){
   const R=287,cv=R/(GAMMA_AIR-1),cp=cv+R,p0=101325,T0=313,rho0=p0/(R*T0),Ar=e.runnerA;
   const dth=0.25,dt=dth*Math.PI/180/(rpm*2*Math.PI/60),Sp=2*e.stroke_mm/1000*rpm/60;
   const disc=Math.PI/4*B*B,ends=disc*(e.ci?2+4*0.55*0.17:1+1/Math.cos(SI_ROOF_DEG*Math.PI/180));
+  L=runnerLe(Ar,L,e.vEffCyl);   // the runner's own air springs too (build 482)
   const cR=2*Math.PI*helmholtzHz(Ar,L,e.vEffCyl,T0)*rho0*L/Q_INTAKE, a=rho0*L/dt+cR;
   const Tr=Tres>0?Tres:T0;
   let T=Tr,m=p0*V(th0)/(R*Tr),u=0,W=0;const m0=m;

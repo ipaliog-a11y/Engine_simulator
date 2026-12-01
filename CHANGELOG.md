@@ -18,19 +18,24 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The intake valve's flow made compressible (build 482)
+### The intake valve's flow made compressible, and the runner's own air springing (build 482)
 
-- **What changed**: the integrated intake stroke (`intakeFill`) passed the valve as an incompressible jet. It now
-  passes nozzle flow (Heywood eq. C.8-C.9, §6.3.2, the relation the exhaust stroke and the overlap already use): the
-  old Borda term divided by the expansion factor Y², choked below 0.528. Y is ~0.97 at a pressure ratio of 0.9, so
-  low speed barely moves; at the S2000's 8900 rpm the cylinder falls to 0.54 of the plenum, where the old jet passed
-  ~40% more than a nozzle can. Nothing fitted. Needs builds 480 (#436) and 481 (#437).
-- **Numbers**: against build 481, 3083 of 5319 values move; car power −3.8% (Elise S1) to +1.3% (Ram Cummins),
-  median −1.3%. S2000 213 → 211 hp, F355 382 → 373, Cayman GT4 452 → 442.
-- **Open, for the owner (G1 is not closed)**: the S2000, M3 E46, F355, Integra R, Cayman GT4 and Atom 3.5 still
-  peak at their limiters. What the S2000 shows at 8900 rpm: Taylor's Mach index Z 0.50 (the knee), float 9345 rpm,
-  residual at TDC 1.00 bar, the integrated fill still rising (peak ~9000 rpm on the generic 233 mm runner, not a
-  sourced one), and the burn a fixed 50° at every speed. Options are in the pull request.
+- **The valve**: the integrated intake stroke (`intakeFill`) passed the valve as an incompressible jet. It now passes
+  nozzle flow (Heywood eq. C.8-C.9, §6.3.2, as the exhaust stroke and the overlap already do): the Borda term divided
+  by the expansion factor Y², choked below 0.528. Y is ~0.97 at a pressure ratio of 0.9; at the S2000's 8900 rpm the
+  cylinder falls to 0.54 of the plenum, where the old jet passed ~40% more than a nozzle can.
+- **The runner**: the column was lumped, its air moving as one body with only the cylinder springing. That holds while
+  the runner's volume is small beside the cylinder's; here it is 1.1 (S2000) to 2.5 (Cayman GT4) times it. A tube open
+  at the plenum and closed by a volume resonates where x tan x = AL/V (Kinsler, §10.8; Winterbone & Pearson, ch. 4),
+  15-28% below the lumped frequency. The column now has that resonance (`runnerLe`), on the length plus the open
+  entry's end correction, 0.6 r (Levine & Schwinger). Check against measurement: at a fixed cam phase the fill now
+  peaks at f_H/(N/60) 1.92-2.10 on the presets' runners, against Engelman's measured ~2; the lumped column gave
+  1.56-1.95. The S2000 fills best at 7550 rpm (real torque peak 7500), the Integra R at 7500 (real 7500).
+- Nothing fitted. Needs builds 480 (#436) and 481 (#437).
+- **Open, for the owner (G1 is not closed)**: past its peak the S2000's fill falls only ~2% by 9000 rpm, and its
+  power still climbs to the limiter (214 hp at 8900, real 240 at 8300); the M3 E46, Integra R, Cayman GT4 and
+  Atom 3.5 too. The F355 now turns over (340 hp at 7800, real 375 at 8250). A real engine's torque falls ~10% in the
+  1000 rpm past its peak power; no term in the model gives that.
 
 ### The valve overlap's scavenging integrated at each instant's pressures (build 481)
 
