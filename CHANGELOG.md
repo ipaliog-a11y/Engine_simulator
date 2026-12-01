@@ -18,6 +18,11 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Motorsport prop kit, braking boards, floodlight towers, and truss start gantry (build 482)
+
+- **Braking boards, floodlight towers, & marshal posts**: baked 3D sprite-stacked atlases in `src/js/track-scene-v2.js` for `150 / 100 / 50` m braking boards (3/2/1 bold bars for distance legibility, placed on the outer approach before heavy corners with `|curv| > 0.028`), tall `floodlight` towers with night emissive lamp heads along the pit straight and key bends, and orange/white `marshal` booths near sharp apexes with an animated waving flag (green in dry conditions, yellow when wet/raining), all checked clear of track segments.
+- **Outer Armco barriers & truss start/finish gantry**: baked continuous metallic Armco W-beam rails with steel support posts along the outer edge of corner gravel traps in `_getOrBakeWorldTile`, and upgraded the start/finish overhead gantry in `scenePaintV2` to a pixel-art Pratt/Warren truss bridge with 5 race start light pods and night/sunset emissive glow. Pure Canvas 2D with zero physics changes.
+
 ### Track surface materiality, corner gravel traps, and per-track biomes (build 481)
 
 - **Per-track biomes & turf detail**: `_getOrBakeWorldTile` now derives deterministic biome palettes from `trk.label`
