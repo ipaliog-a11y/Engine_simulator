@@ -6,7 +6,7 @@
 //   · no real combustion engine reads red (below 50): the presets are their makers' engines, and none is a grenade;
 //   · knock: an AUTO-timing ECU that holds knock at the target costs nothing, while fixed timing advanced past the
 //     knock limit still costs reliability; the grade's 'safety' sub-score is unchanged (the ECU still sits at 60);
-//   · revs are mean piston speed, not rpm: no charge at or below 26.9 m/s (Audi's published figure, build 489), 7 per m/s above it; a rotary keeps its rpm rule;
+//   · revs are mean piston speed, not rpm: no charge at or below 26.9 m/s (Audi's published figure, build 491), 7 per m/s above it; a rotary keeps its rpm rule;
 //   · boost stress and specific-output stress are one stress, charged once at the larger; a boost taper still buys
 //     reliability where the boost term is the larger;
 //   · cooling: a real engine's STOCK radiator is sized for its rated power (engine.radHp = real.hp), so it costs nothing

@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v0.8 build 489
+# PIXEL POWERTRAIN v0.8 build 491
 
 **A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
 
@@ -86,8 +86,19 @@ screamer, 2JZ six, muscle V8, blown V8, V12 supercar…), or configure your own 
   knock and cool the charge (more power headroom) but burn far more fuel.
 - **Cooling** — radiator size (small / stock / large), cooling fan (none / mechanical /
   electric), oil cooler, and thermostat opening temperature.
+- **Engine systems (builds 461–484)** — optional parts, each off by default so the factory engines do not move
+  unless their maker fits it: **water / methanol injection** (AIR & BOOST), an **electric turbo** (48 V e-turbo or an
+  F1-style MGU-H), **cylinder deactivation** and **variable compression** (Nissan's VC-T, fitted to the Qashqai
+  e-POWER's KR15DDT) on HEAD & VALVES, a **balance shaft**, **dry sump**, **piston rings** (gapless or low-tension) and a
+  **crank damper** on BLOCK, a **particulate filter** (DPF / GPF, with soot loading and regeneration) and a back-pressure
+  for each **silencer**, **common rail**, **pilot injection** and **glow plugs** on a diesel, and **start-stop**. The
+  BLOCK card reports the engine's **smoothness** from its derived primary and secondary balance; the catalyst heats up
+  to light-off, so WLTP reports cold-start emissions; eight factory engines carry the **water-to-air** intercooler
+  their makers fit. The guide explains each one on the page where it belongs.
 - **Reliability / wear** — the engine has a live **health** that falls under abuse:
-  sustained detonation, overheating, lean-under-boost and running past valve float wear it (a
+  sustained detonation, pre-ignition, peak pressure past the head's limit, low oil pressure or oil starvation, excess
+  piston speed, an undamped crank's torsional resonance, overheating, lean-under-boost and running past valve float
+  wear it, and a turbo wears and fails on its own (a
   clean tune barely ages; holding the rev limiter does not, since a redline is the speed an
   engine is rated for, and a real engine's stock springs are sized to float past it). A worn engine makes less power; at zero health it lets go and must be
   rebuilt (BUILD & DYNO or RESET). This puts real stakes on every design and tune choice.
@@ -140,7 +151,7 @@ whichever costs least with the pack's energy priced so it ends the cycle where i
 L/100 km against Hyundai's 4.4-5.2. An ATKINSON cam closes the intake late.
 POWER-SPLIT (eCVT, build 189) is Toyota's planetary: MG1 holds the engine at the speed it wants, MG2 drives the
 wheels through one reduction, no gearbox. The 2016 Prius, its engine matched to its 72 kW: 0-100 in 11.2 s against
-10.6, and 4.44 L/100 km on the WLTP cycle at the real engine's efficiency against Toyota's 4.14.
+10.6, and 4.46 L/100 km on the WLTP cycle (build 489) at the real engine's efficiency against Toyota's 4.14.
 SERIES (build 193) drives the wheels with the motor alone and lets the engine only charge: the Nissan Qashqai
 e-POWER runs 0-100 in 7.4 s against Nissan's 7.9. PLUG-IN (build 194) starts the pack full: WLTP then runs the regulation's
 plug-in procedure, and the BMW 330e gives a 55 km electric range and 1.7 L/100 km weighted against BMW's 59-66 km and
@@ -148,6 +159,9 @@ plug-in procedure, and the BMW 330e gives a 55 km electric range and 1.7 L/100 k
 against Porsche's 7.2.
 In a race (build 196) a plug-in starts on a full pack and spreads its own charge over the distance, and the HYBRID
 TUNE's DEPLOY LIMIT and HARVEST LIMIT set a racing class's energy a lap.
+Build 452 adds a **48 V MHEV** (P0/P1, no electric-only drive), **P3** (after the gearbox) and **P4** (an electric rear
+or front axle) hybrids, a power-split whose planetary and bus voltage can be set, **pack cooling** (liquid, forced or
+passive air) with a starting pack temperature, an inverter that heats and derates, and a **two-speed EV gearbox**.
 Build 199 adds 50 real combustion cars from a research pack (`research/vehicles-batch-1/`): performance SUVs, track
 cars, pickups, the first V6s, classics from the 1960s to the 1980s and more kei cars and hot hatches.
 The VEHICLE tab's G-G DIAGRAM (build 200) draws how hard the car can corner, brake and accelerate at 60, 120 and
@@ -189,7 +203,7 @@ assist map over speed and pedal), regeneration, load-point shifting, electric-dr
   performance), **PARTS** (design a part and fit it), **GARAGE** (the saved builds), **TRACK** (lap it round a circuit), **RACE** (race
   it against other builds), **CHAMP** (seasons by class with points and standings), **CHALLENGES**, **LIVE** (the engine running: cutaway, the
   whole bank firing in its real order, and the controls), **DYNO** (power/torque curve,
-  scorecard, a static result sheet with run data, and a diagnosis of what keeps the engine from running smoothly), **GUIDE** (a wiki: 60 pages in 9 sections, each climbing from real life to the game to the physics, with 8-bit pictures drawn in code, search and cross-links) and **OPTIONS** (sound,
+  scorecard, a static result sheet with run data, and a diagnosis of what keeps the engine from running smoothly), **GUIDE** (a wiki: 72 pages in 10 sections, each climbing from real life to the game to the physics, with 8-bit pictures drawn in code, search and cross-links) and **OPTIONS** (sound,
   wear and **language**). The right column is context-aware: runtime Engine Controls while
   driving/on the dyno, the live **Performance** panel on VEHICLE, the **Lap Time** panel on
   TRACK and the race's setup, timing tower and telemetry on RACE. LIVE and DYNO carry an ECU laptop: a scope of up to four signals you choose (the O2 sensor's voltage among them), the fuel, spark and VE tables, the fault list, and the difference from a logged pull. The track instruments include an eight-light shift bar and a brake-temperature mark once a rotor passes 450 °C.
@@ -1028,7 +1042,9 @@ documented in the GUIDE at the point where it matters:
   space on it, and the tyre model's heat, grip-window, wear and wet-grip constants are fitted to the
   usual published ranges, not derived. When the rain comes and how fast a line dries are rules drawn
   from the seed, not a forecast.
-- **The turbine housing is a choice, not matched to the engine.** A/R comes from the frame (TIGHT / STOCK /
+- **The turbine housing is a choice, not matched to the engine, and stays so by ruling (build 486).** Sizing
+  the A/R from the engine's rated exhaust flow was measured and is worse (boost threshold 1659 rpm RMS against the
+  frame table's 689), and no measured production exhaust-over-intake pressure was found to size it by. A/R comes from the frame (TIGHT / STOCK /
   LOOSE per size class, scaled with the maker's wheel where it is set), with nothing about the engine
   entering. Re-measured in build 151, the mismatch this was parked for has mostly closed on its own: exhaust
   flow per mm² of throat at rated power spans 1.9× across the real turbo presets (it was 4×), boost
@@ -1053,22 +1069,21 @@ documented in the GUIDE at the point where it matters:
     (~764 °C) read cool; each has a floor in test46/47.
   - 0–100 km/h: the Supra RZ (+14%) and the WRX STI (+10%) in test41, older turbo engines with no ECU torque
     limit; the Supra is also 20% off at its 2–3 upshift in test48.
-  - Rated power: the Dino 246 GT is +28% (test115), the missing top-end fade on two-valve heads.
   - Aero (test116, build 415): the Radical corners at 1.93 g against its maker's 2 g, and the Huracán STO makes
     ~361 kg at 280 km/h against Lamborghini's 420; the kit wings' angle and camber are not published.
   - Electric motors (test96): the Model 3 makes 481 Nm against 430 measured, the Leaf peaks at 113 kW against a
     rated 80, and its best efficiency at 5000–9000 rpm is 95.4% against ORNL's >97%.
-  - Boosted low-rpm torque: when last measured (builds 133–136) the RS3 was ~46% short at 1700 rpm and the 1.0
-    EcoBoost ~44% at 1400, neither with a published compressor wheel. No test holds these, and they have not been
-    re-measured since the RS3's sourced valves (build 425).
+  - Boosted low-rpm torque, measured on the v1.0 scoreboard (build 474, `plans/v1-scoreboard.md`): 16.5% short on
+    average over 46 engines at their makers' plateau start, the RS3 −48% and the 1.0 EcoBoost −44%. No test holds
+    these yet.
 - **Power at the rev limiter.** test46 names the archetypes allowed to peak there: the 1.6 Sport NA I4 (a plateau,
   ~1 hp over its last 400 rpm), the 2.0 Turbo Diesel I4 (a plateau; a real TDI's late fall is its torque-limit
   calibration, which ECU TORQUE LIMIT can now set) and the 2.0 Turbo Hot-Hatch. A boosted engine with no ECU boost
   taper holds full boost to the limiter by its calibration (build 131) and is not counted. Any naturally-aspirated
-  archetype joining the list fails. Among the real engines, test60 names the 4A-GE, the F140 (812 Superfast and
-  Enzo), and since builds 425–427, on their sourced valves, the RS3, LS3, Coyote 5.0 and BAC Mono's Duratec 2.3: all
-  peak at the limiter because the model has no top-end fade.
-- **The full suite** (255 tests at build 460, ~70 minutes) runs locally; CI runs only the tests a PR touches. Each
+  archetype joining the list fails. Among the real engines, test60 names 23 that peak at their limiter (the Coyote 5.0,
+  4A-GE, the F140s, RS3, LS3, Hellcat, 458 and 750S among them, each with its reason). The valves' pumping work
+  (builds 476 and 479) turns most engines' power over before the limiter; these still lack the top-end fade.
+- **The full suite** (273 tests at build 490, ~70–80 minutes) runs locally; CI runs only the tests a PR touches. Each
   re-baselined check carries its reason in the test and the changelog.
 - **The VE bell is gone from every poppet-valve petrol engine, and kept for the rest.** It took three
   attempts. The third (builds 82–84) found the bell had been covering for two errors: the trapping
