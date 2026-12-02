@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The guide and README brought up to the code at build 486 (build 487)
+### The guide and README brought up to the code at build 486 (build 488)
 
 `plans/v1-scope.md` item 10. Docs only: no physics or preset changed, so the fingerprint is identical.
 
@@ -41,11 +41,33 @@ they are accurate about *what* shipped but not about the day it shipped.
   (retired in build 476).
 - **README**: an engine-systems paragraph (builds 461–484), the newer wear causes, the build-452 hybrid and EV
   options, the guide's size (72 pages in 10 sections), the turbine A/R ruling (build 486), boosted low-rpm torque as
-  measured in build 474, test60's limiter list as it stands (23), the suite size (272), and the Dino line removed
+  measured in build 474, test60's limiter list as it stands (23), the suite size (273), and the Dino line removed
   (`RATING_KNOWN` is empty).
 - **Left open**: the new guide text has no Greek (paused, AGENTS.md §0), so in Greek the edited blocks show their
   older translation, without the added sentences.
 
+### The sweep for absurd builds: random and extreme designs through every simulator (build 487)
+
+- **What**: `tests/test300.mjs` (v1 scope item 9) builds 24 designs from a fixed seed by setting each engine and vehicle
+  control at random, every third design with each number at an end of its range. Each design runs through the engine
+  score, 0–100 and top speed, a lap, a 2-lap race, the alpine economy run and a stage, and the driving model (sprint,
+  stop, sine with dwell, moose test). It checks that every number is finite, that nothing which can't be negative is,
+  thermal efficiency under 60%, top speed within the gearing at the limiter and within peak power against drag, and
+  0–100 and 100–0 no quicker than 2.5 g (a slick's peak friction is ~1.9). Each design also turns one newer part on in
+  turn (water-methanol, MGU-H, particulate filter, start-stop, cylinder deactivation, dry sump, VC-T from build 484),
+  so all seven are always covered. Any part added later is randomised with the rest by itself. About 3–5 minutes.
+- **Result**: 72 designs (seeds 1–72) pass. No NaN, Infinity, negative or impossible number in any simulator, so no
+  physics change in this build.
+- **Left open, for the owner's ruling** (not folded in: both touch shared solvers):
+  - **The compound turbo is slow.** Any compound design takes ~12 s per 0–100 run and ~100 s per race model, against
+    ~0.5 s and ~2 s for any other charger. No preset uses one. `compoundNet` runs 4 passes of a 30-step bisection of
+    the HP stage per grid point. It is the turbo code item 6 is working in. The sweep skips only those designs' race
+    and moose runs (`SLOW_KNOWN`); every other check still runs on them.
+  - **A car that can't climb crawls instead of stopping.** The lap solver floors speed at 1 m/s
+    (`Math.sqrt(Math.max(1, …))` in `src/js/racing-line-lap.js`). Seed 31, a power-split hybrid with a 0.42 L engine
+    held at 1000 rpm and no electric-only power, laps the technical circuit in 211 s by crawling up its 13% climb at
+    exactly 1 m/s. The real answer is that it can't climb at all. Saying so (a lap of "no time") reaches the lap, race
+    and championship screens.
 ### Turbine A/R matching (G2) closed as a rule: measured, no derived sizing beats the frame table (build 486)
 
 - **Residual-gas knock was already in**: the end-gas integral starts from the fresh charge mixed with the residual

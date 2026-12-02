@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v0.8 build 487
+# PIXEL POWERTRAIN v0.8 build 488
 
 **A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
 
@@ -1083,7 +1083,7 @@ documented in the GUIDE at the point where it matters:
   archetype joining the list fails. Among the real engines, test60 names 23 that peak at their limiter (the Coyote 5.0,
   4A-GE, the F140s, RS3, LS3, Hellcat, 458 and 750S among them, each with its reason). The valves' pumping work
   (builds 476 and 479) turns most engines' power over before the limiter; these still lack the top-end fade.
-- **The full suite** (272 tests at build 486, ~70–80 minutes) runs locally; CI runs only the tests a PR touches. Each
+- **The full suite** (273 tests at build 488, ~70–80 minutes) runs locally; CI runs only the tests a PR touches. Each
   re-baselined check carries its reason in the test and the changelog.
 - **The VE bell is gone from every poppet-valve petrol engine, and kept for the rest.** It took three
   attempts. The third (builds 82–84) found the bell had been covering for two errors: the trapping
