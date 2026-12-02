@@ -7,7 +7,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 ## Rules every build session follows
 
 1. `AGENTS.md` in full, except the owner's grants below. One build, one PR, one session.
-2. **Merge your own PR** (squash, via `gh api`) once the Tests and Check workflows are green. Then tick your item here
+2. **The orchestrator merges your PR** once the Tests and Check workflows are green and it is up to date with `main` (build sessions may not merge). Then tick your item here
    and add your rulings to `plans/v1-decisions.md`, in the same PR, before merging.
 3. **Ruling rule.** Derive from a sourced input where you can. Where you can't, put the gap on a named list in its
    test, with its reason, and in the CHANGELOG. Never loosen a tolerance or widen a list to get green, except to
@@ -36,8 +36,12 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
   STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two
   builds (Q5a, Q5b); add Q5b here if so.
-- [ ] **Q6 · F4, 0–100 on powerful cars (C4).** (a) Source whether makers' figures are rollout-corrected and apply
-  the convention as a rule. (b) Check the traction launch against one published launch trace.
+- [ ] **Q6a · Rollout convention (C4, part a).** A sourced `real.rollout` flag on the presets whose maker figure
+  subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
+  `tools/scoreboard.mjs`. No other car changes.
+- [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
+  (`TYRE_MU_X` and the compound peaks) to sourced measured values. Owner allowed this to move more than 20 cars
+  (2026-12-03); the braking, skid-pad and lap tests must stay green, and the report names every figure that moved.
 - [ ] **Q7 · F3, the rotaries (C2).** Try to derive the IMEP factor and side-port breathing in one build. If it
   can't be derived honestly, put the RX-7 and RX-8 on a named list and in `fitted-register.json` (owner's ruling:
   fall back after one attempt).
