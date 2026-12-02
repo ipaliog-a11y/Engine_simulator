@@ -10283,14 +10283,20 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // so the car corners only as hard as the axle that runs out first allows: the front (understeer) or the rear
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
-function latCamberF(ay,camber,recov){return 1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST);}
+// The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
+// Build 490 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
+// floored at 0.7, as driveTyre is.
+function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+function latCamberIn(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-function axleLatCap(Nax,d,FzRef,sg){
-  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N);
-  if(!(sg>0))return (o>0?tyreMu(o,FzRef)*o:0)+(inr>0?tyreMu(inr,FzRef)*inr:0);
-  return (o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 490), 1 each without.
+function axleLatCap(Nax,d,FzRef,sg,cf){
+  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
+  if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
+  return co*(o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+ci*(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
 }
 // v: the speed, for the road's bumps (build 216); none on a smooth test surface. q: the line point, for the kerbs under the
 // wheels (build 217): the car's warp q.kw (rad) and its rate along the line q.kws (rad/m) twist it through the springs,
@@ -10306,8 +10312,8 @@ function latBalance(N,ay,dn,ax,v,q){
   const cF=vehicle.camberF!=null?vehicle.camberF:vehicle.camber,cR=vehicle.camberR!=null?vehicle.camberR:vehicle.camber;
   let kF=0,kR=0;
   if(q&&q.kw){const Mk=(vehicle.warpK||0)*q.kw+(vehicle.warpC||0)*(q.kws||0)*(v||0);kF=-q.turn*Mk/Math.max(0.8,tF);kR=q.turn*Mk/Math.max(0.8,tR);}
-  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v))*latCamberF(ay,cF,rF),
-        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v))*latCamberF(ay,cR,rR);
+  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v),[latCamberF(ay,cF,rF),latCamberIn(ay,cF,rF)]),
+        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v),[latCamberF(ay,cR,rR),latCamberIn(ay,cR,rR)]);
   // the lateral acceleration each axle alone would allow, as a share of N
   const muF=capF/Math.max(1,fWt*N),muR=capR/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF,capR,Nf,Nr};
@@ -16977,22 +16983,23 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
 // The grip each axle has now, as a share of what the lap solver planned on (build 490, Q3). The plan had warm, new
-// tyres and the lean of a steady turn on the axle's outside wheel alone (latCamberF: the static camber and the steady
-// roll, rollFull here, less what the linkage recovers). The stepped car has the tread's heat and wear
-// (driveTyreTempGrip, driveTyreWearGrip) and each wheel's own lean, the inside one's too, in transients and heave
-// (THE CAMBER, driveTyre's law). Each axle's by its wheels' loads: [front, rear] share of the plan, then [front, rear]
-// share of the tyre's full grip (for its peak slip angle).
+// tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
+// less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
+// driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
+// by its wheels' loads: [front, rear] share of the plan, then [front, rear] share of the tyre's full grip (for its
+// peak slip angle).
 function driveGripNow(car,s){
   const out=[1,1,1,1],lb=car.camBest!=null?car.camBest:-1.5,cl=car.camLoss||0,ay=Math.abs(s.ayF||0),D=180/Math.PI;
-  for(let k=0;k<2;k++){let W=0,Q=0,C=0;
+  const law=x=>Math.max(0.7,1-cl*Math.abs(x-lb));
+  for(let k=0;k<2;k++){let W=0,Q=0,C=0,P=0;const o=s.Fz&&s.Fz[2*k+1]>s.Fz[2*k]?2*k+1:2*k;
+    const st=((k?car.camR:car.camF)||0)*D,rl=(car.rollFull||0)*ay*(1-((k?car.recR:car.recF)||0))*D;
     for(let i=2*k;i<2*k+2;i++){const w=s.Fz?Math.max(0,s.Fz[i]):1;
-      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1;
-      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=Math.max(0.7,1-cl*Math.abs((dir?-dir*gm:-Math.abs(gm))*D-lb));}
-      W+=w;Q+=w*q;C+=w*q*c;}
+      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1,p=1;
+      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=law((dir?-dir*gm:-Math.abs(gm))*D);
+        p=law((i===o?st:-st)+rl);}
+      W+=w;Q+=w*q;C+=w*q*c;P+=w*p;}
     if(!(W>0))continue;
-    const st=(k?car.camR:car.camF)||0,rec=(k?car.recR:car.recF)||0;
-    const cp=cl&&car.camF!=null?Math.max(0.7,1-cl*Math.abs(st*D+(car.rollFull||0)*ay*(1-rec)*D-lb)):1;
-    out[k]=Math.min(Q/W,C/W/cp);out[2+k]=C/W;}
+    out[k]=Math.min(Q/W,C/P);out[2+k]=C/W;}
   return out;
 }
 function driveDriver(car,s,line,d){

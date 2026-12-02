@@ -642,14 +642,20 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // so the car corners only as hard as the axle that runs out first allows: the front (understeer) or the rear
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
-function latCamberF(ay,camber,recov){return 1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST);}
+// The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
+// Build 490 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
+// floored at 0.7, as driveTyre is.
+function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+function latCamberIn(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-function axleLatCap(Nax,d,FzRef,sg){
-  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N);
-  if(!(sg>0))return (o>0?tyreMu(o,FzRef)*o:0)+(inr>0?tyreMu(inr,FzRef)*inr:0);
-  return (o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 490), 1 each without.
+function axleLatCap(Nax,d,FzRef,sg,cf){
+  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
+  if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
+  return co*(o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+ci*(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
 }
 // v: the speed, for the road's bumps (build 216); none on a smooth test surface. q: the line point, for the kerbs under the
 // wheels (build 217): the car's warp q.kw (rad) and its rate along the line q.kws (rad/m) twist it through the springs,
@@ -665,8 +671,8 @@ function latBalance(N,ay,dn,ax,v,q){
   const cF=vehicle.camberF!=null?vehicle.camberF:vehicle.camber,cR=vehicle.camberR!=null?vehicle.camberR:vehicle.camber;
   let kF=0,kR=0;
   if(q&&q.kw){const Mk=(vehicle.warpK||0)*q.kw+(vehicle.warpC||0)*(q.kws||0)*(v||0);kF=-q.turn*Mk/Math.max(0.8,tF);kR=q.turn*Mk/Math.max(0.8,tR);}
-  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v))*latCamberF(ay,cF,rF),
-        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v))*latCamberF(ay,cR,rR);
+  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v),[latCamberF(ay,cF,rF),latCamberIn(ay,cF,rF)]),
+        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v),[latCamberF(ay,cR,rR),latCamberIn(ay,cR,rR)]);
   // the lateral acceleration each axle alone would allow, as a share of N
   const muF=capF/Math.max(1,fWt*N),muR=capR/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF,capR,Nf,Nr};

@@ -673,22 +673,23 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
 // The grip each axle has now, as a share of what the lap solver planned on (build 490, Q3). The plan had warm, new
-// tyres and the lean of a steady turn on the axle's outside wheel alone (latCamberF: the static camber and the steady
-// roll, rollFull here, less what the linkage recovers). The stepped car has the tread's heat and wear
-// (driveTyreTempGrip, driveTyreWearGrip) and each wheel's own lean, the inside one's too, in transients and heave
-// (THE CAMBER, driveTyre's law). Each axle's by its wheels' loads: [front, rear] share of the plan, then [front, rear]
-// share of the tyre's full grip (for its peak slip angle).
+// tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
+// less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
+// driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
+// by its wheels' loads: [front, rear] share of the plan, then [front, rear] share of the tyre's full grip (for its
+// peak slip angle).
 function driveGripNow(car,s){
   const out=[1,1,1,1],lb=car.camBest!=null?car.camBest:-1.5,cl=car.camLoss||0,ay=Math.abs(s.ayF||0),D=180/Math.PI;
-  for(let k=0;k<2;k++){let W=0,Q=0,C=0;
+  const law=x=>Math.max(0.7,1-cl*Math.abs(x-lb));
+  for(let k=0;k<2;k++){let W=0,Q=0,C=0,P=0;const o=s.Fz&&s.Fz[2*k+1]>s.Fz[2*k]?2*k+1:2*k;
+    const st=((k?car.camR:car.camF)||0)*D,rl=(car.rollFull||0)*ay*(1-((k?car.recR:car.recF)||0))*D;
     for(let i=2*k;i<2*k+2;i++){const w=s.Fz?Math.max(0,s.Fz[i]):1;
-      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1;
-      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=Math.max(0.7,1-cl*Math.abs((dir?-dir*gm:-Math.abs(gm))*D-lb));}
-      W+=w;Q+=w*q;C+=w*q*c;}
+      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1,p=1;
+      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=law((dir?-dir*gm:-Math.abs(gm))*D);
+        p=law((i===o?st:-st)+rl);}
+      W+=w;Q+=w*q;C+=w*q*c;P+=w*p;}
     if(!(W>0))continue;
-    const st=(k?car.camR:car.camF)||0,rec=(k?car.recR:car.recF)||0;
-    const cp=cl&&car.camF!=null?Math.max(0.7,1-cl*Math.abs(st*D+(car.rollFull||0)*ay*(1-rec)*D-lb)):1;
-    out[k]=Math.min(Q/W,C/W/cp);out[2+k]=C/W;}
+    out[k]=Math.min(Q/W,C/P);out[2+k]=C/W;}
   return out;
 }
 function driveDriver(car,s,line,d){
