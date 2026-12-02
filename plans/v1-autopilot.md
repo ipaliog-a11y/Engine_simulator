@@ -26,7 +26,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   Rulings: test42 — the three untranslated strings go on a named list (Greek paused, AGENTS §0.1); test117 Ioniq and
   Qashqai floors, test136 Plaid, test250 — re-lock, each traced to the builds #448 names. Leave test145/test170 to
   Q2/Q3 (they stay red here; say so in the PR).
-- [ ] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
+- [x] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
   Murciélago, BAC Mono). Derive the limit (material and stroke, sourced) or set it from the fastest production
   engines' published mean piston speed, cited. No preset change.
 - [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature

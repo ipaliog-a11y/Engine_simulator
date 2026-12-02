@@ -29,7 +29,11 @@ function logPull(){
 function clearPulls(){dynoPulls=[];flash(tr('DYNO PULLS CLEARED'));}
 // ---- Scoring: rate the design at a standard WOT best-power condition ----
 // The mean piston speed past which revs count against reliability (build 219; see the reliability index below).
-const PISTON_SPEED_LIMIT=25;   // m/s
+// Build Q2: the highest mean piston speed a maker publishes for a production engine at its rev limit. Audi gives the
+// 5.2 FSI V10 (84.5 x 92.8 mm, also the Huracan's) 8,700 rpm, "the pistons travel 26.9 m per second" (Audi
+// MediaCenter, "The fastest production Audi ever - the new Audi R8: engine", 2015). Was 25 (build 219, the owner's
+// choice), which put the Huracan (26.3 m/s), Murcielago (25.2) and BAC Mono (25.1) past the limit at their own redline.
+const PISTON_SPEED_LIMIT=26.9;   // m/s
 function scoreEngine(){
   const sv={afr:state.afr,iat:state.iat,coolant:state.coolant,oil:state.oil,tCat:state.tCat,eh:state.engineHealth,bl:state.blown,tb:state.turboBlown,pfS:state.pfSootG,pfR:state.pfRegen,el:state.elecLoad,map:state.map,rpm:state.rpm};
   const savedAfrMode=engine.afrMode;engine.afrMode='fixed';   // score against the explicit sweep AFRs, independent of the ECU map
@@ -115,7 +119,7 @@ function scoreEngine(){
   // Revs (build 219). What revs load is the reciprocating mass, and that scales with mean piston speed
   // (2 x stroke x rpm), not rpm: a short stroke is how an engine is built to rev. A flat 7500 rpm threshold charged
   // a 911 GT3 -30 and a Ferrari 458 -30 at 24.3-24.4 m/s, while a long-stroke engine at 7400 rpm paid nothing. The limit is
-  // 25 m/s, the owner's choice, at the top of what production engines run at their redline: the presets' own
+  // PISTON_SPEED_LIMIT, the top of what production engines run at their redline: the presets' own
   // bore/stroke/redline put the Ferrari 458 at 24.3, the 991.2 GT3 at 24.4 and the Honda F20C at 24.9 m/s (Heywood,
   // Internal Combustion Engine Fundamentals, 1988, ch. 2, gives 8-15 m/s as the usual rated range for road engines).
   // 7 points per m/s is the old 2 per 100 rpm carried over at an 84 mm stroke, about the presets' median.
