@@ -18,6 +18,23 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### A real engine's piston-speed limit is its maker's rating (build 488)
+
+- **What changed**: build 451 made piston speed wear the engine above a fixed 25 m/s (Heywood §2.2). That sits below
+  what some makers rate their engines to: the Huracán at its 8500 rpm redline runs 26.2 m/s, the Murciélago 25.2, the
+  BAC Mono's Cosworth 2.3 25.1. Held on the limiter, these wore out (Huracán STO 0.58 health in 30 s), against the rule
+  since build 233 that the limiter does not wear the engine. Now a real engine's limit is the piston speed at the
+  redline its maker sized it for (`springRpm`, build 234), where that is above 25 m/s. Change the stroke or the redline
+  and that rating is dropped, so the generic 25 m/s applies again. Nothing fitted.
+- **Tests**: test143's `WEAR_KNOWN` (four engines, build 479) is now empty, and test145 passes again. test143 adds a
+  check that the Huracán STO's spec, as a design of your own, still wears by PISTON SPEED (0.54 health in 30 s).
+- **Bisected**: test143 and test81 both broke at build 451 (450 passes). test81's Hellcat pedal/decel ratio went
+  0.989 → 0.990, just past its 0.99 line. Builds 476–479 (valve and exhaust pumping work) moved it back to 0.973, so
+  test81 already passes on `main`. Nothing changed for it here.
+- **Fingerprint**: identical (5331 values).
+- **Left open**: the dyno's HIGH PISTON SPEED note and the share score's reliability still use the generic 25 m/s.
+  Since build 441, fixed 40° timing wears by OVER-PRESSURE rather than DETONATION (build 479's ruling stands).
+
 ### The sweep for absurd builds: random and extreme designs through every simulator (build 487)
 
 - **What**: `tests/test300.mjs` (v1 scope item 9) builds 24 designs from a fixed seed by setting each engine and vehicle

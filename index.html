@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 487</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 488</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -13092,8 +13092,11 @@ function stepWear(dt){
     const vApex=2*Math.PI*(engine.bore_mm/1000)*(state.rpm/3)/60;
     add(vApex>APEX_SPEED_LIMIT?(vApex-APEX_SPEED_LIMIT)*0.012:0,'APEX SEAL');
   }else{
-    const mps=2*(engine.stroke_mm/1000)*state.rpm/60;
-    add(mps>PISTON_SPEED_LIMIT?(mps-PISTON_SPEED_LIMIT)*0.012:0,'PISTON SPEED');
+    // A real engine's maker rates its own reciprocating parts for its redline (springRpm, build 234; dropped once the
+    // stroke or redline is changed), so its limit is the speed it is rated to, where that is above the generic 25 m/s:
+    // Huracan 26.2 m/s at 8500 rpm (build 488).
+    const mps=2*(engine.stroke_mm/1000)*state.rpm/60,lim=Math.max(PISTON_SPEED_LIMIT,2*(engine.stroke_mm/1000)*(engine.springRpm||0)/60);
+    add(mps>lim?(mps-lim)*0.012:0,'PISTON SPEED');
   }
   if(engine.torsional&&engine.torsional.applicable&&!engine.torsional.dampedOk&&state.firing!==false&&state.rpm>=FIRE_RPM){
     let torsW=0;

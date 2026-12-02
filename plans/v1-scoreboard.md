@@ -130,7 +130,7 @@ All 17 tests were rerun on build 474. All pass except **test145 and test170, whi
 | `SPOOL_REAL` / `SPOOL_KNOWN` (56) | 13B: 90% boost at 3175 rpm against ~3000 (+6%), EGT 867 °C | **Rule** (owner, build 413: after v1.0). Re-measure in G2 |
 | `AERO_KNOWN` (116) | Radical 1.93 g against 2 g (−3.5%). Huracán STO ClA 0.97 against 1.14 (−15%) | **Rule**: signed off with `AERO_FRONT/REAR` (owner's answer 4); the wing angles are unsourced |
 | `NO_WIDTH_KNOWN` (171) | empty | **Closed**: keep the empty list as the guard |
-| `FULL_LOAD_KNOWN` (145) | empty, and full load holds (0 wear). **But test145 fails on `main`**: free-revving, the Murciélago V12, both Huracán V10s and the BAC Mono wear (PISTON SPEED; the Mono's reason is blank). Bisected: passes at build 450 and fails from **build 451** (mechanical and turbo limits), first on TURBO OVERSPEED (the six small turbos), then on PISTON SPEED by build 467 | **Fix (bug)**: a free-revving engine should not trip a wear limit at its own redline. Find out why the limit trips, and why the Mono's reason is blank |
+| `FULL_LOAD_KNOWN` (145) | empty, and full load holds (0 wear). Free-revving wear on the Murciélago, both Huracáns and the BAC Mono (PISTON SPEED, from build 451) is fixed in build 488: a real engine's limit is its maker's rated piston speed. test143's `WEAR_KNOWN` is empty | **Closed** (build 488) |
 | `POWER_KNOWN` (48) | empty. test48 power RMS 5.6%, none over 15% | **Closed** |
 | `T100_KNOWN` (48) | Supra RZ cap 20%, now +7% (default cap 15) | **Close**: remove the entry (its comment: retire when the shift moves back past 100) |
 | `BRAKE_KNOWN` (63) | empty: every factory brake reaches its tyres' limit | **Closed** |
