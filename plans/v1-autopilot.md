@@ -44,7 +44,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
   ECU-limited overs (GNX, Hellcat, Supra A80, 300ZX, Cosworth, Sport quattro, ZL1, Evo IX). Cars without a source
   go on the named list (R1).
-- [ ] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
+- [x] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
   Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
 - [ ] **Q10 · Rulings R1, R2, X1** and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.

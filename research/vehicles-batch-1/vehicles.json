@@ -843,7 +843,7 @@
       "real": {
         "t100": 5.1,
         "top": 250,
-        "limited": false,
+        "limited": true,
         "unit": "hp_SAE"
       },
       "gearset": {
@@ -890,7 +890,7 @@
       "sources": {
         "engine": "http://www.the370z.com/images/370zforum/2009_370Z_Specs_Final.pdf — VQ37VHR, 332 hp at 7000 rpm, 270 lb-ft at 5200 rpm, 95.5 x 86.0 mm, CR 11.0, 7500 rpm limit.",
         "body": "Same PDF: curb 3232 lb manual, Cd 0.30 (0.29 with the Sport package), wheelbase 100.4 in, weight distribution 54/46. Area is 1.844 m width x 1.316 m height x 0.81.",
-        "performance": "Nissan did not print 0-100 in that PDF. Motor Trend's first test recorded 0-60 mph in 4.7 s (https://www.motortrend.com/reviews/2009-nissan-370z-first-test). t100 5.1 s is an estimate from that 0-60. Top speed is not in the PDF; 250 km/h is a catalogue figure.",
+        "performance": "Nissan did not print 0-100 in that PDF. Motor Trend's first test recorded 0-60 mph in 4.7 s (https://www.motortrend.com/reviews/2009-nissan-370z-first-test). t100 5.1 s is an estimate from that 0-60. Top speed is not in the PDF; 250 km/h is a catalogue figure. Governed (Q9): see the source comment beside the preset in src/js/vehicle-presets.js.",
         "gearset": "Same Nissan PDF, manual column.",
         "fit": "Nissan press kit: base tyres 225/50R18 front and 245/45R18 rear. Front rotor 12.6 in (320 mm) standard; the Sport package is 14.0 in."
       },
@@ -3467,7 +3467,7 @@
       "real": {
         "t100": 11.5,
         "top": 140,
-        "limited": false,
+        "limited": true,
         "unit": "PS"
       },
       "gearset": {
@@ -3519,7 +3519,7 @@
       "sources": {
         "engine": "https://www.honda.co.jp/auto-archive/s660/2022/common/pdf/s660_spec_list_1219.pdf — S07A, 64.0 x 68.2 mm, CR 9.2, 47 kW (64 PS) at 6000 rpm, 104 Nm at 2600 rpm.",
         "body": "Same PDF: 6MT vehicle weight 830 kg (CVT is 850 kg), wheelbase 2.285 m, 3.395 x 1.475 x 1.180 m. Cd is not printed. Area is 1.475 x 1.180 x 0.81.",
-        "performance": "Honda does not print 0-100 or top speed on that sheet. 11.5 s and 140 km/h are estimates from the 64 PS cap and the 830 kg mass, next to the Alto Works road-test midpoint of 11 s at 670 kg.",
+        "performance": "Honda does not print 0-100 or top speed on that sheet. 11.5 s and 140 km/h are estimates from the 64 PS cap and the 830 kg mass, next to the Alto Works road-test midpoint of 11 s at 670 kg. Governed (Q9): see the source comment beside the preset in src/js/vehicle-presets.js.",
         "gearset": "Same Honda PDF.",
         "fit": "Same PDF: 165/55R15 front, 195/45R16 rear, disc brakes, MacPherson struts both ends. fit.wheel is the front 15; the rear is 16."
       },
@@ -3575,7 +3575,7 @@
       "real": {
         "t100": 11.5,
         "top": 140,
-        "limited": false,
+        "limited": true,
         "unit": "PS"
       },
       "gearset": {
@@ -3623,7 +3623,7 @@
       "sources": {
         "engine": "https://www.honda.co.jp/factbook/auto/BEAT/19910515/be91-019.html — E07A, 656 cc, 66.0 x 64.0 mm, CR 10.0, 64 PS at 8100 rpm, 6.1 kgf·m at 7000 rpm.",
         "body": "Same fact book: 760 kg, wheelbase 2.280 m, 3.295 x 1.395 x 1.175 m. Cd is not printed. Area is 1.395 x 1.175 x 0.81.",
-        "performance": "Honda prints a 50 km/h stop and fuel economy, not 0-100 or top speed. 11.5 s and 140 km/h are estimates. With only 60 Nm the car is slower than the power figure suggests.",
+        "performance": "Honda prints a 50 km/h stop and fuel economy, not 0-100 or top speed. 11.5 s and 140 km/h are estimates. With only 60 Nm the car is slower than the power figure suggests. Governed (Q9): see the source comment beside the preset in src/js/vehicle-presets.js.",
         "gearset": "Same fact book.",
         "fit": "Same fact book: 155/65R13 front, 165/60R14 rear, discs, MacPherson struts, no traction control. fit.wheel is the front 13; the rear is 14."
       },
@@ -3675,8 +3675,8 @@
       },
       "real": {
         "t100": 9.5,
-        "top": 150,
-        "limited": false,
+        "top": 140,
+        "limited": true,
         "unit": "PS"
       },
       "gearset": {
@@ -3727,7 +3727,7 @@
       "sources": {
         "engine": "https://www.jdmbuysell.com/learn/suzuki/cappuccino/ea11r/ summarises Suzuki's CAXF sheet: F6A, 657 cc, 65.0 x 66.0 mm, CR 8.3, 64 PS at 6500 rpm, 8.7 kgf·m at 4000 rpm. The guide is secondary; the numbers are presented as Suzuki's.",
         "body": "Same summary: Suzuki lists 700 kg, wheelbase 2060 mm, 3295 x 1395 x 1185 mm, 165/65R14. Cd is not given. Area is 1.395 x 1.185 x 0.81.",
-        "performance": "0-100 and top speed are not on that sheet. 9.5 s and 150 km/h are estimates for 64 PS and 85 Nm in a 700 kg rear-drive car.",
+        "performance": "0-100 and top speed are not on that sheet. 9.5 s and 150 km/h are estimates for 64 PS and 85 Nm in a 700 kg rear-drive car. Governed (Q9): see the source comment beside the preset in src/js/vehicle-presets.js.",
         "gearset": "Same summary of the Suzuki sheet.",
         "fit": "Double wishbones, ventilated front discs, rear discs, 165/65R14, no traction control on the 1991 car."
       },
@@ -4197,7 +4197,7 @@
       "real": {
         "t100": 6.4,
         "top": 225,
-        "limited": false,
+        "limited": true,
         "unit": "PS"
       },
       "gearset": {
@@ -4246,7 +4246,7 @@
       "sources": {
         "engine": "https://www.toyota.com/content/dam/toyota/brochures/pdf/2022/gr86_ebrochure.pdf — 2387 cc, 94.0 x 86.0 mm, CR 12.5, 228 hp at 7000 rpm, 184 lb-ft at 3700 rpm, D-4S.",
         "body": "Same brochure: Cd 0.276, wheelbase 2575 mm, 4265 x 1775 x 1310 mm. Curb weight is not in the captured pages; GVWR is 3682 lb manual. 1275 kg (2811 lb) is the usual published US curb and is unsure. Area is 1.775 x 1.310 x 0.81.",
-        "performance": "Same brochure: maximum speed 140 mph manual (225 km/h), 0-60 mph 6.1 s. t100 6.4 s is that 0-60 plus the gap to 100 km/h.",
+        "performance": "Same brochure: maximum speed 140 mph manual (225 km/h), 0-60 mph 6.1 s. t100 6.4 s is that 0-60 plus the gap to 100 km/h. Governed (Q9): see the source comment beside the preset in src/js/vehicle-presets.js.",
         "gearset": "Same brochure.",
         "fit": "Michelin Primacy HP 215/45R17 on the base car; Premium is 215/40R18 Pilot Sport 4. Torsen LSD. MacPherson front, multilink rear."
       },
@@ -4255,6 +4255,7 @@
         "area",
         "fWt",
         "t100",
+        "top",
         "rotor",
         "redline"
       ],

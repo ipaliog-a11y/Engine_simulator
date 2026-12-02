@@ -18,6 +18,20 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 489)
+
+- **Five top speeds marked governed** (queue Q9, scoreboard D1): the S660, Beat and Cappuccino (Japan's voluntary
+  140 km/h kei limit), the 370Z (Europe's 250 km/h limit) and the GR86 (225 km/h; governed by derivation: the 200 PS
+  GT86 was quoted at the same 140 mph, where drag alone would give the GR86 ~5% more). They now load with their
+  governor and are not scored as drag-limited. The Cappuccino's top goes 150 → 140 km/h (encycarpedia: 87 mph).
+  Scoreboard top speed: mean |error| 4.8% → 3.8%, cars over 10% 9 → 4. Nothing else moved; lap times are identical.
+- **R34 GT-R rating** (D2): Nissan only ever quoted the 280 PS agreement figure, and no sourced crank dyno exists, so
+  276 hp stays, marked unsure, and the model's +42% is a named gap in test301.
+- **Aygo 0–100** (D3): 14.2 s is Toyota UK's 2014 launch figure for the manual (the x-shift is 15.5 s), so the data
+  stands; the model's −22% is C5's gap, named in test301.
+- Left open: no JAMA document for the kei limit (Wikipedia's summary only), and Toyota does not say "limited" for the
+  GR86, so both tops stay in `unsure`.
+
 ### Fix zoom-out blackout, keep zoom-out on the car, and enable pan/pinch at every zoom level (build 488)
 
 - **Zoom-out blackout fixed (`car-stacks.js`, `track-scene-v2.js`)**: `_getProceduralStackRec` omitted `img`, so zooming
