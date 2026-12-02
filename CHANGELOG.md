@@ -18,6 +18,20 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The test driver reads the tyres' own grip: heat, wear and lean (build 490)
+
+- Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
+  the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
+- `driveGripNow` (`src/js/drive-model.js`) gives each axle's grip now against what the solver planned on (warm, new
+  tyres; the outside wheel's steady lean, `latCamberF`). The driver takes each planned speed by its root
+  (v² = μgR, and a stop's v² = 2μgd), puts its peak slip angles on that grip, and keeps slowing while the rear is past
+  its peak instead of holding speed.
+- Now no car leaves the line (the slide check still passes). Still open: the GT3 laps +11% and the Model 3 +13% from
+  the solver, 29° and 34° sideways, and all five stray 4.7–8.4 m. Two causes, both outside the driver: the tread
+  overheats in the slides (GT3 rear to 130 °C, Model 3 123 °C), which the solver doesn't plan for; and the solver's
+  `latCamberF` takes only the outside wheel's lean, while `stepCar` loses grip on the inside wheel too (up to ~8%).
+  test170 stays red, for the owner.
+
 ### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
 
 Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).
