@@ -22,7 +22,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 
 ## The queue (in order; one build each unless it says otherwise)
 
-- [ ] **Q1 · `main` green.** Supersede PR #448 (take its fixes onto a fresh branch; close #448 pointing at yours).
+- [x] **Q1 · `main` green.** (build 489) Supersede PR #448 (take its fixes onto a fresh branch; close #448 pointing at yours).
   Rulings: test42 — the three untranslated strings go on a named list (Greek paused, AGENTS §0.1); test117 Ioniq and
   Qashqai floors, test136 Plaid, test250 — re-lock, each traced to the builds #448 names. Leave test145/test170 to
   Q2/Q3 (they stay red here; say so in the PR).

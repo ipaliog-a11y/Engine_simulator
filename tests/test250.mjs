@@ -5,7 +5,7 @@
 // speeds and torques, machine limits) from the first pass, shares the loss and fuel tables across the run's solves and
 // prices the kept plan once. What must hold:
 //   · Qashqai e-POWER (series) on Route Napoléon, Prius (power-split) and Ioniq (parallel) on Alpine Pass give the
-//     figures build 403 gave (L/100 km, pack out and in, engine off, over-limit share), to 1e-9;
+//     figures build 403 gave (re-locked at build 489) (L/100 km, pack out and in, engine off, over-limit share), to 1e-9;
 //   · Qashqai on Napoléon solves in under 15 s (it took ~38 s before; ~3.3 s here).
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -17,11 +17,13 @@ const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 'networkidle' });
 const fails = [];
-// build 403's figures: l100, packOutKWh, packInKWh, engOff, limitShare
+// l100, packOutKWh, packInKWh, engOff, limitShare. Build 403's figures, re-locked at build 489: build 425 (the 2ZR-FXE's
+// valves) and the derived-physics builds since moved them (Qashqai 7.585 -> 7.861, Ioniq 9.506 -> 9.674 L/100 km), and
+// build 489's power-split ceiling moved the Prius (8.085 -> 8.393 on main, 8.378 here).
 const REF = [
-  ['Qashqai', 'napoleon', [7.58511350335, 8.39272020817, 8.87815053437, 0.569765891768, 0.329501578568]],
-  ['Prius', 'alpine', [8.08453509785, 0.978322255246, 0.978669726891, 0.424805254323, 0.356363819286]],
-  ['Ioniq Hybrid', 'alpine', [9.50644323459, 1.34356008046, 1.3479753381, 0.379803397351, 0.06575810901]],
+  ['Qashqai', 'napoleon', [7.86090755652, 8.46677397043, 8.95227017765, 0.574131876241, 0.335324142213]],
+  ['Prius', 'alpine', [8.37774992044, 0.951027204623, 0.950822930721, 0.398844976411, 0.344022672199]],
+  ['Ioniq Hybrid', 'alpine', [9.6738195647, 1.34108045467, 1.3345338858, 0.371710341981, 0.0961158517853]],
 ];
 const out = await page.evaluate(REF => REF.map(([car, road]) => {
   loadVehiclePreset(FACTORY_CARS.find(p => p.name.includes(car)));

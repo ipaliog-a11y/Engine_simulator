@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The guide and README brought up to the code at build 488 (build 489)
+### The guide and README brought up to the code at build 489 (build 490)
 
 `plans/v1-scope.md` item 10, autopilot Q4 (supersedes PR #449). Docs only: no physics or preset changed, so the fingerprint is identical.
 
@@ -42,11 +42,29 @@ they are accurate about *what* shipped but not about the day it shipped.
   (retired in build 476).
 - **README**: an engine-systems paragraph (builds 461–484), the newer wear causes, the build-452 hybrid and EV
   options, the guide's size (72 pages in 10 sections), the turbine A/R ruling (build 486), boosted low-rpm torque as
-  measured in build 474, test60's limiter list as it stands (23), the suite size (273), and the Dino line removed
+  measured in build 474, test60's limiter list as it stands (23), the Prius's WLTP figure after build 489 (4.44 → 4.46 L/100 km), the suite size (273), and the Dino line removed
   (`RATING_KNOWN` is empty).
 - **Left open**: the new guide text has no Greek (paused, AGENTS.md §0), so in Greek the edited blocks show their
   older translation, without the added sentences. A stale comment in `parts.js` (the catalyst ramp, retired in build
   476) is left for a code build: this one stays in the documentation lane.
+### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
+
+Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).
+
+- **Prius WLTP 6.28 → 4.46 L/100 km** (maker 4.14; build 450 gave 4.51). Build 451's cooled-EGR dilution moved the
+  2ZR-FXE's best operating line to 90–98% of full-load torque. `psOol` builds the line up to 98%, but the cycle's
+  power-split candidates were refused above `FUEL_CYCLE.reserve` (90%, a gearbox's torque in hand), so every engine
+  candidate was dropped and the pack could not be charged. Both now use the line's own ceiling (`PS_OOL_TQ`, 0.98).
+  Fingerprint: only the Prius's WLTP cycle moves; the scoreboard is identical.
+- **test51** presses GO before reading `lapResult` (the TRACK tab runs a lap only on GO). No check changed.
+- **Re-locks, each traced to derived physics:** test117 floors Ioniq 4.75 → 4.88 (builds 441, 476) and Qashqai
+  5.66 → 5.70 (441); test136 Plaid continuous 750 → 749 kW (446), 0–100 2.525 → 2.570 s and 0–60 2.435 → 2.480 s
+  (446, 450); test250 re-locked from build 403's figures (moved by 425 and since; the Prius on Alpine Pass also by this
+  build, 8.393 → 8.378 L/100 km).
+- **Named gap:** test42's `I18N_PAUSED_KNOWN` holds CRANKING, COASTING DOWN, STOPPED — PRESS STARTER (build 442),
+  untranslated while Greek is paused. It may only shrink.
+- **Still red, on purpose:** test145 (B2, `PISTON_SPEED_LIMIT`) and test170 (B1, tyre-temperature grip in the driver)
+  are queue items Q2 and Q3.
 
 ### Fix zoom-out blackout, keep zoom-out on the car, and enable pan/pinch at every zoom level (build 488)
 

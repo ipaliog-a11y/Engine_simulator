@@ -76,10 +76,12 @@ const CARS = {
     pts: { 1000: 550.29, 7106: 478.00, 14212: 240.74, 18000: 189.05 }
   },
   Plaid: {
-    peakKW: 793, peakTQ: 1524, knee: 5591, contKW: 750, holdS: 10, best: 0.978, kWkg: 4.8, redline: 20000,
+    // build 489 re-lock: contKW 750 -> 749 (build 446, magnet eddy loss); t100 2.525 -> 2.570, t60 2.435 -> 2.480
+    // (446, then build 450's per-axle AWD launch grip)
+    peakKW: 793, peakTQ: 1524, knee: 5591, contKW: 749, holdS: 10, best: 0.978, kWkg: 4.8, redline: 20000,
     motors: 3, massM: 163.82, massP: 625.78, R: 0.029359, Vnom: 404.4, p50: 824184, p10: 692384,
     whkm: 160.22, wall: 188.49, regen: 59.59, range: 561.7, fd: 7.56, drive: 'awd',
-    t100: 2.525, t60: 2.435, top: 322, cg: 0.52,
+    t100: 2.570, t60: 2.480, top: 322, cg: 0.52,
     pts: { 1000: 1523.72, 5591: 1325.94, 11182: 667.49, 20000: 351.65 }
   }
 };

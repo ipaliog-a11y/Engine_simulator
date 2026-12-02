@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v0.8 build 489
+# PIXEL POWERTRAIN v0.8 build 490
 
 **A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
 
@@ -151,7 +151,7 @@ whichever costs least with the pack's energy priced so it ends the cycle where i
 L/100 km against Hyundai's 4.4-5.2. An ATKINSON cam closes the intake late.
 POWER-SPLIT (eCVT, build 189) is Toyota's planetary: MG1 holds the engine at the speed it wants, MG2 drives the
 wheels through one reduction, no gearbox. The 2016 Prius, its engine matched to its 72 kW: 0-100 in 11.2 s against
-10.6, and 4.44 L/100 km on the WLTP cycle at the real engine's efficiency against Toyota's 4.14.
+10.6, and 4.46 L/100 km on the WLTP cycle (build 489) at the real engine's efficiency against Toyota's 4.14.
 SERIES (build 193) drives the wheels with the motor alone and lets the engine only charge: the Nissan Qashqai
 e-POWER runs 0-100 in 7.4 s against Nissan's 7.9. PLUG-IN (build 194) starts the pack full: WLTP then runs the regulation's
 plug-in procedure, and the BMW 330e gives a 55 km electric range and 1.7 L/100 km weighted against BMW's 59-66 km and
@@ -1083,7 +1083,7 @@ documented in the GUIDE at the point where it matters:
   archetype joining the list fails. Among the real engines, test60 names 23 that peak at their limiter (the Coyote 5.0,
   4A-GE, the F140s, RS3, LS3, Hellcat, 458 and 750S among them, each with its reason). The valves' pumping work
   (builds 476 and 479) turns most engines' power over before the limiter; these still lack the top-end fade.
-- **The full suite** (273 tests at build 489, ~70–80 minutes) runs locally; CI runs only the tests a PR touches. Each
+- **The full suite** (273 tests at build 490, ~70–80 minutes) runs locally; CI runs only the tests a PR touches. Each
   re-baselined check carries its reason in the test and the changelog.
 - **The VE bell is gone from every poppet-valve petrol engine, and kept for the rest.** It took three
   attempts. The third (builds 82–84) found the bell had been covering for two errors: the trapping
