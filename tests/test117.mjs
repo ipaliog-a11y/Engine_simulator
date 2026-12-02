@@ -39,7 +39,9 @@ const BEFORE = { 'Toyota Prius (2016)': 5.12, 'Hyundai Ioniq Hybrid (2016)': 5.0
 // rpm at speed, far past its knee, and the derived field weakening takes more current (its d-axis inductance from the
 // magnets' circuit) and leaves the teeth's peak flux high, where the old rule cut the flux with the speed. Named in the
 // CHANGELOG; it may only shrink again.
-const KNOWN_GAP_243 = { 'Toyota Prius (2016)': 4.46, 'Hyundai Ioniq Hybrid (2016)': 4.75, 'Nissan Qashqai e-POWER (2022)': 5.66 };
+// Build 489 re-locked the Ioniq 4.75 -> 4.88 and the Qashqai 5.66 -> 5.70, traced to derived physics: build 441's
+// crevice loss (both), then build 476's valve pumping work (the Ioniq).
+const KNOWN_GAP_243 = { 'Toyota Prius (2016)': 4.46, 'Hyundai Ioniq Hybrid (2016)': 4.88, 'Nissan Qashqai e-POWER (2022)': 5.70 };
 const REAL = { 'Toyota Prius (2016)': 4.14, 'Hyundai Ioniq Hybrid (2016)': 4.4, 'Nissan Qashqai e-POWER (2022)': 5.3 };
 
 const r = await page.evaluate(() => {

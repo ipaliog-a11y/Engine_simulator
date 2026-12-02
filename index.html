@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 489</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 490</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -37391,6 +37391,9 @@ function psCurves(){
 }
 // The engine's best line (the optimal operating line): for each power, the speed that burns least, at the map's
 // warm temperature. A power-split's controller holds the engine on it. Cached per build.
+// PS_OOL_TQ: the line runs to 98% of full-load torque. MG1 sets the engine's speed, so there is no downshift to keep
+// torque in hand for; the cycle's candidates (hybridCycle's psCands) take the same ceiling (build 489).
+const PS_OOL_TQ=0.98;
 function psOol(){
   const e=engine;
   if(e._ool&&e._ool.score===e.score&&e._ool.tqAt)return e._ool;
@@ -37401,7 +37404,7 @@ function psOol(){
     const Pi=Pmax*i/NP;let b=null;
     for(let j=0;j<=NR;j++){
       const rpm=r0+(r1-r0)*j/NR,w=rpm*Math.PI/30,T=Pi/w;
-      if(T>tqAt(rpm)*0.98)continue;
+      if(T>tqAt(rpm)*PS_OOL_TQ)continue;
       const f=engineFuelAt(rpm,T,95);if(isFinite(f)&&(!b||f<b.f))b={f,rpm};
     }
     if(b){P.push(Pi);ne.push(b.rpm);gs.push(b.f);}
@@ -38323,7 +38326,9 @@ function hybridCycle(v,prof){
     if(!(R.hi>R.lo)||!(Phi>=Plo))return out;
     for(const k of H.splitsDirect){
       const Pe=Plo+(Phi-Plo)*k,ne=clamp(psOolAt(Pe).ne,Math.max(R.lo,rpmMin),R.hi),Te=Pe/(ne*Math.PI/30);
-      if(Te>Tmax(ne)*C.reserve)continue;
+      // the best line's own ceiling, not a gearbox's 10% in hand: from build 451 the 2ZR-FXE's line sat between the two,
+      // every candidate was refused and the pack could not be charged (Prius WLTP 4.51 -> 6.11 L/100 km)
+      if(Te>Tmax(ne)*PS_OOL_TQ)continue;
       const G=hybGear(hy,ne,n2),ns=G.ns,Ts=Te*G.ks;   // the planetary, or a series hybrid's generator on the crank
       if(Ts>motorMaxTorque(hy.mg1,Math.max(Math.abs(ns),1),hybBusV(hy),60))continue;
       const T2=stand?0:T-Te*G.kr;

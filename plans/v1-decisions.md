@@ -5,11 +5,21 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 
 ## Standing (owner, 2026-12-02)
 
-- Sessions merge their own green PRs; a new session runs each build (`plans/v1-autopilot.md`).
+- The orchestrating session merges each green PR; a new session runs each build (`plans/v1-autopilot.md`).
 - Rotaries: one derivation attempt before v1.0, else a named gap.
 - Stop for the owner only on the conditions in `v1-autopilot.md` rule 5.
+- C4 (owner, 2026-12-03): the 0–100 gap is launch grip, not the launch logic (812 and C8 Z06 trap speeds match
+  MT and C&D within 1–3 mph). A sourced raise of the longitudinal peak mu may move more than 20 cars (Q6b).
+- Rollout (owner, 2026-12-03): a sourced per-car `real.rollout` preset flag, not a named list (Q6a).
 
 ## Rulings
-- build 489 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
-- build 489 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
-- build 489 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
+
+- build 489 · Q1 · test42: CRANKING, COASTING DOWN, STOPPED — PRESS STARTER go on `I18N_PAUSED_KNOWN` · Greek paused (AGENTS §0.1).
+- build 489 · Q1 · test117 floors re-locked: Ioniq 4.75 → 4.88, Qashqai 5.66 → 5.70 · traced to builds 441 (crevice loss) and 476 (valve pumping), derived physics.
+- build 489 · Q1 · test136 Plaid re-locked: contKW 750 → 749, 0–100 2.525 → 2.570 s, 0–60 2.435 → 2.480 s · traced to builds 446 (magnet eddy loss) and 450 (per-axle AWD launch grip).
+- build 489 · Q1 · test250 re-locked at this build's figures · build 425 and later derived builds moved them; this build's `PS_OOL_TQ` fix moves the Prius on Alpine Pass 8.393 → 8.378 L/100 km.
+- build 489 · Q1 · `PS_OOL_TQ` = 0.98 for both the power-split line and the cycle's candidates · MG1 sets the engine's speed, so no gearbox reserve applies; Prius WLTP 6.28 → 4.46 (maker 4.14).
+- build 489 · Q1 · test145 and test170 left red · they are Q2 and Q3.
+- build 490 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
+- build 490 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
+- build 490 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
