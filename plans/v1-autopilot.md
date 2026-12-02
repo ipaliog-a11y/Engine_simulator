@@ -1,0 +1,56 @@
+# v1.0 autopilot: the queue
+
+The owner handed the road to v1.0 to an orchestrating session (2026-12-02): one fresh session per build, run in the
+order below, each squash-merged by its own session once CI is green. Each ruling goes in `plans/v1-decisions.md`.
+Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.md` group 10.
+
+## Rules every build session follows
+
+1. `AGENTS.md` in full, except the owner's grants below. One build, one PR, one session.
+2. **Merge your own PR** (squash, via `gh api`) once the Tests and Check workflows are green. Then tick your item here
+   and add your rulings to `plans/v1-decisions.md`, in the same PR, before merging.
+3. **Ruling rule.** Derive from a sourced input where you can. Where you can't, put the gap on a named list in its
+   test, with its reason, and in the CHANGELOG. Never loosen a tolerance or widen a list to get green, except to
+   re-lock a figure whose move you have traced to a named derived-physics build (say which, and by how much).
+4. **The sim must not get worse.** Fingerprint `main` against your build. Run `node tools/scoreboard.mjs` on both:
+   no scoreboard figure's mean |error| may rise by more than 0.2 points, and no car may newly cross 10%, unless the
+   decision log says why that is the honest result.
+5. **Stop and ask the owner** (do not merge; message the orchestrator) if the build would move more than 20 cars by
+   over 5% on any scoreboard figure, would change a preset's published (`real.*`) data without a source, or needs a
+   choice this file and the decision rules can't settle.
+6. If an item can't be closed honestly within its build, close it as a named gap (rule 3), log it, and move on.
+
+## The queue (in order; one build each unless it says otherwise)
+
+- [ ] **Q1 · `main` green.** Supersede PR #448 (take its fixes onto a fresh branch; close #448 pointing at yours).
+  Rulings: test42 — the three untranslated strings go on a named list (Greek paused, AGENTS §0.1); test117 Ioniq and
+  Qashqai floors, test136 Plaid, test250 — re-lock, each traced to the builds #448 names. Leave test145/test170 to
+  Q2/Q3 (they stay red here; say so in the PR).
+- [ ] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
+  Murciélago, BAC Mono). Derive the limit (material and stroke, sourced) or set it from the fastest production
+  engines' published mean piston speed, cited. No preset change.
+- [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
+  grip (build 450). Make the driver read the same grip. No car may leave the line.
+- [ ] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
+  code at the time of this build.
+- [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
+  STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two
+  builds (Q5a, Q5b); add Q5b here if so.
+- [ ] **Q6 · F4, 0–100 on powerful cars (C4).** (a) Source whether makers' figures are rollout-corrected and apply
+  the convention as a rule. (b) Check the traction launch against one published launch trace.
+- [ ] **Q7 · F3, the rotaries (C2).** Try to derive the IMEP factor and side-port breathing in one build. If it
+  can't be derived honestly, put the RX-7 and RX-8 on a named list and in `fitted-register.json` (owner's ruling:
+  fall back after one attempt).
+- [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
+  ECU-limited overs (GNX, Hellcat, Supra A80, 300ZX, Cosworth, Sport quattro, ZL1, Evo IX). Cars without a source
+  go on the named list (R1).
+- [ ] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
+  Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
+- [ ] **Q10 · Rulings R1, R2, X1** and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
+  `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
+- [ ] **Q11 · D4, lap times and moose figures.** Source a scored subset. If no like-for-like figures exist, rule lap
+  time out of the v1.0 scoreboard, with the reason.
+- [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
+  Report the finish line to the owner. The owner tags v1.0; no session does.
+
+Not in the queue: PR #447 (Cursor's zoom fix) is the owner's; the orchestrator leaves it alone.
