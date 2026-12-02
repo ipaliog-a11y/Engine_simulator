@@ -184,11 +184,12 @@ const VEHICLE_PRESETS=[
      wingR:{span_mm:1600,chord_mm:350,angle_deg:8,camber_pct:6,plate_mm:200}},
    real:{t100:3.0,top:310},unsure:['h','kg','cd','area','fWt','wing']},
   // GM quotes 0-60 mph in 2.6 s
-  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do. The one
-  // rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road (build 153 tyre review); the model reads ~3.5.
+  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do (Car and Driver
+  // measured 0-60 2.6 s with a 0.2 s rollout). The one rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road
+  // (build 153 tyre review). rollout:true: the comparison takes the model's first foot off (build 490).
   {cat:'Supercar',era:'2020s',name:'Chevrolet Corvette Z06 (C8, 2023)',engine:'GM LT6 flat-plane V8 (Corvette Z06 C8)',chassis:'super',
    body:{kg:1561,cd:0.37,area:2.05,wb:2.72,fWt:0.40,h:1.234},fit:{drive:'rwd',tire:'sport',tw:345,twF:275,ta:25,wheel:21,brake:'big',rotor:370,susp:'sport',gears:8,gearbox:'dct',diff:'clsd'},
-   real:{t100:2.8,top:312},unsure:['h','cd','area','t100','top']},
+   real:{t100:2.8,top:312,rollout:true},unsure:['h','cd','area','t100','top']},
   {cat:'Supercar',era:'2020s',name:'McLaren 750S (2023)',engine:'McLaren M840T twin-turbo V8 (750S)',chassis:'super',
    body:{kg:1389,cd:0.38,area:1.95,wb:2.67,fWt:0.42,h:1.196},fit:{drive:'rwd',tire:'semi',tw:305,twF:245,ta:30,wheel:20,brake:'carbon',rotor:390,susp:'sport',gears:7,gearbox:'dct',diff:'clsd'},
    real:{t100:2.8,top:332},unsure:['cd','area','fWt']},

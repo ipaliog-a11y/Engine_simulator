@@ -18,6 +18,21 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 490)
+
+- A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
+  standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
+  "1 ft rollout"). Sources: Wikipedia, "Rollout (drag racing)"; EV Database says Tesla's 2.1 s Plaid figure has the
+  rollout subtracted; Car and Driver measured a 0.2 s rollout on the C8 Z06.
+- New sourced preset flag `real.rollout`, on those two cars only. The new `t100AsQuoted()` takes the model's own time
+  over that foot off a flagged car (0.23-0.37 s across the cars; 0.275 s on the Z06). test61 and
+  `tools/scoreboard.mjs` compare through it.
+- C8 Z06: +27% becomes +17% against GM's 2.8 s, and leaves test61's slow-car known list. Plaid: +22% becomes about +11%.
+  The simulation itself moves nothing (identical fingerprint).
+- Left open: the rest of the 0-100 gap on powerful rear-drive cars is launch grip (0.67-0.90 g against about 1 g
+  measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
+  Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
+
 ### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
 
 Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).

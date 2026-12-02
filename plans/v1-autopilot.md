@@ -36,7 +36,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
   STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two
   builds (Q5a, Q5b); add Q5b here if so.
-- [ ] **Q6a · Rollout convention (C4, part a).** A sourced `real.rollout` flag on the presets whose maker figure
+- [x] **Q6a · Rollout convention (C4, part a).** (build 490) A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
 - [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu

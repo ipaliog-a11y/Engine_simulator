@@ -630,3 +630,8 @@ function simulateAccelRun(){
     gripT:M.gripT,lagT:M.lagT,spinT:M.spinT,launchRpm:M.launchRpm,shifts:M.shifts.map(x=>({g:x.g,v:x.v,rpm:x.rpm,rpmTo:x.rpmTo})),
     t200:M.v200?M.v200.t:null,x200:M.v200?M.v200.x:null,t60:M.t60,rollout:M.roll,aeroBottomed};
 }
+// The model's 0-100 timed the way a car's published figure was (build 490). The run starts from standstill, as a maker's
+// 0-100 km/h does; a figure flagged real.rollout (Tesla's, GM's 0-60 claims) starts the clock after the first foot, as
+// US drag-strip timing does (1 ft = 0.3048 m), so the model's own time to cover that foot comes off. The model's foot
+// takes 0.23-0.37 s; Car and Driver measured 0.2-0.3 s on the C8 Z06.
+function t100AsQuoted(r,real){return r&&r.t100!=null?r.t100-(real&&real.rollout?r.rollout||0:0):null;}
