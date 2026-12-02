@@ -647,7 +647,8 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
 // floored at 0.7, as driveTyre is.
 function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
-function latCamberIn(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,camber,recov);   // no turn, no inside: both at their static lean, as driveTyre has a wheel with no slip angle
+  return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.

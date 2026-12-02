@@ -18,20 +18,51 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The test driver reads the tyres' own grip: heat, wear and lean (build 490)
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 491)
 
 - Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
   the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
-- `driveGripNow` (`src/js/drive-model.js`) gives each axle's grip now against what the solver planned on (warm, new
-  tyres; the outside wheel's steady lean, `latCamberF`). The driver takes each planned speed by its root
-  (v² = μgR, and a stop's v² = 2μgd), puts its peak slip angles on that grip, and keeps slowing while the rear is past
-  its peak instead of holding speed.
-- Now no car leaves the line (the slide check still passes). Still open: the GT3 laps +11% and the Model 3 +13% from
-  the solver, 29° and 34° sideways, and all five stray 4.7–8.4 m. Two causes, both outside the driver: the tread
-  overheats in the slides (GT3 rear to 130 °C, Model 3 123 °C), which the solver doesn't plan for; and the solver's
-  `latCamberF` takes only the outside wheel's lean, while `stepCar` loses grip on the inside wheel too (up to ~8%).
-  test170 stays red, for the owner.
+- **The driver** (`driveGripNow`, `src/js/drive-model.js`) reads each axle's grip now against what the solver planned
+  on, takes each planned speed by its root (v² = μgR; a stop's v² = 2μgd), puts its peak slip angles on that grip,
+  and keeps slowing while the rear is past its peak.
+- **The lap solver** (`latCamberIn`, `src/js/tyres-brakes-driveline.js`) now counts the inside tyre's camber as
+  `stepCar` does: the roll leans it with the body, which against the turn is its static camber reversed, so negative
+  static camber costs it twice (Milliken & Milliken RCVD ch. 2, the same 1.5%/deg law). Laps across the fingerprint
+  move −0.01 to +0.88% (213 laps; S2000 +0.6%); race and qualifying figures under 0.6%. No scoreboard figure reads it.
+- test170: no car leaves the line; the slide is still caught. Left open, on named lists with the measured figures:
+  the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
+  32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
+  solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
 
+### The guide and README brought up to the code at build 489 (build 490)
+
+`plans/v1-scope.md` item 10, autopilot Q4 (supersedes PR #449). Docs only: no physics or preset changed, so the fingerprint is identical.
+
+- **Guide, new text** for builds 441–485 on the page each belongs to, at LV1, LV2 and LV3 where it was missing:
+  peak cylinder pressure, pre-ignition, crevice loss and the ECU's boost cut (Compression & knock, with VC-T's real-life
+  line); the diesel's common rail, pilot and glow plugs, its unthrottled bench and the two-stroke's expansion chamber
+  (Engine types); crank smoothness, balance shaft and torsional damper (Crank & firing order); oil pressure, wet and
+  dry sump, blow-by, piston rings and engine braking at the limiter (Friction; Gearing); silencer back-pressure and the
+  particulate filter (Back-pressure); the electric turbo and MGU-H (Turbo lag); the blowers' adiabatic efficiency
+  (Superchargers); the factory water-to-air engines (Intercoolers); catalyst light-off and WLTP cold-start g/km
+  (Emissions); altitude (Elevation; Aero); wing stall, bump-stop downforce and ride height (Aero); pack cooling,
+  inverter heat, the two-speed EV gearbox and MHEV/P3/P4 hybrids (electric pages); the five newer series and the
+  timed-race countdown (Championship); the track view's scale and effects (The racing line); the race map's
+  zoom, pan and pinch at every level (build 488).
+- **Wear table** gains pre-ignition, over-pressure, low oil pressure / starvation, piston speed / apex seal and
+  torsional resonance, and the turbo's own health.
+- **Stale text corrected**: "the silencer's back-pressure is not modelled" (it is, since build 454), "a turbo cannot
+  fail" (build 467), "crank torsional resonance is not modelled" (build 473), "no catalyst brick temperature / no g/km
+  accounting" (build 463), "an aero car's ride height is not modelled" (the stepped car's is, build 456), the
+  low-tension ring line (build 472), and a code comment in `parts.js` that still had the catalyst ramp in place
+  (retired in build 476).
+- **README**: an engine-systems paragraph (builds 461–484), the newer wear causes, the build-452 hybrid and EV
+  options, the guide's size (72 pages in 10 sections), the turbine A/R ruling (build 486), boosted low-rpm torque as
+  measured in build 474, test60's limiter list as it stands (23), the Prius's WLTP figure after build 489 (4.44 → 4.46 L/100 km), the suite size (273), and the Dino line removed
+  (`RATING_KNOWN` is empty).
+- **Left open**: the new guide text has no Greek (paused, AGENTS.md §0), so in Greek the edited blocks show their
+  older translation, without the added sentences. A stale comment in `parts.js` (the catalyst ramp, retired in build
+  476) is left for a code build: this one stays in the documentation lane.
 ### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
 
 Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).
