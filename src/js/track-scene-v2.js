@@ -19,7 +19,7 @@
   const WORLD_TILE_M = 120;
   const WORLD_PX_PER_M = 6;
   const WORLD_TILE_PX = WORLD_TILE_M * WORLD_PX_PER_M; // 720x720 px per tile
-  const WORLD_TILE_MAX = 20;                           // LRU cap (~40 MB max RAM)
+  const WORLD_TILE_MAX = 30;                           // LRU cap (~60 MB max RAM)
   const PROP_HEADINGS = 32;
   const PROP_SQUASH = 0.78;
 
@@ -1422,8 +1422,8 @@
     const ty0 = Math.floor(minY / WORLD_TILE_M);
     const ty1 = Math.floor(maxY / WORLD_TILE_M);
 
-    // Guard against extreme zoom-out creating > 20 tiles in a single frame
-    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 20) return false;
+    // Guard against extreme zoom-out creating > 30 tiles in a single frame
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 30) return false;
 
     ctx.save();
     ctx.setTransform(_base.multiply(wm));
@@ -2041,7 +2041,7 @@
       if (pr.sx < -90 || pr.sx > cam.W + 90 || pr.sy < -90 || pr.sy > cam.H + 90) continue;
       drawList.push({ sy: pr.sy, kind: 'car', car: cars[i], carIdx: i, pr });
     }
-    if (_modeBEnabled) {
+    if (paintedTiles) {
       for (let i = 0; i < _sceneProps.length; i++) {
         const prop = _sceneProps[i];
         const pr = _project(cam, prop.x, prop.y, 0);

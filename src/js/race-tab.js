@@ -343,9 +343,8 @@ function drawRace(){
   const z=trackView.z||1,pack=raceUI.follow<0,isFollow=trackView.camMode==='follow'&&typeof sceneFollow==='function',isOv=trackView.camMode==='overview',frac=isFollow?0.52:(pack?0.56:0.68);
   trackView.mcx=W/2;trackView.mcy=focus&&!isOv?H*frac:H/2;
   const ovOpts={t:topBar,b:botBar,l:!racePage.open||innerWidth<=800?160:0};
-  let cam=(focus&&!isOv)?(isFollow?sceneFollow(focus,W,H,(pack?13.0:18.5)*Math.max(1,z),frac):sceneChase(focus,W,H,(pack?13.0:18.5)*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
-  if(!focus||isOv)cam.scale*=Math.max(1,z);
-  else if(z<1)cam=sceneBlend(cam,sceneOverview(W,H,ovOpts),trackZoomOut(z));
+  let cam=(focus&&!isOv)?(isFollow?sceneFollow(focus,W,H,(pack?13.0:18.5)*z,frac):sceneChase(focus,W,H,(pack?13.0:18.5)*z,frac)):sceneOverview(W,H,ovOpts);
+  if(!focus||isOv)cam.scale*=z;
   scenePan(cam,trackView.x||0,trackView.y||0);
   scenePaint(ctx,cam,{cars});
   ctx.fillStyle='rgba(13,13,24,0.72)';ctx.fillRect(0,28,W,topBar-28+2);

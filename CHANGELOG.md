@@ -18,6 +18,19 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Fix zoom-out blackout, keep zoom-out on the car, and enable pan/pinch at every zoom level (build 488)
+
+- **Zoom-out blackout fixed (`car-stacks.js`, `track-scene-v2.js`)**: `_getProceduralStackRec` omitted `img`, so zooming
+  out past `CAR_STACK_LIVE_SCALE_MIN` (`5.5`) passed `undefined` to `_bakeCarAtlasCanvas2D` and threw `TypeError` on
+  `drawImage`, leaving the canvas black. Added `img: stripCanvas` and a fallback guard in `_bakeOverviewAtlas`, bumped
+  the Mode B tile guard to `30`, and gated Mode B props on `paintedTiles` so overview fallback never double-draws props.
+- **Stay on the car when zooming out (`track-view.js`, `race-tab.js`)**: removed the `sceneBlend(..., sceneOverview)`
+  override on `z < 1` and lowered `TRACK_ZMIN` to `0.15`, so scrolling or pinching out zooms smoothly around the car /
+  cursor instead of flying to the track center. Explicit `OVERVIEW` mode still fits the whole circuit.
+- **Unrestricted scroll/pinch zoom & click/drag pan (`track-view.js`)**: removed the `z > 1` pan lock and `z <= 1`
+  pan reset so click-and-drag pan, mouse-wheel zoom, and two-finger pinch-zoom + pinch-pan work at every zoom level
+  (including zoomed out and Overview), with `touch-action: none` on active track/race canvases.
+
 ### The sweep for absurd builds: random and extreme designs through every simulator (build 487)
 
 - **What**: `tests/test300.mjs` (v1 scope item 9) builds 24 designs from a fixed seed by setting each engine and vehicle
