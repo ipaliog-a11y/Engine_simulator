@@ -226,7 +226,9 @@ function hybridCycle(v,prof){
     if(!(R.hi>R.lo)||!(Phi>=Plo))return out;
     for(const k of H.splitsDirect){
       const Pe=Plo+(Phi-Plo)*k,ne=clamp(psOolAt(Pe).ne,Math.max(R.lo,rpmMin),R.hi),Te=Pe/(ne*Math.PI/30);
-      if(Te>Tmax(ne)*C.reserve)continue;
+      // the best line's own ceiling, not a gearbox's 10% in hand: from build 451 the 2ZR-FXE's line sat between the two,
+      // every candidate was refused and the pack could not be charged (Prius WLTP 4.51 -> 6.11 L/100 km)
+      if(Te>Tmax(ne)*PS_OOL_TQ)continue;
       const G=hybGear(hy,ne,n2),ns=G.ns,Ts=Te*G.ks;   // the planetary, or a series hybrid's generator on the crank
       if(Ts>motorMaxTorque(hy.mg1,Math.max(Math.abs(ns),1),hybBusV(hy),60))continue;
       const T2=stand?0:T-Te*G.kr;

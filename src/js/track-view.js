@@ -5,39 +5,35 @@ const LIMLBL={corner:'CORNERING (grip)',brake:'BRAKING',power:'POWER',traction:'
 // Track map view: zoom (1 = fitted) and pan (canvas units), reset whenever the circuit changes.
 const trackView={key:'',z:1,x:0,y:0,mcx:320,mcy:210,camMode:'chase',lastCarCam:'chase'};
 const TRACK_ZMAX=16;
-// Below 1 the camera lifts off the car: at TRACK_ZMIN it shows the whole circuit, north up (build 280).
-const TRACK_ZMIN=0.4;
+// Zoom range: 0.15x wide aerial around the car/cursor up to 16x close-up.
+const TRACK_ZMIN=0.15;
 function trackZoomOut(z){return clamp((1-z)/(1-TRACK_ZMIN),0,1);}
 function syncTrackCamUI(){
-  const m=trackView.camMode==='overview'||trackView.z<=TRACK_ZMIN+0.02?'overview':trackView.camMode;
+  const m=trackView.camMode==='overview'?'overview':trackView.camMode;
   ['trackCamMode','raceCamMode'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value!==m)el.value=m;});
 }
 function setTrackCamMode(mode){
-  if(mode==='overview'){trackView.camMode='overview';trackView.z=TRACK_ZMIN;trackView.x=0;trackView.y=0;}
-  else{trackView.camMode=mode==='follow'?'follow':'chase';trackView.lastCarCam=trackView.camMode;if(trackView.z<1){trackView.z=1;trackView.x=0;trackView.y=0;}}
+  if(mode==='overview'){trackView.camMode='overview';trackView.z=1;trackView.x=0;trackView.y=0;}
+  else{trackView.camMode=mode==='follow'?'follow':'chase';trackView.lastCarCam=trackView.camMode;trackView.z=1;trackView.x=0;trackView.y=0;}
   syncTrackCamUI();
 }
 function trackMapToggle(){
-  const out=trackView.camMode==='overview'||trackView.z<1;
-  if(out){trackView.camMode=trackView.lastCarCam||'chase';trackViewReset();}
-  else{trackView.camMode='overview';trackView.z=TRACK_ZMIN;trackView.x=0;trackView.y=0;syncTrackCamUI();}
+  if(trackView.camMode==='overview'){trackView.camMode=trackView.lastCarCam||'chase';trackViewReset();}
+  else{trackView.camMode='overview';trackView.z=1;trackView.x=0;trackView.y=0;syncTrackCamUI();}
 }
-// Zoom by factor f about the canvas point (vx,vy), keeping the map point under it fixed.
+// Zoom by factor f about the canvas point (vx,vy), keeping the map point under it fixed at any zoom level.
 function trackZoomAt(vx,vy,f){
   const z0=trackView.z, z1=clamp(z0*f,TRACK_ZMIN,TRACK_ZMAX);
   if(z1===z0)return;
-  // map-space point under the cursor, in base (unzoomed) canvas coordinates
-  const bx=trackView.mcx+(vx-trackView.mcx-trackView.x)/z0, by=trackView.mcy+(vy-trackView.mcy-trackView.y)/z0;
+  const k=z1/z0;
   trackView.z=z1;
-  trackView.x=vx-trackView.mcx-(bx-trackView.mcx)*z1;
-  trackView.y=vy-trackView.mcy-(by-trackView.mcy)*z1;
-  if(z1<=1.0001){trackView.x=0;trackView.y=0;}
-  if(trackView.camMode==='overview'&&z1>TRACK_ZMIN+0.02)trackView.camMode=trackView.lastCarCam||'chase';
+  trackView.x=vx-trackView.mcx-(vx-trackView.mcx-trackView.x)*k;
+  trackView.y=vy-trackView.mcy-(vy-trackView.mcy-trackView.y)*k;
   syncTrackCamUI();
 }
 function trackViewReset(){trackView.z=1;trackView.x=0;trackView.y=0;if(trackView.camMode==='overview')trackView.camMode=trackView.lastCarCam||'chase';syncTrackCamUI();}
 function bindTrackZoom(){
-  // canvas CSS pixels -> the 640x420 drawing space
+  // canvas CSS pixels -> the drawing space
   const toViz=e=>{const r=canvas.getBoundingClientRect();
     // the full-screen track view may be turned a quarter clockwise (a phone held upright): its x runs down
     // the screen and its y from right to left
@@ -50,26 +46,40 @@ function bindTrackZoom(){
     const p=toViz(e);trackZoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0015));
   },{passive:false});
   canvas.addEventListener('dblclick',e=>{if(active())trackViewReset();});
-  // Pointer events cover mouse, pen and touch: one pointer drags, two pinch.
+  // Pointer events cover mouse, pen and touch: one pointer drags/pans at any zoom, two pinch-zoom & pan.
   const ptrs=new Map();let last=null,pinch=null;
   canvas.addEventListener('pointerdown',e=>{
     if(!active())return;
-    canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,toViz(e));
-    if(ptrs.size===1)last=toViz(e);
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};}
+    canvas.style.touchAction='none';
+    if(e.pointerType==='mouse')canvas.style.cursor='grabbing';
+    canvas.setPointerCapture(e.pointerId);
+    const p=toViz(e);ptrs.set(e.pointerId,p);
+    if(ptrs.size===1)last=p;
+    if(ptrs.size===2){
+      const [a,b]=[...ptrs.values()];
+      pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+      last=null;
+    }
   });
   canvas.addEventListener('pointermove',e=>{
     if(!active()||!ptrs.has(e.pointerId))return;
     const p=toViz(e);ptrs.set(e.pointerId,p);
     if(ptrs.size>=2&&pinch){
       const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(pinch.d>1)trackZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/pinch.d);
-      pinch.d=d;
-    }else if(last&&trackView.z>1.0001){
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      trackView.x+=mx-pinch.mx;trackView.y+=my-pinch.my;
+      if(pinch.d>1)trackZoomAt(mx,my,d/pinch.d);
+      pinch.d=d;pinch.mx=mx;pinch.my=my;
+    }else if(last){
       trackView.x+=p.x-last.x;trackView.y+=p.y-last.y;last=p;
     }
   });
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;last=ptrs.size===1?[...ptrs.values()][0]:null;};
+  const up=e=>{
+    ptrs.delete(e.pointerId);
+    if(ptrs.size<2)pinch=null;
+    last=ptrs.size===1?[...ptrs.values()][0]:null;
+    if(ptrs.size===0)canvas.style.cursor=active()?'grab':'';
+  };
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 }
 // ---- live timing: the solved lap, replayed against the clock (build 104) ----
@@ -382,9 +392,8 @@ function drawTrack(){
   const frac=isFollow?0.52:0.70;
   trackView.mcx=W/2;trackView.mcy=car&&!isOv?H*frac:H/2;
   const ovOpts={t:topBar,b:botBar+6,r:narrow?0:REPLAY_HUD_W+14};
-  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,18.5*Math.max(1,z),frac):sceneChase(car,W,H,18.5*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
-  if(!car||isOv)cam.scale*=Math.max(1,z);
-  else if(z<1)cam=sceneBlend(cam,sceneOverview(W,H,ovOpts),trackZoomOut(z));
+  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,18.5*z,frac):sceneChase(car,W,H,18.5*z,frac)):sceneOverview(W,H,ovOpts);
+  if(!car||isOv)cam.scale*=z;
   scenePan(cam,trackView.x||0,trackView.y||0);
   scenePaint(ctx,cam,{cars:car?[car]:[],lap:L});
   ctx.fillStyle='rgba(13,13,24,0.72)';ctx.fillRect(0,28,W,topBar-32);ctx.fillRect(0,H-botBar-6,W,botBar+6);   // the text keeps a dark ground

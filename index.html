@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 487</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 489</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -23737,9 +23737,9 @@ function _buildLiveStackFromStrip(img, meta) {
 
 /** Bake 64-heading overview atlas on demand for far zoomed-out multi-car grids. */
 function _bakeOverviewAtlas(live) {
-  const { slicesData: slices, img, sliceW: w, sliceL: h, slices: count, spacing, frontAxle, meta } = live;
+  const { slicesData: slices, img, stripCanvas, sliceW: w, sliceL: h, slices: count, spacing, frontAxle, meta } = live;
   if (!slices) {
-    return _bakeCarAtlasCanvas2D(img, meta, w, h, count, spacing, frontAxle);
+    return _bakeCarAtlasCanvas2D(img || stripCanvas, meta, w, h, count, spacing, frontAxle);
   }
   const sample = _renderStackFrame(slices, w, h, 0, spacing, frontAxle, 0);
   const fw = sample.w;
@@ -23945,7 +23945,7 @@ function _getProceduralStackRec(car) {
   shctx.fillRect(0, 0, w, h);
 
   const meta = { slug: 'proc', slices, sliceW, sliceL, spacing, frontAxle: 0.76, len, w: wid, h: hgt };
-  const live = { meta, stripCanvas, cleanStrip: stripCanvas, outlineStrip, shadowCanvas, sliceW, sliceL, slices, spacing, frontAxle: 0.76 };
+  const live = { meta, img: stripCanvas, stripCanvas, cleanStrip: stripCanvas, outlineStrip, shadowCanvas, sliceW, sliceL, slices, spacing, frontAxle: 0.76 };
   const rec = { status: 'ready', live, atlas: null };
   if (_procStackCache.size >= 16) _procStackCache.delete(_procStackCache.keys().next().value);
   _procStackCache.set(key, rec);
@@ -28854,7 +28854,7 @@ return { sceneBind, sceneWeather, sceneChase, sceneOverview, scenePan, sceneProj
   const WORLD_TILE_M = 120;
   const WORLD_PX_PER_M = 6;
   const WORLD_TILE_PX = WORLD_TILE_M * WORLD_PX_PER_M; // 720x720 px per tile
-  const WORLD_TILE_MAX = 20;                           // LRU cap (~40 MB max RAM)
+  const WORLD_TILE_MAX = 30;                           // LRU cap (~60 MB max RAM)
   const PROP_HEADINGS = 32;
   const PROP_SQUASH = 0.78;
 
@@ -30257,8 +30257,8 @@ return { sceneBind, sceneWeather, sceneChase, sceneOverview, scenePan, sceneProj
     const ty0 = Math.floor(minY / WORLD_TILE_M);
     const ty1 = Math.floor(maxY / WORLD_TILE_M);
 
-    // Guard against extreme zoom-out creating > 20 tiles in a single frame
-    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 20) return false;
+    // Guard against extreme zoom-out creating > 30 tiles in a single frame
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 30) return false;
 
     ctx.save();
     ctx.setTransform(_base.multiply(wm));
@@ -30876,7 +30876,7 @@ return { sceneBind, sceneWeather, sceneChase, sceneOverview, scenePan, sceneProj
       if (pr.sx < -90 || pr.sx > cam.W + 90 || pr.sy < -90 || pr.sy > cam.H + 90) continue;
       drawList.push({ sy: pr.sy, kind: 'car', car: cars[i], carIdx: i, pr });
     }
-    if (_modeBEnabled) {
+    if (paintedTiles) {
       for (let i = 0; i < _sceneProps.length; i++) {
         const prop = _sceneProps[i];
         const pr = _project(cam, prop.x, prop.y, 0);
@@ -31133,39 +31133,35 @@ const LIMLBL={corner:'CORNERING (grip)',brake:'BRAKING',power:'POWER',traction:'
 // Track map view: zoom (1 = fitted) and pan (canvas units), reset whenever the circuit changes.
 const trackView={key:'',z:1,x:0,y:0,mcx:320,mcy:210,camMode:'chase',lastCarCam:'chase'};
 const TRACK_ZMAX=16;
-// Below 1 the camera lifts off the car: at TRACK_ZMIN it shows the whole circuit, north up (build 280).
-const TRACK_ZMIN=0.4;
+// Zoom range: 0.15x wide aerial around the car/cursor up to 16x close-up.
+const TRACK_ZMIN=0.15;
 function trackZoomOut(z){return clamp((1-z)/(1-TRACK_ZMIN),0,1);}
 function syncTrackCamUI(){
-  const m=trackView.camMode==='overview'||trackView.z<=TRACK_ZMIN+0.02?'overview':trackView.camMode;
+  const m=trackView.camMode==='overview'?'overview':trackView.camMode;
   ['trackCamMode','raceCamMode'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value!==m)el.value=m;});
 }
 function setTrackCamMode(mode){
-  if(mode==='overview'){trackView.camMode='overview';trackView.z=TRACK_ZMIN;trackView.x=0;trackView.y=0;}
-  else{trackView.camMode=mode==='follow'?'follow':'chase';trackView.lastCarCam=trackView.camMode;if(trackView.z<1){trackView.z=1;trackView.x=0;trackView.y=0;}}
+  if(mode==='overview'){trackView.camMode='overview';trackView.z=1;trackView.x=0;trackView.y=0;}
+  else{trackView.camMode=mode==='follow'?'follow':'chase';trackView.lastCarCam=trackView.camMode;trackView.z=1;trackView.x=0;trackView.y=0;}
   syncTrackCamUI();
 }
 function trackMapToggle(){
-  const out=trackView.camMode==='overview'||trackView.z<1;
-  if(out){trackView.camMode=trackView.lastCarCam||'chase';trackViewReset();}
-  else{trackView.camMode='overview';trackView.z=TRACK_ZMIN;trackView.x=0;trackView.y=0;syncTrackCamUI();}
+  if(trackView.camMode==='overview'){trackView.camMode=trackView.lastCarCam||'chase';trackViewReset();}
+  else{trackView.camMode='overview';trackView.z=1;trackView.x=0;trackView.y=0;syncTrackCamUI();}
 }
-// Zoom by factor f about the canvas point (vx,vy), keeping the map point under it fixed.
+// Zoom by factor f about the canvas point (vx,vy), keeping the map point under it fixed at any zoom level.
 function trackZoomAt(vx,vy,f){
   const z0=trackView.z, z1=clamp(z0*f,TRACK_ZMIN,TRACK_ZMAX);
   if(z1===z0)return;
-  // map-space point under the cursor, in base (unzoomed) canvas coordinates
-  const bx=trackView.mcx+(vx-trackView.mcx-trackView.x)/z0, by=trackView.mcy+(vy-trackView.mcy-trackView.y)/z0;
+  const k=z1/z0;
   trackView.z=z1;
-  trackView.x=vx-trackView.mcx-(bx-trackView.mcx)*z1;
-  trackView.y=vy-trackView.mcy-(by-trackView.mcy)*z1;
-  if(z1<=1.0001){trackView.x=0;trackView.y=0;}
-  if(trackView.camMode==='overview'&&z1>TRACK_ZMIN+0.02)trackView.camMode=trackView.lastCarCam||'chase';
+  trackView.x=vx-trackView.mcx-(vx-trackView.mcx-trackView.x)*k;
+  trackView.y=vy-trackView.mcy-(vy-trackView.mcy-trackView.y)*k;
   syncTrackCamUI();
 }
 function trackViewReset(){trackView.z=1;trackView.x=0;trackView.y=0;if(trackView.camMode==='overview')trackView.camMode=trackView.lastCarCam||'chase';syncTrackCamUI();}
 function bindTrackZoom(){
-  // canvas CSS pixels -> the 640x420 drawing space
+  // canvas CSS pixels -> the drawing space
   const toViz=e=>{const r=canvas.getBoundingClientRect();
     // the full-screen track view may be turned a quarter clockwise (a phone held upright): its x runs down
     // the screen and its y from right to left
@@ -31178,26 +31174,40 @@ function bindTrackZoom(){
     const p=toViz(e);trackZoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0015));
   },{passive:false});
   canvas.addEventListener('dblclick',e=>{if(active())trackViewReset();});
-  // Pointer events cover mouse, pen and touch: one pointer drags, two pinch.
+  // Pointer events cover mouse, pen and touch: one pointer drags/pans at any zoom, two pinch-zoom & pan.
   const ptrs=new Map();let last=null,pinch=null;
   canvas.addEventListener('pointerdown',e=>{
     if(!active())return;
-    canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,toViz(e));
-    if(ptrs.size===1)last=toViz(e);
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};}
+    canvas.style.touchAction='none';
+    if(e.pointerType==='mouse')canvas.style.cursor='grabbing';
+    canvas.setPointerCapture(e.pointerId);
+    const p=toViz(e);ptrs.set(e.pointerId,p);
+    if(ptrs.size===1)last=p;
+    if(ptrs.size===2){
+      const [a,b]=[...ptrs.values()];
+      pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+      last=null;
+    }
   });
   canvas.addEventListener('pointermove',e=>{
     if(!active()||!ptrs.has(e.pointerId))return;
     const p=toViz(e);ptrs.set(e.pointerId,p);
     if(ptrs.size>=2&&pinch){
       const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(pinch.d>1)trackZoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/pinch.d);
-      pinch.d=d;
-    }else if(last&&trackView.z>1.0001){
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      trackView.x+=mx-pinch.mx;trackView.y+=my-pinch.my;
+      if(pinch.d>1)trackZoomAt(mx,my,d/pinch.d);
+      pinch.d=d;pinch.mx=mx;pinch.my=my;
+    }else if(last){
       trackView.x+=p.x-last.x;trackView.y+=p.y-last.y;last=p;
     }
   });
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;last=ptrs.size===1?[...ptrs.values()][0]:null;};
+  const up=e=>{
+    ptrs.delete(e.pointerId);
+    if(ptrs.size<2)pinch=null;
+    last=ptrs.size===1?[...ptrs.values()][0]:null;
+    if(ptrs.size===0)canvas.style.cursor=active()?'grab':'';
+  };
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 }
 // ---- live timing: the solved lap, replayed against the clock (build 104) ----
@@ -31510,9 +31520,8 @@ function drawTrack(){
   const frac=isFollow?0.52:0.70;
   trackView.mcx=W/2;trackView.mcy=car&&!isOv?H*frac:H/2;
   const ovOpts={t:topBar,b:botBar+6,r:narrow?0:REPLAY_HUD_W+14};
-  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,18.5*Math.max(1,z),frac):sceneChase(car,W,H,18.5*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
-  if(!car||isOv)cam.scale*=Math.max(1,z);
-  else if(z<1)cam=sceneBlend(cam,sceneOverview(W,H,ovOpts),trackZoomOut(z));
+  let cam=(car&&!isOv)?(isFollow?sceneFollow(car,W,H,18.5*z,frac):sceneChase(car,W,H,18.5*z,frac)):sceneOverview(W,H,ovOpts);
+  if(!car||isOv)cam.scale*=z;
   scenePan(cam,trackView.x||0,trackView.y||0);
   scenePaint(ctx,cam,{cars:car?[car]:[],lap:L});
   ctx.fillStyle='rgba(13,13,24,0.72)';ctx.fillRect(0,28,W,topBar-32);ctx.fillRect(0,H-botBar-6,W,botBar+6);   // the text keeps a dark ground
@@ -31918,9 +31927,8 @@ function drawRace(){
   const z=trackView.z||1,pack=raceUI.follow<0,isFollow=trackView.camMode==='follow'&&typeof sceneFollow==='function',isOv=trackView.camMode==='overview',frac=isFollow?0.52:(pack?0.56:0.68);
   trackView.mcx=W/2;trackView.mcy=focus&&!isOv?H*frac:H/2;
   const ovOpts={t:topBar,b:botBar,l:!racePage.open||innerWidth<=800?160:0};
-  let cam=(focus&&!isOv)?(isFollow?sceneFollow(focus,W,H,(pack?13.0:18.5)*Math.max(1,z),frac):sceneChase(focus,W,H,(pack?13.0:18.5)*Math.max(1,z),frac)):sceneOverview(W,H,ovOpts);
-  if(!focus||isOv)cam.scale*=Math.max(1,z);
-  else if(z<1)cam=sceneBlend(cam,sceneOverview(W,H,ovOpts),trackZoomOut(z));
+  let cam=(focus&&!isOv)?(isFollow?sceneFollow(focus,W,H,(pack?13.0:18.5)*z,frac):sceneChase(focus,W,H,(pack?13.0:18.5)*z,frac)):sceneOverview(W,H,ovOpts);
+  if(!focus||isOv)cam.scale*=z;
   scenePan(cam,trackView.x||0,trackView.y||0);
   scenePaint(ctx,cam,{cars});
   ctx.fillStyle='rgba(13,13,24,0.72)';ctx.fillRect(0,28,W,topBar-28+2);
@@ -37372,6 +37380,9 @@ function psCurves(){
 }
 // The engine's best line (the optimal operating line): for each power, the speed that burns least, at the map's
 // warm temperature. A power-split's controller holds the engine on it. Cached per build.
+// PS_OOL_TQ: the line runs to 98% of full-load torque. MG1 sets the engine's speed, so there is no downshift to keep
+// torque in hand for; the cycle's candidates (hybridCycle's psCands) take the same ceiling (build 489).
+const PS_OOL_TQ=0.98;
 function psOol(){
   const e=engine;
   if(e._ool&&e._ool.score===e.score&&e._ool.tqAt)return e._ool;
@@ -37382,7 +37393,7 @@ function psOol(){
     const Pi=Pmax*i/NP;let b=null;
     for(let j=0;j<=NR;j++){
       const rpm=r0+(r1-r0)*j/NR,w=rpm*Math.PI/30,T=Pi/w;
-      if(T>tqAt(rpm)*0.98)continue;
+      if(T>tqAt(rpm)*PS_OOL_TQ)continue;
       const f=engineFuelAt(rpm,T,95);if(isFinite(f)&&(!b||f<b.f))b={f,rpm};
     }
     if(b){P.push(Pi);ne.push(b.rpm);gs.push(b.f);}
@@ -38304,7 +38315,9 @@ function hybridCycle(v,prof){
     if(!(R.hi>R.lo)||!(Phi>=Plo))return out;
     for(const k of H.splitsDirect){
       const Pe=Plo+(Phi-Plo)*k,ne=clamp(psOolAt(Pe).ne,Math.max(R.lo,rpmMin),R.hi),Te=Pe/(ne*Math.PI/30);
-      if(Te>Tmax(ne)*C.reserve)continue;
+      // the best line's own ceiling, not a gearbox's 10% in hand: from build 451 the 2ZR-FXE's line sat between the two,
+      // every candidate was refused and the pack could not be charged (Prius WLTP 4.51 -> 6.11 L/100 km)
+      if(Te>Tmax(ne)*PS_OOL_TQ)continue;
       const G=hybGear(hy,ne,n2),ns=G.ns,Ts=Te*G.ks;   // the planetary, or a series hybrid's generator on the crank
       if(Ts>motorMaxTorque(hy.mg1,Math.max(Math.abs(ns),1),hybBusV(hy),60))continue;
       const T2=stand?0:T-Te*G.kr;

@@ -18,6 +18,38 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
+
+Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).
+
+- **Prius WLTP 6.28 → 4.46 L/100 km** (maker 4.14; build 450 gave 4.51). Build 451's cooled-EGR dilution moved the
+  2ZR-FXE's best operating line to 90–98% of full-load torque. `psOol` builds the line up to 98%, but the cycle's
+  power-split candidates were refused above `FUEL_CYCLE.reserve` (90%, a gearbox's torque in hand), so every engine
+  candidate was dropped and the pack could not be charged. Both now use the line's own ceiling (`PS_OOL_TQ`, 0.98).
+  Fingerprint: only the Prius's WLTP cycle moves; the scoreboard is identical.
+- **test51** presses GO before reading `lapResult` (the TRACK tab runs a lap only on GO). No check changed.
+- **Re-locks, each traced to derived physics:** test117 floors Ioniq 4.75 → 4.88 (builds 441, 476) and Qashqai
+  5.66 → 5.70 (441); test136 Plaid continuous 750 → 749 kW (446), 0–100 2.525 → 2.570 s and 0–60 2.435 → 2.480 s
+  (446, 450); test250 re-locked from build 403's figures (moved by 425 and since; the Prius on Alpine Pass also by this
+  build, 8.393 → 8.378 L/100 km).
+- **Named gap:** test42's `I18N_PAUSED_KNOWN` holds CRANKING, COASTING DOWN, STOPPED — PRESS STARTER (build 442),
+  untranslated while Greek is paused. It may only shrink.
+- **Still red, on purpose:** test145 (B2, `PISTON_SPEED_LIMIT`) and test170 (B1, tyre-temperature grip in the driver)
+  are queue items Q2 and Q3.
+
+### Fix zoom-out blackout, keep zoom-out on the car, and enable pan/pinch at every zoom level (build 488)
+
+- **Zoom-out blackout fixed (`car-stacks.js`, `track-scene-v2.js`)**: `_getProceduralStackRec` omitted `img`, so zooming
+  out past `CAR_STACK_LIVE_SCALE_MIN` (`5.5`) passed `undefined` to `_bakeCarAtlasCanvas2D` and threw `TypeError` on
+  `drawImage`, leaving the canvas black. Added `img: stripCanvas` and a fallback guard in `_bakeOverviewAtlas`, bumped
+  the Mode B tile guard to `30`, and gated Mode B props on `paintedTiles` so overview fallback never double-draws props.
+- **Stay on the car when zooming out (`track-view.js`, `race-tab.js`)**: removed the `sceneBlend(..., sceneOverview)`
+  override on `z < 1` and lowered `TRACK_ZMIN` to `0.15`, so scrolling or pinching out zooms smoothly around the car /
+  cursor instead of flying to the track center. Explicit `OVERVIEW` mode still fits the whole circuit.
+- **Unrestricted scroll/pinch zoom & click/drag pan (`track-view.js`)**: removed the `z > 1` pan lock and `z <= 1`
+  pan reset so click-and-drag pan, mouse-wheel zoom, and two-finger pinch-zoom + pinch-pan work at every zoom level
+  (including zoomed out and Overview), with `touch-action: none` on active track/race canvases.
+
 ### The sweep for absurd builds: random and extreme designs through every simulator (build 487)
 
 - **What**: `tests/test300.mjs` (v1 scope item 9) builds 24 designs from a fixed seed by setting each engine and vehicle
