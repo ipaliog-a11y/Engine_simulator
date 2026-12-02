@@ -5,9 +5,12 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 
 ## Standing (owner, 2026-12-02)
 
-- Sessions merge their own green PRs; a new session runs each build (`plans/v1-autopilot.md`).
+- The orchestrating session merges each green PR; a new session runs each build (`plans/v1-autopilot.md`).
 - Rotaries: one derivation attempt before v1.0, else a named gap.
 - Stop for the owner only on the conditions in `v1-autopilot.md` rule 5.
+- C4 (owner, 2026-12-03): the 0–100 gap is launch grip, not the launch logic (812 and C8 Z06 trap speeds match
+  MT and C&D within 1–3 mph). A sourced raise of the longitudinal peak mu may move more than 20 cars (Q6b).
+- Rollout (owner, 2026-12-03): a sourced per-car `real.rollout` preset flag, not a named list (Q6a).
 
 ## Rulings
 
