@@ -11,3 +11,4 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 
 ## Rulings
 
+- build 489 · Q4 · The `parts.js` catalyst-ramp comment fix from PR #449 is dropped from Q4 · outside the docs lane; left for a code build.
