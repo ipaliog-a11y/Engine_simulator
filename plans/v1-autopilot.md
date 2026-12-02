@@ -31,7 +31,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   engines' published mean piston speed, cited. No preset change.
 - [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
   grip (build 450). Make the driver read the same grip. No car may leave the line.
-- [ ] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
+- [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
 - [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
   STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two

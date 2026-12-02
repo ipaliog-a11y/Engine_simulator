@@ -20,3 +20,4 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 489 · Q1 · test250 re-locked at this build's figures · build 425 and later derived builds moved them; this build's `PS_OOL_TQ` fix moves the Prius on Alpine Pass 8.393 → 8.378 L/100 km.
 - build 489 · Q1 · `PS_OOL_TQ` = 0.98 for both the power-split line and the cycle's candidates · MG1 sets the engine's speed, so no gearbox reserve applies; Prius WLTP 6.28 → 4.46 (maker 4.14).
 - build 489 · Q1 · test145 and test170 left red · they are Q2 and Q3.
+- build 490 · Q4 · The `parts.js` catalyst-ramp comment fix from PR #449 is dropped from Q4 · outside the docs lane; left for a code build.
