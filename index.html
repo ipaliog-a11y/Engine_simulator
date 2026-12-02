@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 490</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 491</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -1576,7 +1576,8 @@ solved for rpm. Breathing is Taylor's <b>inlet Mach index</b> <i>Z = (A<sub>pist
 <div class="gtier gt-real"><div class="gtier-h">LV1 · REAL LIFE</div>
 <canvas class="gart" data-art="enginetypes"></canvas><div class="gart-cap">Four ways to get a power stroke: petrol, diesel, two-stroke and the Wankel rotary.</div>
 <div class="guide-body" data-gk="typesReal">
-<b>Petrol</b> engines (Otto, 1876) squeeze a mixture of air and fuel and light it with a spark. <b>Diesels</b> (Rudolf Diesel, 1893) squeeze only air, so hard it gets hot enough to light fuel sprayed straight into it: no spark at all. <b>Two-strokes</b>, in chainsaws, scooters and old rally cars, fire every turn instead of every other, using holes in the cylinder wall instead of valves. The <b>Wankel</b> rotary, made famous by Mazda's RX-7 and RX-8, replaces the piston with a triangular rotor turning in an oval housing.
+<b>Petrol</b> engines (Otto, 1876) squeeze a mixture of air and fuel and light it with a spark. <b>Diesels</b> (Rudolf Diesel, 1893) squeeze only air, so hard it gets hot enough to light fuel sprayed straight into it: no spark at all. <b>Two-strokes</b>, in chainsaws, scooters and old rally cars, fire every turn instead of every other, using holes in the cylinder wall instead of valves. The <b>Wankel</b> rotary, made famous by Mazda's RX-7 and RX-8, replaces the piston with a triangular rotor turning in an oval housing.<br>
+A modern diesel injects through a <b>common rail</b>, a pipe held at 1600–2500 bar, often with a small pilot squirt before the main one to soften its clatter, and starts from cold on <b>glow plugs</b>. A racing two-stroke's fat <b>expansion chamber</b> sends a pressure wave back up the pipe that pushes escaping fresh charge into the cylinder before the port closes.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
@@ -1591,7 +1592,8 @@ for its size but thirsty and <b>HC</b>-dirty (it burns oil and short-circuits fr
 <b>Rotary (Wankel)</b> — a spinning rotor firing every rev: turbine-smooth, revs sky-high, high
 power per litre, but thirsty, <b>HC</b>-heavy and hard on apex seals (lower reliability).<br>
 Switching type retargets the compression, redline and AFR ranges and disables what doesn't
-apply (spark for diesel; cam/VVT for ported engines).
+apply (spark for diesel; cam/VVT for ported engines).<br>
+Diesels add <b>COMMON RAIL</b>, <b>PILOT INJECTION</b> and <b>GLOW PLUGS</b> on FUEL &amp; SPARK (all off on the factory diesels, so their numbers do not move). On the LIVE bench a diesel has no throttle plate: the pedal is the fuel. A two-stroke's sport or race exhaust is a tuned expansion chamber; the stock one is not.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -1599,7 +1601,8 @@ apply (spark for diesel; cam/VVT for ported engines).
 The cycle sets how many power strokes a turn: <i>T = BMEP · V<sub>d</sub> / (4π)</i> for a four-stroke and <i>/(2π)</i> for a two-stroke or rotary, which is most of why those two make so much power for their size.<br>
 A <b>diesel</b> is quality-governed: its throttle is the amount of fuel, never the air. Its torque is computed from the fuel it burns, <i>IMEP = η<sub>gross</sub> · m<sub>fuel</sub> · LHV / V<sub>d</sub></i>, with η<sub>gross</sub> 0.46 for a passenger-car direct-injection diesel at 17:1 and λ 1.2 (from production engines at 200–210 g/kWh), corrected for compression, mixture and burn timing. It is fuelled no richer than the <b>smoke limit</b>, λ 1.20, and its burn takes a fixed time, see <a data-gp="combustion">Combustion &amp; the burn</a>.<br>
 A <b>two-stroke</b> loses about 30% of the charge it delivers straight out of the exhaust port while both are open, so it burns 1.45 times the fuel it traps.<br>
-A <b>rotary</b>'s flame has to cross a long, thin, moving chamber: 130° of eccentric shaft with its burn centred 37.5° after top centre, against about 50° and 8° in a piston engine. On its own volume curve that phasing earns 0.86 of the ideal expansion work against the piston's 0.96, and the work not done goes out of the exhaust port as heat.
+A <b>rotary</b>'s flame has to cross a long, thin, moving chamber: 130° of eccentric shaft with its burn centred 37.5° after top centre, against about 50° and 8° in a piston engine. On its own volume curve that phasing earns 0.86 of the ideal expansion work against the piston's 0.96, and the work not done goes out of the exhaust port as heat.<br>
+On the LIVE bench the diesel's manifold sits at ambient pressure plus boost, so it pays no throttling loss and the fuel alone sets its torque. Rail pressure sets the spray's speed as √Δp against a 1350 bar reference (Bosch Automotive Handbook), which shortens the ignition delay and the mixing-controlled burn. Glow plugs draw 120 W a cylinder and need about 2 s of preheat at 23 °C, 7 s at −20 °C. A two-stroke's expansion chamber is tuned by its length: the reflected plugging wave has to arrive before the exhaust port closes (Blair, SAE R-161).
 </div>
 <div class="guide-limit" data-gk="typesLimit">
 Limit: the two-stroke's and the rotary's work still rest on measured type factors (0.60 and 0.70 of a four-stroke's IMEP) and a fitted breathing curve; only the four-stroke cycles are fully derived. See <a data-gp="limits">Known limits</a>.
@@ -1640,21 +1643,24 @@ Compression ratio enters three ways: efficiency through the fuel-air cycle, <i>1
 <canvas class="gart" data-art="crank4"></canvas><div class="gart-cap">An inline four: 1 and 4 move together, 2 and 3 together, and they fire 1-3-4-2.</div>
 <div class="guide-body" data-gk="firingReal">
 The crankshaft turns the pistons' up-and-down into rotation, and its shape fixes when each cylinder can fire. Engineers spread the firings evenly so the engine runs smoothly, and choose the order so neighbouring cylinders do not fire one after another (that would load one part of the crank and starve one part of the intake).<br>
-Some engines are naturally smooth: an <b>inline six</b> and a <b>V12</b> cancel all their shaking forces. An <b>inline four</b> buzzes at twice engine speed, which is why bigger fours carry balance shafts. The classic American <b>cross-plane V8</b> fires its two banks unevenly, and that uneven beat is its famous burble.
+Some engines are naturally smooth: an <b>inline six</b> and a <b>V12</b> cancel all their shaking forces. An <b>inline four</b> buzzes at twice engine speed, which is why bigger fours carry balance shafts. The classic American <b>cross-plane V8</b> fires its two banks unevenly, and that uneven beat is its famous burble.<br>
+A long crank also <b>twists</b>. Each firing kicks it, and at the engine speed where those kicks match its own torsional ring it can crack, which is what the rubber-and-ring damper on the front pulley is for.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="liveFiring">
-<b>The bank, and the firing order.</b> The panel on the right of the cutaway draws every cylinder, numbered, at its own point in the cycle. The number over a cylinder lights up while that cylinder fires, so you can read the order straight off the drawing, and the caption underneath spells it out.<br>Cylinders do not fire in the order they are numbered. An inline four fires <b>1-3-4-2</b>, which is also why pistons 1 and 4 are always at the top together and 2 and 3 at the bottom: the firing order and the crank geometry are the same fact. An inline six fires 1-5-3-6-2-4, a V8 1-5-4-8-6-3-7-2, a V12 1-7-5-11-3-9-6-12-2-8-4-10.<br>V and boxer engines are numbered <b>bank by bank</b> — bank A is 1 to n/2 on the top row, bank B the rest below — which is how BMW, Audi, Ferrari and Porsche number theirs, and the orders above are in that numbering. (GM numbers a V8 odd-left, even-right, so its familiar 1-8-4-3-6-5-7-2 is the same engine written differently.) Counts with no production layout, such as a V5, fire in sequence, which is still evenly spaced.
+<b>The bank, and the firing order.</b> The panel on the right of the cutaway draws every cylinder, numbered, at its own point in the cycle. The number over a cylinder lights up while that cylinder fires, so you can read the order straight off the drawing, and the caption underneath spells it out.<br>Cylinders do not fire in the order they are numbered. An inline four fires <b>1-3-4-2</b>, which is also why pistons 1 and 4 are always at the top together and 2 and 3 at the bottom: the firing order and the crank geometry are the same fact. An inline six fires 1-5-3-6-2-4, a V8 1-5-4-8-6-3-7-2, a V12 1-7-5-11-3-9-6-12-2-8-4-10.<br>V and boxer engines are numbered <b>bank by bank</b> — bank A is 1 to n/2 on the top row, bank B the rest below — which is how BMW, Audi, Ferrari and Porsche number theirs, and the orders above are in that numbering. (GM numbers a V8 odd-left, even-right, so its familiar 1-8-4-3-6-5-7-2 is the same engine written differently.) Counts with no production layout, such as a V5, fire in sequence, which is still evenly spaced.<br>
+<b>Balance and the crank.</b> The BLOCK card shows the engine's <b>smoothness</b> (0–100) and its unbalanced force. <b>BALANCE SHAFT</b> cancels that force on the layouts that have one to cancel, and <b>CRANK DAMPER</b> chooses how the crank's twist is damped: STOCK (ELASTOMER) as the makers fit, FLUID / RACE, or NONE (SOLID PULLEY), which saves 1.5 kg and lets it ring.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="firingPhys">
 On a four-stroke every cylinder fires once in 720° of crank, so evenly spaced firings are <b>720°/n</b> apart: 180° for a four, 120° for a six, 90° for a V8. The crank-slider's second harmonic (<i>r/l</i> on <a data-gp="live">Watching it run</a>) is why a flat four-cylinder crank leaves an unbalanced shaking force at twice crank speed, even though the pistons are paired. Primary and secondary shaking forces and rocking couples are derived from the crankpin phases, bank angle, <i>r/l</i>, and reciprocating mass (Taylor), giving a 0–100 smoothness score; an optional <b>balance shaft</b> cancels the unbalanced force or couple at a small cost in bearing/drive friction and mass.<br>
-The firing order is used for real in two places: the LIVE bank draws each cylinder at its own phase, and the engine sound fires each cylinder's exhaust pulse in that order down its own bank's pipe, so a cross-plane V8's A-B-A-B-B-A-B-A bank sequence produces its beat without anything in the code knowing what a V8 sounds like.
+The firing order is used for real in two places: the LIVE bank draws each cylinder at its own phase, and the engine sound fires each cylinder's exhaust pulse in that order down its own bank's pipe, so a cross-plane V8's A-B-A-B-B-A-B-A bank sequence produces its beat without anything in the code knowing what a V8 sounds like.<br>
+The crank's first torsional natural frequency comes from its throws' stiffness (Carter's equivalent length, steel G = 79.3 GPa) and their inertia, crankpin, webs and rods. Where a firing harmonic crosses it below the redline, the stress depends on the damper; an undamped crank wears the engine (TORSIONAL RESONANCE) within 8% of that speed.
 </div>
 <div class="guide-limit" data-gk="firingLimit">
-Not modelled: crank torsional resonance and engine-mount structural transfer. Shaking forces are reported as smoothness rather than causing wear.
+Not modelled: engine-mount structural transfer. Shaking forces are reported as smoothness rather than causing wear; only an undamped crank's torsional resonance wears the engine.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="sound">Options, sound &amp; tips</a> · <a data-gp="live">Watching it run</a> · <a data-gp="bottom">Bore, stroke &amp; displacement</a></div>
@@ -1858,22 +1864,25 @@ Limit: the coolant and oil temperatures come from a lumped model, not from heat 
 <canvas class="gart" data-art="friction"></canvas><div class="gart-cap">Rings scraping, bearings turning and air being pushed around: all of it costs work.</div>
 <div class="guide-body" data-gk="frictionReal">
 Some of the work the gas does on the pistons never reaches the flywheel. <b>Friction</b> takes it: piston rings scraping the bore, bearings turning in oil, the valvetrain, the oil and water pumps. And the engine has to <b>pump</b> air: suck it past a part-closed throttle and push the exhaust out through the pipes. At light load that pumping is a big share of the fuel a car burns, which is why a diesel (no throttle) is so frugal in traffic.<br>
-Close the throttle while moving and those losses slow the car: that is <b>engine braking</b>.
+Close the throttle while moving and those losses slow the car: that is <b>engine braking</b>.<br>
+The oil reaches the bearings under pressure. In a long, hard corner the oil in a road car's <b>wet sump</b> sloshes away from the pickup and the pressure drops, which is why racing engines use a <b>dry sump</b>. A little combustion gas always slips past the piston rings into the crankcase: <b>blow-by</b>.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="frictionGame">
-You see friction as the gap between what the cylinders make and what the crank delivers, and in how fast the engine slows when you lift. Cold, thick oil adds friction: a cold engine is down on power until it warms. VALVETRAIN, on HEAD &amp; VALVES, sets how much the cams rub: buckets least, rockers more, pushrods more still, and a roller wins back much of it.
+You see friction as the gap between what the cylinders make and what the crank delivers, and in how fast the engine slows when you lift. Cold, thick oil adds friction: a cold engine is down on power until it warms. VALVETRAIN, on HEAD &amp; VALVES, sets how much the cams rub: buckets least, rockers more, pushrods more still, and a roller wins back much of it.<br>
+BLOCK also carries <b>LUBRICATION</b> (wet or dry sump) and <b>PISTON RINGS</b>: stock, GAPLESS / RACE (less blow-by, a little more friction) or LOW-TENSION (less friction, more blow-by and oil use). LIVE shows the <b>OIL PRESSURE</b>. In top gear at the limiter the fuel is cut, but the engine, still in gear, drags the car back with its overrun torque, so a long descent does not freewheel past the limiter speed.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="frictionPhys">
 The mean effective pressures are added up and taken off the gross work:
 <span class="geq">BMEP = IMEP<sub>gross</sub> − FMEP − PMEP<br>FMEP = (crank + reciprocating + rings under gas load + valvetrain + pumps) · k<sub>oil</sub> + alternator + blower drive<br>PMEP = (p<sub>exhaust</sub> − 1) + 0.9 · (1 − p<sub>manifold</sub>) + PMEP<sub>valves</sub>(N) &nbsp; [bar]</span>
-FMEP is the Patton–Nitschke–Heywood model as revised by Sandoval and Heywood (SAE 2003-01-0725): each part in its lubrication regime, a constant where it rubs dry (seals, flat followers), ∝ N where an oil film shears (bearings, skirt), ∝ N² where oil is pumped through the bearings. It reads the bore B, stroke S, cylinders, valves and lift, compression (the rings' gas load), intake pressure and the valvetrain's constants (Table 4.2: a flat bucket 133, a flat rocker 400, a roller 0.005 to 0.023). Bearing sizes are 0.65 and 0.56 of the bore. At 3000 rpm it gives about 1.1 bar for a 2.3 litre four, against 0.7 bar from the old fitted curve.<br>The exhaust half is derived from the back-pressure the pipes and turbine actually make (see <a data-gp="backpressure">Back-pressure &amp; residuals</a>); the intake half is the throttling. The valves' own share (build 476) is the gas pushed out through the exhaust valve above the manifold's pressure and drawn in through the intake valve below the plenum's, from the exhaust stroke traced from valve opening (filling and emptying, Heywood §14.2) and the integrated intake stroke. It grows with the square of the gas speed, so with rpm, and is what turns power over short of the limiter. The exhaust's share is traced at the charge actually trapped, so at part throttle, where the gas blows down from a lower pressure, it is a third to a half of its full-load value (build 479). It is charged whole: the gross work's 0.8 of the fuel-air cycle is Heywood's on the compression and expansion strokes only. It replaced a fitted 5% ramp on the catalyst that had stood in for it. A diesel's loop is charged with its sign, so a turbo that makes more boost than back-pressure gives work back. The alternator's drag is the electrical power it is making divided by 0.55 efficiency, over crank speed: large at idle, negligible at the top.
+FMEP is the Patton–Nitschke–Heywood model as revised by Sandoval and Heywood (SAE 2003-01-0725): each part in its lubrication regime, a constant where it rubs dry (seals, flat followers), ∝ N where an oil film shears (bearings, skirt), ∝ N² where oil is pumped through the bearings. It reads the bore B, stroke S, cylinders, valves and lift, compression (the rings' gas load), intake pressure and the valvetrain's constants (Table 4.2: a flat bucket 133, a flat rocker 400, a roller 0.005 to 0.023). Bearing sizes are 0.65 and 0.56 of the bore. At 3000 rpm it gives about 1.1 bar for a 2.3 litre four, against 0.7 bar from the old fitted curve.<br>The exhaust half is derived from the back-pressure the pipes and turbine actually make (see <a data-gp="backpressure">Back-pressure &amp; residuals</a>); the intake half is the throttling. The valves' own share (build 476) is the gas pushed out through the exhaust valve above the manifold's pressure and drawn in through the intake valve below the plenum's, from the exhaust stroke traced from valve opening (filling and emptying, Heywood §14.2) and the integrated intake stroke. It grows with the square of the gas speed, so with rpm, and is what turns power over short of the limiter. The exhaust's share is traced at the charge actually trapped, so at part throttle, where the gas blows down from a lower pressure, it is a third to a half of its full-load value (build 479). It is charged whole: the gross work's 0.8 of the fuel-air cycle is Heywood's on the compression and expansion strokes only. It replaced a fitted 5% ramp on the catalyst that had stood in for it. A diesel's loop is charged with its sign, so a turbo that makes more boost than back-pressure gives work back. The alternator's drag is the electrical power it is making divided by 0.55 efficiency, over crank speed: large at idle, negligible at the top.<br>
+<b>Oil pressure</b> follows the pump's speed and the oil's viscosity (Vogel, SAE 10W-30), capped by the relief valve near 5 bar. A wet sump's oil surface tilts by tan θ = a<sub>y</sub>/g and uncovers the pickup above about 1.05 g held for over a second; a dry sump's scavenge pump costs 3.0 + 1.5·(N/6000) kPa of FMEP instead, plus 8 kg. <b>Blow-by</b> is compressible flow through the ring end gap (Heywood §13.3), about 0.8% of the intake air on a healthy 1.6 L at 6000 rpm; it loses that charge and loads the crankcase.
 </div>
 <div class="guide-limit" data-gk="frictionLimit">
-Limit: oil viscosity, ring tension and liner roughness are held at the model's 1980s reference engine (10W-30 at 90 °C), so a modern low-tension ring pack is charged a little too much; warm-up still uses the older oil-temperature factor. Rotaries and two-strokes keep the old fitted curve.
+Limit: oil viscosity, ring tension and liner roughness are held at the model's 1980s reference engine (10W-30 at 90 °C), so a modern ring pack is charged a little too much unless LOW-TENSION rings are fitted (−25% ring friction, Patton &amp; Heywood); warm-up still uses the older oil-temperature factor. Rotaries and two-strokes keep the old fitted curve.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="heat">Heat, cooling &amp; EGT</a> · <a data-gp="backpressure">Back-pressure &amp; residuals</a> · <a data-gp="electrical">Electrical &amp; charging</a></div>
@@ -1883,7 +1892,8 @@ Limit: oil viscosity, ring tension and liner roughness are held at the model's 1
 <div class="gtier gt-real"><div class="gtier-h">LV1 · REAL LIFE</div>
 <canvas class="gart" data-art="alternator"></canvas><div class="gart-cap">The crank drives the alternator; the alternator charges the battery; the battery feeds the spark.</div>
 <div class="guide-body" data-gk="electricalReal">
-The engine makes its own electricity. A belt from the crank spins an <b>alternator</b>, which charges the <b>battery</b> and runs everything electrical: the ECU, the fuel pump, the lights, the fan. At idle a small alternator cannot keep up with a big electrical load, the battery drains, the voltage sags, and a weak spark starts to misfire.
+The engine makes its own electricity. A belt from the crank spins an <b>alternator</b>, which charges the <b>battery</b> and runs everything electrical: the ECU, the fuel pump, the lights, the fan. At idle a small alternator cannot keep up with a big electrical load, the battery drains, the voltage sags, and a weak spark starts to misfire.<br>
+Many cars now stop the engine at the lights (<b>start-stop</b>), which needs a stronger starter and battery to restart it many times a day.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
@@ -1996,7 +2006,8 @@ Waves lose strength to the pipe walls (Kirchhoff's boundary-layer damping), <i>�
 <div class="gtier gt-real"><div class="gtier-h">LV1 · REAL LIFE</div>
 <canvas class="gart" data-art="backpress"></canvas><div class="gart-cap">Every restriction downstream is pressure the piston has to push against.</div>
 <div class="guide-body" data-gk="backpressureReal">
-Try blowing out through a thin straw: it takes effort. The pistons feel the same thing pushing exhaust through the manifold, catalyst and silencer. That <b>back-pressure</b> costs power twice: once as work on every exhaust stroke, and again because burnt gas stays behind in the cylinder, hot, taking up room the fresh charge wanted.
+Try blowing out through a thin straw: it takes effort. The pistons feel the same thing pushing exhaust through the manifold, catalyst and silencer. That <b>back-pressure</b> costs power twice: once as work on every exhaust stroke, and again because burnt gas stays behind in the cylinder, hot, taking up room the fresh charge wanted.<br>
+A diesel's particle filter is one more plug in the pipe, and it clogs as soot builds up until the car burns it out.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
@@ -2005,7 +2016,8 @@ Try blowing out through a thin straw: it takes effort. The pistons feel the same
 twice: once as pumping work on the exhaust stroke, and again as <b>residual gas</b> — hot burnt
 charge left in the clearance volume that takes the place of fresh air. The pumping loop is simply
 <i>p<sub>exhaust</sub> − p<sub>intake</sub></i>, so a free-flowing exhaust is worth real power and
-a restrictive one is worth less than the back-pressure number alone suggests.
+a restrictive one is worth less than the back-pressure number alone suggests.<br>
+<b>SILENCER</b> costs its own back-pressure: BAFFLED most, CHAMBERED less, STRAIGHT-THROUGH little and a straight pipe none. A <b>PARTICULATE FILTER</b> (DPF on a diesel, GPF on a petrol) traps 96% of the soot, but its back-pressure grows as the soot loads; at 6 g per litre it burns it off (REGEN on LIVE) at the cost of extra fuel.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2014,7 +2026,8 @@ Back-pressure is Darcy-Weisbach friction down the primary at the velocity actual
 <span class="geq">Δp = f · (L/D) · ½ρv²</span>
 The burnt gas left behind depends on exhaust pressure against <i>intake</i> pressure, which matters enormously on a turbo engine:
 <span class="geq">f<sub>res</sub> = 1/(r<sub>c</sub> − 1) · (p<sub>exh</sub> / p<sub>int</sub>)<sup>1/γ</sup></span>
-The VE loss is the excess over the balanced case <i>p<sub>exh</sub> = p<sub>int</sub></i>. The residual is also hot, about 1000 K at full load, so it warms the fresh charge and moves it toward knock.
+The VE loss is the excess over the balanced case <i>p<sub>exh</sub> = p<sub>int</sub></i>. The residual is also hot, about 1000 K at full load, so it warms the fresh charge and moves it toward knock.<br>
+The silencer's drop is a loss factor on the gas's dynamic head, Δp = K·½ρv², with K 4.2 baffled, 2.2 chambered, 0.35 straight-through and 0 open (Idelchik). The particulate filter is Darcy flow through its porous wall and the soot cake (Konstandopoulos, SAE 2000-01-1016). Soot burns off by Arrhenius kinetics from about 550 °C, and actively from 6 g/L down to 0.5 g/L at +8% fuel.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="header">Exhaust headers &amp; scavenging</a> · <a data-gp="friction">Friction, oil &amp; pumping</a> · <a data-gp="turbo">Turbochargers</a> · <a data-gp="knock">Compression &amp; knock</a></div>
@@ -2056,7 +2069,7 @@ A designed head's springs are fixed, where the maker's are sized for the factory
 The preview runs the whole build on a copy of the engine, at the scoring conditions, and puts everything back afterwards, so the curve of a fitted part is its preview exactly.
 </div>
 <div class="guide-limit" data-gk="partsLimit">
-Limit: a designed head's valves are not checked against the bore (the preview says when one is bigger than the factory packing), its springs are not checked for coil bind, their load does not add to the cam's friction, and the exhaust valve's size does not change how the cylinder empties. A compound's two stages split the boost by each one's own balance (the small high-pressure stage makes most of it at low flow, the low-pressure one takes over at high flow), but the high-pressure shaft is taken as settling at once, and only its high-pressure turbine has a gate. A designed cam's exhaust lobe is taken as the same as its intake lobe, and its idle and the airflow estimates still take the fitted grade of the factory cam nearest in duration and separation. The silencer changes only the sound; its own back-pressure is not modelled. The intake plenum is taken as holding steady pressure, so its volume and the throttle are not part of the design. Oiled cotton's permeability is its makers' claim; paper's is measured. An intercooler's cooling air is the same 11 m/s at any car speed. The catalytic converter cannot be designed yet.
+Limit: a designed head's valves are not checked against the bore (the preview says when one is bigger than the factory packing), its springs are not checked for coil bind, their load does not add to the cam's friction, and the exhaust valve's size does not change how the cylinder empties. A compound's two stages split the boost by each one's own balance (the small high-pressure stage makes most of it at low flow, the low-pressure one takes over at high flow), but the high-pressure shaft is taken as settling at once, and only its high-pressure turbine has a gate. A designed cam's exhaust lobe is taken as the same as its intake lobe, and its idle and the airflow estimates still take the fitted grade of the factory cam nearest in duration and separation. The intake plenum is taken as holding steady pressure, so its volume and the throttle are not part of the design. Oiled cotton's permeability is its makers' claim; paper's is measured. An intercooler's cooling air is the same 11 m/s at any car speed. The catalytic converter cannot be designed yet.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="airpath">The air path</a> · <a data-gp="header">Exhaust headers &amp; scavenging</a> · <a data-gp="waves">Intake runner waves</a> · <a data-gp="backpressure">Back-pressure &amp; residuals</a> · <a data-gp="induction">Induction &amp; throttle</a></div>
@@ -2169,7 +2182,8 @@ Whatever flow the turbine does not swallow at that pressure goes through the gat
 <div class="gtier gt-real"><div class="gtier-h">LV1 · REAL LIFE</div>
 <canvas class="gart" data-art="lag"></canvas><div class="gart-cap">Floor it and the throttle is open at once. The boost has to wait for the shaft.</div>
 <div class="guide-body" data-gk="lagReal">
-Floor a turbo car from low revs and for a moment not much happens, then the boost arrives with a shove. That delay is <b>lag</b>: the turbo's shaft has to be spun up by the exhaust before it can make pressure, and at low revs there is not much exhaust to do it. Small turbos spool quickly but run out of breath; big ones make huge power but wake up late.
+Floor a turbo car from low revs and for a moment not much happens, then the boost arrives with a shove. That delay is <b>lag</b>: the turbo's shaft has to be spun up by the exhaust before it can make pressure, and at low revs there is not much exhaust to do it. Small turbos spool quickly but run out of breath; big ones make huge power but wake up late.<br>
+An <b>electric turbo</b> puts a motor on the shaft to spin it up before the exhaust can; Formula 1's MGU-H also turns the exhaust's spare energy into electricity.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
@@ -2178,7 +2192,8 @@ Floor a turbo car from low revs and for a moment not much happens, then the boos
 and reads torque off a <i>two-dimensional</i> rpm × boost map, because boost is a state with a
 history: at 4000 rpm a turbo might be at 0.1 bar because you have just floored it, or at full boost
 because you have been flat for two seconds. A single curve can only describe the second. The car
-also leaves the line with the turbo already part-lit, which is what brake-boosting is.
+also leaves the line with the turbo already part-lit, which is what brake-boosting is.<br>
+<b>ELECTRIC TURBO</b> on AIR &amp; BOOST: E-TURBO (48 V, 6 kW) or MGU-H (HV, 90 kW). Short of the boost target it spins the shaft up from the battery; on boost the MGU-H harvests the turbine's surplus.
 </div>
 <div class="guide-body" data-gk="lagMore1">
 The lap solver runs the same shaft along the lap (build 118): boost builds while you are flat, bleeds away when you lift, brake and change gear, and the drive at each point is scaled by the boost actually there. So a laggy build loses time on a lap as well as off the line.
@@ -2188,7 +2203,8 @@ The lap solver runs the same shaft along the lap (build 118): boost builds while
 <div class="guide-body" data-gk="lagPhys">
 Spool is the shaft's equation of motion, integrated as energy so it can start from rest:
 <span class="geq">E = ½ J ω² &nbsp;&nbsp; dE/dt = P<sub>turbine</sub> − P<sub>compressor</sub> − P<sub>bearings</sub> − P<sub>fill</sub></span>
-<i>J</i> scales with the wheel size. The bearings follow Petroff's law for the floating-ring journals, <i>P = 2π μ r³ L ω² / c</i> (about 0.8 kW at 140,000 rpm on a typical cartridge, within published 0.2–0.8 kW). Raising boost also means filling the pipes and intercooler, <i>dm = V dp / (R T)</i>, each kilogram costing compressor work. Because boost has a history, the 0–100 run reads torque off a two-dimensional rpm × boost map instead of one curve.
+<i>J</i> scales with the wheel size. The bearings follow Petroff's law for the floating-ring journals, <i>P = 2π μ r³ L ω² / c</i> (about 0.8 kW at 140,000 rpm on a typical cartridge, within published 0.2–0.8 kW). Raising boost also means filling the pipes and intercooler, <i>dm = V dp / (R T)</i>, each kilogram costing compressor work. Because boost has a history, the 0–100 run reads torque off a two-dimensional rpm × boost map instead of one curve.<br>
+An electric turbo adds its motor's power to dE/dt while boost is short of target, its torque capped at P<sub>max</sub>/(0.35 ω<sub>max</sub>), drawing P/η from the electrics (η 0.88 for the 48 V unit, 0.92 for the MGU-H). At full load on boost, the turbine's power beyond what the compressor and bearings need is generated back.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="turbo">Turbochargers</a> · <a data-gp="wastegate">Wastegate &amp; boost control</a> · <a data-gp="performance">Performance tests</a> · <a data-gp="lapsolve">Solving a lap</a></div>
@@ -2256,7 +2272,7 @@ Choose <b>INTAKE TYPE</b> supercharger and a <b>SUPERCHARGER</b> type. The whine
 <div class="guide-body" data-gk="superchargerPhys">
 Boost against rpm follows each type's character:
 <span class="geq">boost fraction = lo + (hi − lo) · (N / N<sub>redline</sub>)<sup>e</sup></span>
-Roots 0.82 → 1 (linear), twin-screw 0.78 → 1, centrifugal 0.04 → 1 with e = 2. The drive's cost is charged as friction, <i>0.18 · drag · (MAP − 1) · (0.4 + 0.6 N/N<sub>redline</sub>)</i> bar of FMEP, with the Roots the hungriest (1.25) and the centrifugal the least (0.80). The compressed charge is heated by the same <i>T(PR<sup>0.283</sup> − 1)/η</i> as a turbo's.
+Roots 0.82 → 1 (linear), twin-screw 0.78 → 1, centrifugal 0.04 → 1 with e = 2. The drive's cost is charged as friction, <i>0.18 · drag · (MAP − 1) · (0.4 + 0.6 N/N<sub>redline</sub>)</i> bar of FMEP, with the Roots the hungriest (1.25) and the centrifugal the least (0.80). The compressed charge is heated by the same <i>T(PR<sup>0.283</sup> − 1)/η</i> as a turbo's, with η the blower's own adiabatic efficiency: a Roots loses it to backflow as the pressure ratio climbs (Heywood Eq. 6.36), a twin-screw compresses internally and peaks near PR 2, and a centrifugal follows its wheel's speed and pressure ratio. Off boost a belt-driven blower still costs 15% of its drive through the bypass (Eaton TVS).
 </div>
 <div class="guide-limit" data-gk="superchargerLimit">
 Limit: a supercharger's boost curve and drive loss are hand-set laws per type, not derived from rotor geometry.
@@ -2274,7 +2290,8 @@ Compressing air heats it: a turbo at 1 bar of boost can send air out at 100 °C 
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="intercoolerGame">
-<b>INTERCOOLER</b>: none, a small core or a large one, each sized for the engine it is fitted to; or one you design on the PARTS tab. A bigger core cools better and drops less pressure, but holds more air, so the turbo takes a little longer to fill it (more lag). A designed core can be <b>water-to-air</b>: a coolant loop with a pump and its own radiator at the front. It sits beside the throttle, so there is little charge to fill, but its loop warms over a lap and the charge with it.
+<b>INTERCOOLER</b>: none, a small core or a large one, each sized for the engine it is fitted to; or one you design on the PARTS tab. A bigger core cools better and drops less pressure, but holds more air, so the turbo takes a little longer to fill it (more lag). A designed core can be <b>water-to-air</b>: a coolant loop with a pump and its own radiator at the front. It sits beside the throttle, so there is little charge to fill, but its loop warms over a lap and the charge with it.<br>
+Eight factory engines carry a water-to-air cooler because their makers fit one: the LT4, Hellcat, Ford GT 5.4, S63 and EA288 TDI, and (probably, from parts listings) the S55, B48 and Alfa 690T. No maker publishes the core, pump or radiator, so all eight take the PARTS tab's starting part.
 </div>
 <p class="guide-body"><b>WATER / METH INJ</b>: an optional port mist system (100% water or 50/50 water-methanol) that sprays under boost from a 5 L tank, cooling the charge and raising knock margin. Refill it from the live bench's MORE menu.</p>
 </div>
@@ -2320,7 +2337,8 @@ Limit: the shot is a fixed IMEP per kit, not derived from the nitrous and fuel f
 <canvas class="gart" data-art="knock"></canvas><div class="gart-cap">The flame sweeps from the plug; the last gas in the corner ignites on its own before it gets there. Bang.</div>
 <div class="guide-body" data-gk="knockReal">
 Normally the flame sweeps smoothly across the chamber. But the gas it has not reached yet, the <b>end gas</b>, is being squeezed and heated by the burning charge behind it. If it gets hot enough for long enough, it ignites on its own, all at once: <b>knock</b> (detonation, pinking). The pressure spike rings the chamber like a bell and you hear a metallic rattle. Sustained, it melts pistons and breaks ring lands.<br>
-Everything that makes the end gas hotter or gives it more time makes knock worse: high compression, boost, hot intake air, low octane, advanced timing, low revs at full load.
+Everything that makes the end gas hotter or gives it more time makes knock worse: high compression, boost, hot intake air, low octane, advanced timing, low revs at full load.<br>
+Nissan's <b>VC-T</b> engine dodges the choice with a multi-link crank that changes its compression on the move, from 14:1 cruising to 8:1 under full boost.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
@@ -2337,7 +2355,8 @@ spark; where it would knock, the ECU lowers the ratio to the highest that does n
 to 8:1 on the KR15DDT), and only then pulls spark.
 </div>
 <div class="guide-body" data-gk="knockMore1">
-The <b>KNOCK</b> bar shows how close the engine is. On AUTO timing the ECU pulls spark to stay just short of it; on FIXED you can drive straight into it. Above about 60 on the knock scale the engine loses power fast (up to a third), and with WEAR on detonation is the quickest way to blow it up.
+The <b>KNOCK</b> bar shows how close the engine is. On AUTO timing the ECU pulls spark to stay just short of it; on FIXED you can drive straight into it. Above about 60 on the knock scale the engine loses power fast (up to a third), and with WEAR on detonation is the quickest way to blow it up.<br>
+Two harder limits sit beside knock, on the LIVE <b>PEAK PMAX</b> and <b>PRE-IGNITION</b> tiles and in the dyno's diagnosis: the cylinder's peak pressure against what the head gasket and rods take (140 bar petrol, 200 bar diesel), and the end gas lighting before the spark, which no retard can stop. When the AUTO ECU has to cut boost to stay off knock, it says so (OBD P0234).
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2345,7 +2364,8 @@ The <b>KNOCK</b> bar shows how close the engine is. On AUTO timing the ECU pulls
 Knock is the end gas's own chemistry. It autoignites when the <b>Livengood–Wu</b> integral of its ignition delay reaches one,
 <span class="geq">∫ dt / τ(p, T) = 1, &nbsp;&nbsp; τ[ms] = 17.68 · (ON/100)<sup>3.402</sup> · p[atm]<sup>−1.7</sup> · e<sup>3800/T</sup></span>
 the delay being <b>Douaud &amp; Eyzat</b>'s correlation for a fuel of octane number ON. The gas is traced on this model's own cycle: it starts as fresh charge at the intake temperature mixed with the hot residual, <i>T = (1 + f)/(1/T<sub>fresh</sub> + f/T<sub>res</sub>)</i>, is compressed by the piston, then by the Wiebe burn phased at the spark's CA50, following the pressure isentropically, until 90% has burned. A real fuel autoignites like the reference fuel of its <b>octane index</b>, <i>OI = RON − K·S</i> (Kalghatgi), where S = RON − MON and K depends on how hot the gas is at 15 bar: boosted engines compress colder gas and have negative K, so a sensitive fuel such as E85 resists better than its RON says.<br>
-The knock score is 40 × the integral (40 = onset). A knocking chamber rings at its first acoustic mode, <i>f = 1.84 c / (π B)</i>, about 6 kHz in an 84 mm bore, and that is the ring you hear in <a data-gp="sound">Options, sound &amp; tips</a>.
+The knock score is 40 × the integral (40 = onset). A knocking chamber rings at its first acoustic mode, <i>f = 1.84 c / (π B)</i>, about 6 kHz in an 84 mm bore, and that is the ring you hear in <a data-gp="sound">Options, sound &amp; tips</a>.<br>
+The same trace gives the cycle's <b>peak pressure</b>, and the integral run up to the spark alone gives <b>pre-ignition</b> (when it reaches 1). Diesels and ported engines take their peak pressure from a limited-pressure cycle. At very high compression the top-land crevice holds a growing share of the charge unburned (Heywood §6.4), so brake efficiency rolls over past an optimum.
 </div>
 <div class="guide-limit" data-gk="knockLimit">
 Limit: rotaries and two-strokes still use the older points score for knock, because their end gas is not a four-stroke's.
@@ -2390,7 +2410,8 @@ Engines rarely wear out gently in racing; they get killed. The usual killers are
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="wearGame">
-Turn <b>WEAR</b> on in OPTIONS and the LIVE engine has a <b>HEALTH</b> figure. Abuse drains it and names the cause; at 0% the engine is blown until you rebuild it (BUILD). A worn engine makes less power. The <b>REL</b> number on the ENGINE tab is a separate, static estimate of how much abuse a design invites.
+Turn <b>WEAR</b> on in OPTIONS and the LIVE engine has a <b>HEALTH</b> figure. Abuse drains it and names the cause; at 0% the engine is blown until you rebuild it (BUILD). A worn engine makes less power. The <b>REL</b> number on the ENGINE tab is a separate, static estimate of how much abuse a design invites.<br>
+A turbo has its own health: running its compressor past a 520 m/s tip speed, or in surge, wears the cartridge, and when it fails the boost is gone (TURBO FAILED, OBD P0299) while the engine lives on. BUILD &amp; DYNO or RESET fits a new one.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2402,6 +2423,11 @@ Health falls each second by the sum of the damage rates that apply:
 <tr><td>oil temperature</td><td>oil above 151 °C</td><td>up to 0.025</td></tr>
 <tr><td>valve float</td><td>above the valve-float rpm (a redline set past it)</td><td>0.004 + 0.1 × the share past float</td></tr>
 <tr><td>lean under boost</td><td>λ above 1.05 with MAP above 0.9 (petrol)</td><td>0.14 × excess λ × excess MAP</td></tr>
+<tr><td>pre-ignition</td><td>end gas lights before the spark</td><td>0.12 × (integral − 0.9)</td></tr>
+<tr><td>over-pressure</td><td>peak pressure above 140 bar (diesel 200)</td><td>0.055 per 40 bar over</td></tr>
+<tr><td>low oil pressure / starvation</td><td>under 0.6 bar + 0.35 per 1000 rpm (at most 3.0)</td><td>up to 0.045</td></tr>
+<tr><td>piston speed / apex seal</td><td>mean piston speed above 25 m/s (rotary apex 36 m/s)</td><td>0.012 per m/s over</td></tr>
+<tr><td>torsional resonance</td><td>near an undamped crank resonance</td><td>up to 0.05</td></tr>
 <tr><td>nitrous / anti-lag / cold oil</td><td>while active</td><td>0.011 / 0.004 / 0.004</td></tr></table></div>
 REL starts at 100. It loses up to 45 for knock the ECU cannot hold off: knock above the point where the end gas autoignites, which an AUTO-timing ECU never lets it pass. It loses the larger of the boost stress (11 per bar above 0.5, counted at the midrange peak and again at the limiter) and the output stress (0.3 per hp/L above 110), since on a turbo engine they are the same load. It loses 7 per m/s of mean piston speed at the redline above 25 m/s (a rotary: 2 per 100 rpm above 9800), 15 for anti-lag, 12 for nitrous, up to 28 for a VGT run above its vanes' creep limit, and 30 per unit of cooling short of the power. A STOCK radiator on a real engine is its maker's, sized for its rated power; on a design of your own it is sized for 260 hp. A diesel gains 16 for its heavy build; a rotary loses 18 (apex seals), a two-stroke 12.
 </div>
@@ -2417,20 +2443,23 @@ Limit: these damage rates are game rules chosen for sensible behaviour, not a fa
 <canvas class="gart" data-art="catalyst"></canvas><div class="gart-cap">A three-way catalyst turns CO, HC and NOx into CO₂, water and nitrogen, but only near λ 1.</div>
 <div class="guide-body" data-gk="emissionsReal">
 An engine's exhaust carries three regulated pollutants. <b>CO</b> (carbon monoxide) comes from fuel that ran out of oxygen: rich mixtures. <b>HC</b> (unburned hydrocarbons) is fuel that did not burn at all. <b>NOx</b> (nitrogen oxides) forms when the flame is very hot with oxygen to spare: slightly lean, high load.<br>
-A <b>three-way catalytic converter</b> cleans all three at once, but only in a narrow window around the chemically exact mixture, λ = 1. That is why modern petrol engines hold stoich almost everywhere. Diesels run lean, so they need a particle filter (DPF) for soot and urea injection (SCR) for NOx.
+A <b>three-way catalytic converter</b> cleans all three at once, but only in a narrow window around the chemically exact mixture, λ = 1. That is why modern petrol engines hold stoich almost everywhere. Diesels run lean, so they need a particle filter (DPF) for soot and urea injection (SCR) for NOx.<br>
+A catalyst does nothing until it is hot, about 250–300 °C, so much of a modern car's pollution comes in the first minute after a cold start.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="emissionsGame">
-The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with a catalyst and an ECU has a <b>LAMBDA SENSOR</b> tile: port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).
+The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with a catalyst and an ECU has a <b>LAMBDA SENSOR</b> tile: port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
+The <b>CATALYST</b> tile on LIVE shows the brick's temperature, COLD or LIT. The WLTP cycle starts it soaked at 23 °C and reports the cold phase's and the hot phase's CO, HC and NOx in g/km.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="emissionsPhys">
-Major species (CO₂, H₂O, O₂, N₂, and rich CO/H₂) come from the fuel's C/H/O atoms and λ (water-gas shift on the rich side). HC, residual lean CO, NOx and diesel PM keep mixture and temperature trends, scaled to g/s by the live fuel mass. The catalyst's oxidation of CO and HC needs spare oxygen (works stoich to lean) and its reduction of NOx needs none (stoich to rich), so its conversion falls off on both sides of λ = 1; oxidised CO/HC add to CO₂. Its ceria stores oxygen when the gas is lean and gives it back when rich, in five slices along the brick, so the narrowband loop's swing costs little. The sensors are Bosch's: the LSF 4.2's switching times and the LSU 4.9's pump-current table and heater ramp.
+Major species (CO₂, H₂O, O₂, N₂, and rich CO/H₂) come from the fuel's C/H/O atoms and λ (water-gas shift on the rich side). HC, residual lean CO, NOx and diesel PM keep mixture and temperature trends, scaled to g/s by the live fuel mass. The catalyst's oxidation of CO and HC needs spare oxygen (works stoich to lean) and its reduction of NOx needs none (stoich to rich), so its conversion falls off on both sides of λ = 1; oxidised CO/HC add to CO₂. Its ceria stores oxygen when the gas is lean and gives it back when rich, in five slices along the brick, so the narrowband loop's swing costs little. The sensors are Bosch's: the LSF 4.2's switching times and the LSU 4.9's pump-current table and heater ramp.<br>
+The brick (cordierite, about 950 J/(kg·K) and 0.5 kg per litre) is heated by the exhaust's temperature and flow and cools toward the air. Conversion rises smoothly through light-off, half at T<sub>50</sub> = 275 °C, to its hot value.
 </div>
 <div class="guide-limit" data-gk="emissionsLimit">
-Limit: no Zeldovich NOx mechanism, no catalyst brick temperature, an oxygen store whose capacity is estimated (not measured), a closed loop only on the live bench (not in the dyno, laps or drive cycles), and no g/km drive-cycle accounting yet.
+Limit: no Zeldovich NOx mechanism, an oxygen store whose capacity is estimated (not measured), a closed loop only on the live bench (not in the dyno, laps or drive cycles).
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="firetriangle">Air, fuel and spark</a> · <a data-gp="fuelmap">Fuel, injection &amp; the fuel map</a> · <a data-gp="scorecard">The scorecard</a></div>
@@ -2456,7 +2485,8 @@ A battery's voltage falls as it empties. The car's computer draws more current t
 • <b>LIMP</b>: the battery is below 2%.<br>
 The bench never recharges by itself: set <b>BATTERY CHARGE</b> (under LOAD) to test the drive at any charge, or <b>BUILD &amp; DYNO</b> to start again at 90%.<br>
 <b>SOUND ON</b> plays the drive: the motor's whine (its torque ripple and its slotting, both rising with speed and louder with torque), the inverter's switching tone, and the gears of the reduction, each at the frequency the build gives it.<br>
-<b>On the road.</b> GEARING on the VEHICLE tab sets the single reduction. <b>REGENERATION</b> is <b>HIGH</b> (the most the maker's calibration lets the motor and the pack take back; on a Tesla, about 0.2 g and 77 to 90 kW), <b>LOW</b> (half) or <b>OFF</b>. The friction brakes do the rest. HIGH is the default, and it is what the three Teslas run. Below about 500 rpm it fades out, whichever you pick. The VEHICLE tab gives the WLTP consumption in Wh/km, from the battery and at the socket, and the range. In a race the battery stands in for the fuel tank: there is no charging in the pit lane, an energy manager chooses the power that lasts the distance, and a car that empties its battery retires OUT OF CHARGE.
+<b>On the road.</b> GEARING on the VEHICLE tab sets the single reduction. <b>REGENERATION</b> is <b>HIGH</b> (the most the maker's calibration lets the motor and the pack take back; on a Tesla, about 0.2 g and 77 to 90 kW), <b>LOW</b> (half) or <b>OFF</b>. The friction brakes do the rest. HIGH is the default, and it is what the three Teslas run. Below about 500 rpm it fades out, whichever you pick. The VEHICLE tab gives the WLTP consumption in Wh/km, from the battery and at the socket, and the range. In a race the battery stands in for the fuel tank: there is no charging in the pit lane, an energy manager chooses the power that lasts the distance, and a car that empties its battery retires OUT OF CHARGE.<br>
+<b>EV GEARBOX</b>: one reduction, or two speeds (1.93 and 1.00, the Taycan's) for a harder launch and a higher top speed. <b>REGEN CALIBRATION</b> picks a maker's regen strength.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2565,7 +2595,8 @@ Older and cheaper inverters use <b>silicon IGBTs</b>. Newer ones use <b>silicon 
 <b>SWITCHES.</b><br>
 • <b>SILICON IGBT</b>: cheaper. It has a fixed voltage drop that costs most at part load, and it limits the output frequency to 1.2 kHz.<br>
 • <b>SiC MOSFET</b>: no fixed drop, a fifth of the switching loss, 2 kHz. It costs nearly twice as much per amp.<br>
-<b>CURRENT RATING</b> (100–1600 A rms). The most current the inverter gives the motor. Torque rises with it; so do the copper's heat (with the square of the current) and the price. The battery has to be able to supply it too: watch the summary for which one limits.
+<b>CURRENT RATING</b> (100–1600 A rms). The most current the inverter gives the motor. Torque rises with it; so do the copper's heat (with the square of the current) and the price. The battery has to be able to supply it too: watch the summary for which one limits.<br>
+The inverter has its own temperature: silicon IGBTs derate above 105 °C and SiC MOSFETs above 125 °C (Infineon HybridPACK Drive; Wolfspeed XM3).
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2601,7 +2632,8 @@ Prices have fallen tenfold: about $1100 per kWh in 2010, $160 in 2019 and $115 i
 <b>CELLS IN SERIES</b> (20–400). Sets the voltage: 96 NCA cells make about 350 V, 110 make about 400 V. Higher voltage moves the motor's knee up (more power at speed) and lowers the current for the same power.<br>
 <b>CAPACITY</b> (kWh). Range, mass and price. A bigger battery also gives and takes more power, because there are more cells in parallel.<br>
 <b>TECHNOLOGY YEAR.</b> Each chemistry's energy per kilogram and price per kWh follow the year: a 2010 battery is heavier and dearer than the same battery in 2024.<br>
-The power and the regeneration the car is rated at are at 25 °C. A colder lithium pack can give and take less. The lap does not yet start the pack cold.
+The power and the regeneration the car is rated at are at 25 °C. A colder lithium pack can give and take less. The lap does not yet start the pack cold.<br>
+<b>PACK COOLING</b> (liquid plate, forced air or passive air) and <b>AMBIENT / PACK TEMP</b> (−10 to 45 °C) set how hot the pack runs and how cold it starts: a cold pack gives less power and takes less regen, a hot one derates.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2611,7 +2643,8 @@ Each chemistry is a table of open-circuit voltage against charge, a cut-off volt
 <b>Limits.</b> The most current is the C-rate times the Ah (NCA 6C, power cells 10C, hybrid cells 25C). The most power is reached either at that current or at the cut-off voltage, whichever comes first. The charge rate under braking is the lithium-plating limit: about 1C for NCA, 1.5C for LFP.<br>
 <b>Mass.</b> The cells' mass is kWh over Wh/kg at the year, divided by the cells' share of the pack (0.62–0.68, or 0.82 cell-to-pack).<br>
 <b>Heat.</b> The pack is one lumped node: I²R heat in, a liquid cooling plate taking about 2 W/K per kWh to 30 °C coolant. Its management cuts power from 50 °C. That cut is separate from the resistance.<br>
-<b>Cold.</b> The resistance above is at 25 °C. A graphite-anode lithium pack's rises when it is colder, with the 68 kJ/mol of the lithium charge transfer at the graphite (Jow, Xue and Zhang, 2011). That energy applies only to the charge-transfer part of the resistance, about 7% of it at 25 °C. The ohmic rest (electrolyte, collectors, busbars) barely moves: on commercial 18650s the ohmic resistance holds from 25 to −20 °C while the whole impedance rises tenfold (Nagasubramanian, 2001). So a Model Y gives 377 kW warm, 245 kW at 0 °C and 122 kW at −10 °C. Lead-acid and NiMH stay at the 25 °C resistance until a cited energy exists for them. The lap and the race read the resistance at the pack's own temperature as it heats; the WLTP cycle at the 23 °C the test is run at. The lap's torque curve still reads 25 °C.
+<b>Cold.</b> The resistance above is at 25 °C. A graphite-anode lithium pack's rises when it is colder, with the 68 kJ/mol of the lithium charge transfer at the graphite (Jow, Xue and Zhang, 2011). That energy applies only to the charge-transfer part of the resistance, about 7% of it at 25 °C. The ohmic rest (electrolyte, collectors, busbars) barely moves: on commercial 18650s the ohmic resistance holds from 25 to −20 °C while the whole impedance rises tenfold (Nagasubramanian, 2001). So a Model Y gives 377 kW warm, 245 kW at 0 °C and 122 kW at −10 °C. Lead-acid and NiMH stay at the 25 °C resistance until a cited energy exists for them. The lap and the race read the resistance at the pack's own temperature as it heats; the WLTP cycle at the 23 °C the test is run at. The lap's torque curve still reads 25 °C.<br>
+The cooling conducts 2.0, 0.8 or 0.35 W/K per kWh of pack for liquid, forced air and passive air (Pesaran, NREL/CP-540-31018). Regen is capped by the cells' upper voltage and their temperature-derated charge rate.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="evdrive">The electric drive</a> · <a data-gp="inverter">The inverter</a> · <a data-gp="hybrid">Hybrids</a></div>
@@ -2631,8 +2664,11 @@ A <b>plug-in</b> hybrid has a bigger battery charged from the mains, and drives 
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="hybridGame">
 <b>HYBRID</b> on the ENGINE tab adds the system to any combustion engine:<br>
+• <b>MHEV 48V (P0/P1)</b>: a starter-generator on the belt or crank that assists and recovers but cannot drive the car alone.<br>
 • <b>PARALLEL (P2)</b>: the motor's torque adds to the engine's at engine speed, through the gearbox.<br>
-• <b>POWER-SPLIT (eCVT)</b>: Toyota's planetary; the car has no gears, only one reduction.<br>
+• <b>PARALLEL (P3)</b>: the motor after the gearbox, at the wheels' speed.<br>
+• <b>PARALLEL (P4 AXLE)</b>: an electric axle on the other wheels, so the car becomes all-wheel drive.<br>
+• <b>POWER-SPLIT (eCVT)</b>: Toyota's planetary; the car has no gears, only one reduction. Its planetary ratio and bus voltage can be set (0 = the Prius's).<br>
 • <b>SERIES</b>: a generator sized from the engine, and the traction motor alone at the wheels.<br>
 The <b>Motor</b>, <b>Inverter</b> and <b>Battery</b> sections then design the hybrid's motor and battery, and the <a data-gp="hybtune">hybrid tune</a> appears.<br>
 <b>ASSIST</b> (P2 only). When the motor helps at full throttle:<br>
@@ -2879,7 +2915,7 @@ same rule. One step remains and it is real: if a taller final drive pushes 100 k
 gear, the run makes one more shift and the time jumps by about one shift.
 </div>
 <div class="guide-body" data-gk="gearnum">
-<b>The GEARING slider</b> — moving it shortens or lengthens the final drive about the ratio the app matched to your engine: about 1.28× shorter at 0 and 0.74× taller at 100, neutral near the middle. The resulting ratio is shown next to it. Short gearing multiplies torque at the wheels, so the car accelerates harder and reaches the limiter sooner in every gear; tall gearing does the opposite. Top gear at the limiter is a <b>hard ceiling</b> — the limiter cuts fuel there, so no amount of power pushes the car past the speed its own gearing allows. The final drive is held to 2.2–6.0:1, the mechanical range of a real one.
+<b>The GEARING slider</b> — moving it shortens or lengthens the final drive about the ratio the app matched to your engine: about 1.28× shorter at 0 and 0.74× taller at 100, neutral near the middle. The resulting ratio is shown next to it. Short gearing multiplies torque at the wheels, so the car accelerates harder and reaches the limiter sooner in every gear; tall gearing does the opposite. Top gear at the limiter is a <b>hard ceiling</b> — the limiter cuts fuel there, so no amount of power pushes the car past the speed its own gearing allows, and downhill the engine, still in gear, drags it back with its overrun torque. The final drive is held to 2.2–6.0:1, the mechanical range of a real one.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2959,8 +2995,9 @@ Fit a front <b>splitter</b> or <b>wing</b>, a rear <b>lip</b> or <b>wing</b>, an
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="aeroPhys">
-<span class="geq">F<sub>drag</sub> = ½ ρ C<sub>d</sub>A v² &nbsp;&nbsp; F<sub>down</sub> = ½ ρ C<sub>l</sub>A v² &nbsp;&nbsp; ρ = 1.20 kg/m³</span>
-For a car with C<sub>d</sub>A 0.65 m², drag is 300 N at 100 km/h (8 kW) and 1200 N at 200 km/h (67 kW). Top speed is where the power at the wheels is used up by drag and rolling resistance, <i>P · η = (½ρC<sub>d</sub>A v² + c<sub>rr</sub> m g) · v</i>, solved by bisection. Downforce adds to each axle's normal load (the floor's share on the front depends on its type) and so to the grip available in <a data-gp="lapsolve">Solving a lap</a>; the parts' coefficients are scaled by how much downforce the chassis can carry.
+<span class="geq">F<sub>drag</sub> = ½ ρ C<sub>d</sub>A v² &nbsp;&nbsp; F<sub>down</sub> = ½ ρ C<sub>l</sub>A v² &nbsp;&nbsp; ρ = 1.20 kg/m³ at sea level, 20 °C</span>
+For a car with C<sub>d</sub>A 0.65 m², drag is 300 N at 100 km/h (8 kW) and 1200 N at 200 km/h (67 kW). Top speed is where the power at the wheels is used up by drag and rolling resistance, <i>P · η = (½ρC<sub>d</sub>A v² + c<sub>rr</sub> m g) · v</i>, solved by bisection. Downforce adds to each axle's normal load (the floor's share on the front depends on its type) and so to the grip available in <a data-gp="lapsolve">Solving a lap</a>; the parts' coefficients are scaled by how much downforce the chassis can carry.<br>
+ρ follows the ISO 2533 standard atmosphere at the TRACK tab's ALTITUDE and AIR °C. Past its stall angle a wing's lift falls toward 0.55 of its maximum and its wake drag grows (Abbott &amp; von Doenhoff; Hoerner). Downforce can press the car no lower than its bump stops, so each axle's share is capped at what its springs carry there; the stepped driving car's floor also follows the body's heave and pitch. Downforce adds to the tyres' rolling resistance as well as their grip.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="tyres">Tyres &amp; grip</a> · <a data-gp="gearing">Gearing &amp; shifting</a> · <a data-gp="lapsolve">Solving a lap</a> · <a data-gp="calibration">How we check against reality</a></div>
@@ -3168,7 +3205,7 @@ brings it back.
 <b>Zoom and pan the view.</b> The camera sits behind the car and follows it round the lap. Scroll (or pinch
 on a phone) to move in closer, drag while zoomed to look around the car, and double-click to put the camera
 back. Zoom out, or press MAP, and the camera lifts to show the whole circuit with north up; MAP again puts it
-back behind the car. The track is drawn to scale, so you can see where the racing line uses the width.
+back behind the car. The track is drawn to scale, car and circuit alike, so you can see where the racing line uses the width. Gravel traps sit outside the fast bends, skidmarks and smoke follow the slip the physics solves, rain falls on a slant, and at night floodlights light the asphalt. None of it changes the lap.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -3259,19 +3296,22 @@ The cornering limit at each point of the line, of radius <i>r</i>, with downforc
 <div class="gtier gt-real"><div class="gtier-h">LV1 · REAL LIFE</div>
 <canvas class="gart" data-art="crest"></canvas><div class="gart-cap">Over a crest the car goes light. In a dip it is pressed into the road.</div>
 <div class="guide-body" data-gk="elevationReal">
-Real circuits are not flat. A climb costs speed and a descent gives it back, but the bigger effect is the <b>shape</b> of the road. Over a <b>crest</b> the car is thrown light and has less grip just when it is fastest (the Nürburgring's Flugplatz, where cars fly). Through a <b>compression</b>, like Spa's Eau Rouge, it is pressed into the road and can carry far more speed than the same corner on the flat.
+Real circuits are not flat. A climb costs speed and a descent gives it back, but the bigger effect is the <b>shape</b> of the road. Over a <b>crest</b> the car is thrown light and has less grip just when it is fastest (the Nürburgring's Flugplatz, where cars fly). Through a <b>compression</b>, like Spa's Eau Rouge, it is pressed into the road and can carry far more speed than the same corner on the flat.<br>
+Height matters too: at Mexico City's 2240 m the air is about a fifth thinner, and an engine without a turbo loses about that much power.
 </div>
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="elevationGame">
-Every built-in circuit carries its terrain, and imported GPX tracks bring their own. Where the hills fall matters: a climb in a braking zone helps you stop and lets you brake later, the same climb on a straight just costs time.
+Every built-in circuit carries its terrain, and imported GPX tracks bring their own. Where the hills fall matters: a climb in a braking zone helps you stop and lets you brake later, the same climb on a straight just costs time.<br>
+<b>ALTITUDE m</b> beside AIR °C on the TRACK tab sets the air for the lap, the 0–100, WLTP and the live engine: at 2250 m it is 0.761 atm. The rated figures stay at standard air, as makers quote them.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="elevationPhys">
 On a slope θ with vertical curvature κ<sub>v</sub> (positive in a dip), the load on the tyres and the force along the road are
 <span class="geq">N = m (g cos θ + v² κ<sub>v</sub>) + L(v) &nbsp;&nbsp; F<sub>slope</sub> = − m g sin θ</span>
-so a crest (κ<sub>v</sub> &lt; 0) takes load off exactly where speed is highest. On the test circuits a dip is worth about a third more corner speed than the same corner on a brow. The 32 real circuits carry measured width and terrain elevation.
+so a crest (κ<sub>v</sub> &lt; 0) takes load off exactly where speed is highest. On the test circuits a dip is worth about a third more corner speed than the same corner on a brow. The 32 real circuits carry measured width and terrain elevation.<br>
+The air is the ISO 2533 standard atmosphere, <i>p = 1.01325 · (1 − 2.2558·10<sup>−5</sup> h)<sup>5.256</sup></i> bar. A turbo's boost adds to it as gauge pressure, so it does not yet spin harder to hold its sea-level boost: a named gap.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="lapsolve">Solving a lap</a> · <a data-gp="gpx">Importing a circuit</a></div>
@@ -3382,7 +3422,7 @@ FUEL</b>: lifting before the braking zones, ~10% less fuel, a little slower, few
 <b>TYRES</b> it starts on, and the <b>WET CALL</b> (change for the weather, or stay out).<br>
 <b>The page.</b> RACE opens as a page of its own: the map, and beside it (below it on a phone) the setup,
 then the race. <b>◀ SIM</b> (or Esc) goes back to where you were, and ⛶ makes it properly full screen.<br>
-<b>Watching.</b> The map shows every car, and the rain when it falls. The timing tower gives the gap to
+<b>Watching.</b> The map shows every car, and the rain when it falls. Scroll or pinch to zoom, drag to pan, double-click to reset; zooming out stays centred on the car rather than jumping to the whole circuit. The timing tower gives the gap to
 the leader, the last lap and the best (purple for the fastest of the race), each car's tyres and its
 stops. Click a car in it to follow that car. The cards under it show each car's tyres, fuel and brakes.
 The speed runs from 1× to 100×, and the bar under the controls scrubs through the race.<br>
@@ -3419,7 +3459,7 @@ A racing championship strings races into a season. Cars race in a <b>class</b> (
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="champ">
-The <b>CHAMP</b> tab (DRIVE) runs seasons on top of the same race engine as <b>RACE</b>. Pick a series (Pixel GT, Hot Hatch Cup, Sports Trophy, EV Series, Enduro Cup, Open Weekend), a seed and a mode: <b>ROUND BY ROUND</b>, <b>INSTANT SEASON</b>, or <b>CAREER</b> (with unlocks). The grid is filled from the class's eligible factory cars; optionally include your saved team car. After each round the standings update; some cups spend credits on entry fees and pay prizes, and track tyre sets. Enduro rounds are timed with a minimum stop count. A virtual safety car can open after enough mistakes.
+The <b>CHAMP</b> tab (DRIVE) runs seasons on top of the same race engine as <b>RACE</b>. Pick a series (Pixel GT, Hot Hatch Cup, Sports Trophy, Kei Cup, Muscle Series, Touring Cup, Prototype Series, Hybrid Cup, EV Series, Enduro Cup, Open Weekend), a seed and a mode: <b>ROUND BY ROUND</b>, <b>INSTANT SEASON</b>, or <b>CAREER</b> (with unlocks). The grid is filled from the class's eligible factory cars; optionally include your saved team car. After each round the standings update; some cups spend credits on entry fees and pay prizes, and track tyre sets. Enduro rounds are timed with a minimum stop count, and a timed race counts its remaining time down instead of laps. A saved team car must fit the series' class. A virtual safety car can open after enough mistakes.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -3616,14 +3656,14 @@ Sound is synthesised from the same model, in an AudioWorklet running its own cra
 This is a physics model, and like every model it leaves things out. These are the ones worth knowing, because they can move a result you care about. Each one is also noted on the page it belongs to.<br>
 · <b>Two-strokes and rotaries are partly fitted.</b> Their work rests on measured type factors, their breathing on a fitted VE curve, and their knock on an older points score. Four-stroke poppet-valve engines, petrol and diesel, are derived (<a data-gp="types">Engine types</a>).<br>
 · <b>Twin-scroll manifolds are not rewarded</b>, though each cylinder's blowdown pulse now feeds the turbine (<a data-gp="turbo">Turbochargers</a>).<br>
-· <b>A turbo cannot fail from overspeed.</b> Its tip speed is a cap the model respects; nothing breaks if you exceed what a real cartridge survives.<br>
+· <b>A turbo fails only on the LIVE bench.</b> There, overspeed or surge wears the cartridge until it fails; on the lap and dyno sweeps its tip speed is only a cap (<a data-gp="wear">Wear &amp; reliability</a>).<br>
 · <b>Some hardware is hand-set to real relative behaviour</b> rather than derived: the induction systems, the supercharger boost laws, the nitrous shot, the MBT spark rule, the friction curve's shape, the cooling-system model (<a data-gp="induction">Induction &amp; throttle</a>, <a data-gp="supercharger">Superchargers</a>, <a data-gp="nitrous">Nitrous oxide</a>, <a data-gp="ignition">Ignition &amp; spark timing</a>, <a data-gp="friction">Friction, oil &amp; pumping</a>, <a data-gp="heat">Heat, cooling &amp; EGT</a>).<br>
-· <b>Designed parts leave two things out</b>: a silencer's own back-pressure, and the intake plenum's volume (<a data-gp="parts">Designing your own parts</a>).<br>
+· <b>Designed parts leave out the intake plenum's volume</b> (<a data-gp="parts">Designing your own parts</a>).<br>
 · <b>Emissions are trend correlations</b>, not chemistry (<a data-gp="emissions">Emissions &amp; the catalyst</a>). <b>Wear rates are game rules</b> (<a data-gp="wear">Wear &amp; reliability</a>). The <b>scorecard's weights</b> are design choices (<a data-gp="scorecard">The scorecard</a>).<br>
-· <b>Crank torsional resonance and engine-mount transfer</b> are not modelled; primary/secondary balance and smoothness are (<a data-gp="firing">Crank &amp; firing order</a>).<br>
+· <b>Engine-mount transfer</b> is not modelled; primary/secondary balance, smoothness and the crank's torsional resonance are (<a data-gp="firing">Crank &amp; firing order</a>).<br>
 · <b>The lap is quasi-steady</b>: the car is always exactly at the speed grip, power and brakes allow, turning in takes no time (no yaw inertia). Each axle's grip is its own, so a car understeers or oversteers (build 157), but only as a limit: it never slides or spins, the driver never makes a mistake, and the line is the best one near minimum curvature (<a data-gp="trackline">The racing line</a>).<br>
 · <b>A lap is a single hot lap</b>: no tyre wear, no fuel burn, no traffic. A <a data-gp="race">The race</a> adds all three, but its traffic, overtaking and driver errors are rules, and its tyre temperature and wear constants are fitted.<br>
-· <b>Dampers act only through the road's bumps</b>: the tyres' load swing costs grip by load sensitivity and wheel hop; the tyre's lag, the body at turn-in and an aero car's ride height are not modelled, and each circuit's roughness is an estimate by its kind (<a data-gp="dampers">Dampers &amp; the road</a>).<br>
+· <b>Dampers act only through the road's bumps</b>: the tyres' load swing costs grip by load sensitivity and wheel hop; the tyre's lag and the body at turn-in are not modelled on the lap (the stepped driving car's aero does follow its ride height), and each circuit's roughness is an estimate by its kind (<a data-gp="dampers">Dampers &amp; the road</a>).<br>
 · <b>Kerbs are placed by the corner's shape</b>, not from the circuit, and are ramps without their ribs (<a data-gp="kerbs">Kerbs</a>).<br>
 · <b>Imported circuits have modelled width</b>, because a GPX file carries none (<a data-gp="gpx">Importing a circuit</a>).<br>
 · <b>The reference cars are matched, not reproduced</b>: the 0–100 and top speed errors on <a data-gp="calibration">How we check against reality</a> are the honest size of what is left.

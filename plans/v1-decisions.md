@@ -20,6 +20,7 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 489 · Q1 · test250 re-locked at this build's figures · build 425 and later derived builds moved them; this build's `PS_OOL_TQ` fix moves the Prius on Alpine Pass 8.393 → 8.378 L/100 km.
 - build 489 · Q1 · `PS_OOL_TQ` = 0.98 for both the power-split line and the cycle's candidates · MG1 sets the engine's speed, so no gearbox reserve applies; Prius WLTP 6.28 → 4.46 (maker 4.14).
 - build 489 · Q1 · test145 and test170 left red · they are Q2 and Q3.
-- build 490 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
-- build 490 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
-- build 490 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
+- build 490 · Q4 · The `parts.js` catalyst-ramp comment fix from PR #449 is dropped from Q4 · outside the docs lane; left for a code build.
+- build 491 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
+- build 491 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
+- build 491 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
