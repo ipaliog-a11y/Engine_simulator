@@ -9,14 +9,14 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## R · Release (first; merges before any other build)
 
-- [ ] **R1 · v1.0.** `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
+- [x] **R1 · v1.0.** (build 507) `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
   page or the service worker shows). Clean up `README.md`: its opening describes the app as it is at v1.0 (engine,
   car, lap and race, every number derived), stale "new in v0.x" headings and superseded text go, the facts match the
   code. No physics change; the fingerprint must be identical.
 
 ## E · Engine (`src/js` engine, fuels, turbo files)
 
-- [x] **E1 · NA power at high rpm (C3).** (build 507: no loss rising with piston speed and Mach closes an over; named) NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
+- [x] **E1 · NA power at high rpm (C3).** (build 508: no loss rising with piston speed and Mach closes an over; named) NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
   STO under (test301–306 lists). Derive the missing high-rpm breathing loss from a sourced relation.
 - [ ] **E2 · Rotary work factor (`typeImep`).** RX-7, RX-8. A sourced derivation, or they stay named.
 - [ ] **E3 · Diesels.** The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).

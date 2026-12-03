@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Naturally aspirated power at high rpm: no missing breathing loss closes it, now checked (build 507)
+### Naturally aspirated power at high rpm: no missing breathing loss closes it, now checked (build 508)
 
 - E1 asked for the high-rpm breathing loss behind the NA engines over their ratings (LS3 +17%, M156 +18%, LS7 +12%,
   190E +12%). Measured at each over's rated rpm: a loss that grows with mean piston speed and Taylor's inlet Mach
@@ -30,6 +30,16 @@ they are accurate about *what* shipped but not about the day it shipped.
 - Left open: the LS7 alone would close with a 1.5% loss at its rated rpm, but no source gives one; shipping it would
   be a fit to one engine. All ten stay on test302's `C3_KNOWN`; test302 now prints this check and fails if an over's
   reason stops holding. No physics changed; the fingerprint and the scoreboard are identical.
+
+### Version 1.0, and a README that describes it (build 507)
+
+- The version goes from 0.8 to 1.0 (`tools/stamp.mjs`, the page's header, `README.md`); `package.json` and its lock
+  carry 1.0.0. `main` met the v1.0 finish line at build 506 (`plans/v1-scoreboard.md`). The owner tags the release.
+- README: the opening now says what the app is at v1.0 (piston, rotary, electric and hybrid powertrains; car, 0–100,
+  36 circuits and a race; 100 factory cars, each within 10% of its published figures or named). The stale "new in
+  v0.3" and "in progress" headings went, and "Next: v1.0" became the v1.0 section, pointing at the scoreboard, the
+  rulings log and the post-v1.0 queue.
+- No physics change: the fingerprint is identical to `main`'s.
 
 ### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 506)
 

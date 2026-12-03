@@ -11,7 +11,7 @@
 //   · every factory NA four-stroke piston engine on a net rating is within 10% of it, or on C3_KNOWN with its reason;
 //   · C3_KNOWN may only shrink: an engine back within 10% fails until it is taken off;
 //   · the model's and the real BMEP at the rated rpm are printed, so the spread can be read off each run;
-//   · E1 (build 507): no missing high-rpm breathing loss closes an over. A loss that grows with mean piston speed and
+//   · E1 (build 508): no missing high-rpm breathing loss closes an over. A loss that grows with mean piston speed and
 //     with Taylor's inlet Mach index (both at the rated rpm) cuts every engine at or above an over's Sp and Z at least as
 //     much as the over; for each over, the cut that brings it to +10% must push some engine now inside 10% past -10%.
 //     If an over on the OVER reason ever has no such engine, that reason is stale and this fails. The LS7 is the one
@@ -34,11 +34,11 @@ const fails = [];
 // Q5b (build 494) measured whether a cam card (ENGINE_CAMS) closes them: swept 230-320 deg seat to seat, the unders stay
 // 10-21% under (B16B, K20A, STO, Mono), so their gap is not cam timing; the only card found for the overs (M156, forum
 // figures, no separation) moves it from +18% to +28%; the LS3 and LS7 already carry their GM cards. None was shipped.
-const OVER = 'over: the uniform BMEP lands above a low-output rating; a cam card does not close it (builds 493, 494); no loss rising with piston speed and inlet Mach closes it without pushing an engine inside 10% out (build 507)';
+const OVER = 'over: the uniform BMEP lands above a low-output rating; a cam card does not close it (builds 493, 494); no loss rising with piston speed and inlet Mach closes it without pushing an engine inside 10% out (build 508)';
 const UNDER = 'under: no cam card from 230 to 320 deg brings it within 10%; the gap is not cam timing (builds 493, 494)';
 const C3_KNOWN = {
   'GM LS3 (Corvette C6)': OVER,
-  'GM LS7 (Corvette Z06 C6)': 'over: a cam card does not close it (builds 493, 494); a loss rising with piston speed and inlet Mach of 1.5% at its rated rpm would, with none sourced (a fit to one engine, build 507)',
+  'GM LS7 (Corvette Z06 C6)': 'over: a cam card does not close it (builds 493, 494); a loss rising with piston speed and inlet Mach of 1.5% at its rated rpm would, with none sourced (a fit to one engine, build 508)',
   'Mercedes-AMG M156 6.2 V8 (C63 W204)': OVER + '; the same 6.2 makes 571 PS at 6800 rpm in the SLS (M159)',
   'Mercedes M102 2.3-16 (190E)': OVER + '; no factory cam card found (only a forum 109 deg separation)',
   'Honda K20A tuned (Ariel Atom 3.5)': UNDER + '; no factory high-cam card found, and the model has one cam',
