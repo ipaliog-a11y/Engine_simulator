@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 490)
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 492)
 
 - A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
   standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
@@ -33,6 +33,48 @@ they are accurate about *what* shipped but not about the day it shipped.
   measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
   Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
 
+### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 491)
+
+- **Five top speeds marked governed** (queue Q9, scoreboard D1): the S660, Beat and Cappuccino (Japan's voluntary
+  140 km/h kei limit), the 370Z (Europe's 250 km/h limit) and the GR86 (225 km/h; governed by derivation: the 200 PS
+  GT86 was quoted at the same 140 mph, where drag alone would give the GR86 ~5% more). They now load with their
+  governor and are not scored as drag-limited. The Cappuccino's top goes 150 → 140 km/h (encycarpedia: 87 mph).
+  Scoreboard top speed: mean |error| 4.8% → 3.8%, cars over 10% 9 → 4. Nothing else moved; lap times are identical.
+- **R34 GT-R rating** (D2): Nissan only ever quoted the 280 PS agreement figure, and no sourced crank dyno exists, so
+  276 hp stays, marked unsure, and the model's +42% is a named gap in test301.
+- **Aygo 0–100** (D3): 14.2 s is Toyota UK's 2014 launch figure for the manual (the x-shift is 15.5 s), so the data
+  stands; the model's −22% is C5's gap, named in test301.
+- Left open: no JAMA document for the kei limit (Wikipedia's summary only), and Toyota does not say "limited" for the
+  GR86, so both tops stay in `unsure`.
+### The guide and README brought up to the code at build 489 (build 490)
+
+`plans/v1-scope.md` item 10, autopilot Q4 (supersedes PR #449). Docs only: no physics or preset changed, so the fingerprint is identical.
+
+- **Guide, new text** for builds 441–485 on the page each belongs to, at LV1, LV2 and LV3 where it was missing:
+  peak cylinder pressure, pre-ignition, crevice loss and the ECU's boost cut (Compression & knock, with VC-T's real-life
+  line); the diesel's common rail, pilot and glow plugs, its unthrottled bench and the two-stroke's expansion chamber
+  (Engine types); crank smoothness, balance shaft and torsional damper (Crank & firing order); oil pressure, wet and
+  dry sump, blow-by, piston rings and engine braking at the limiter (Friction; Gearing); silencer back-pressure and the
+  particulate filter (Back-pressure); the electric turbo and MGU-H (Turbo lag); the blowers' adiabatic efficiency
+  (Superchargers); the factory water-to-air engines (Intercoolers); catalyst light-off and WLTP cold-start g/km
+  (Emissions); altitude (Elevation; Aero); wing stall, bump-stop downforce and ride height (Aero); pack cooling,
+  inverter heat, the two-speed EV gearbox and MHEV/P3/P4 hybrids (electric pages); the five newer series and the
+  timed-race countdown (Championship); the track view's scale and effects (The racing line); the race map's
+  zoom, pan and pinch at every level (build 488).
+- **Wear table** gains pre-ignition, over-pressure, low oil pressure / starvation, piston speed / apex seal and
+  torsional resonance, and the turbo's own health.
+- **Stale text corrected**: "the silencer's back-pressure is not modelled" (it is, since build 454), "a turbo cannot
+  fail" (build 467), "crank torsional resonance is not modelled" (build 473), "no catalyst brick temperature / no g/km
+  accounting" (build 463), "an aero car's ride height is not modelled" (the stepped car's is, build 456), the
+  low-tension ring line (build 472), and a code comment in `parts.js` that still had the catalyst ramp in place
+  (retired in build 476).
+- **README**: an engine-systems paragraph (builds 461–484), the newer wear causes, the build-452 hybrid and EV
+  options, the guide's size (72 pages in 10 sections), the turbine A/R ruling (build 486), boosted low-rpm torque as
+  measured in build 474, test60's limiter list as it stands (23), the Prius's WLTP figure after build 489 (4.44 → 4.46 L/100 km), the suite size (273), and the Dino line removed
+  (`RATING_KNOWN` is empty).
+- **Left open**: the new guide text has no Greek (paused, AGENTS.md §0), so in Greek the edited blocks show their
+  older translation, without the added sentences. A stale comment in `parts.js` (the catalyst ramp, retired in build
+  476) is left for a code build: this one stays in the documentation lane.
 ### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
 
 Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).

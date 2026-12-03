@@ -20,6 +20,10 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 489 · Q1 · test250 re-locked at this build's figures · build 425 and later derived builds moved them; this build's `PS_OOL_TQ` fix moves the Prius on Alpine Pass 8.393 → 8.378 L/100 km.
 - build 489 · Q1 · `PS_OOL_TQ` = 0.98 for both the power-split line and the cycle's candidates · MG1 sets the engine's speed, so no gearbox reserve applies; Prius WLTP 6.28 → 4.46 (maker 4.14).
 - build 489 · Q1 · test145 and test170 left red · they are Q2 and Q3.
-- build 490 · Q6a · `real.rollout:true` on the Plaid (EV Database: Tesla's 2.1 s subtracts the 1 ft rollout) and the C8 Z06 (its 2.8 s is GM's 0–60 claim; C&D rollout 0.2 s) only · makers' 0–100 km/h figures are from standstill, so no other car is flagged without a source.
-- build 490 · Q6a · the model's own time over the first 0.3048 m is subtracted, not a fixed 0.3 s · it is derived per car (0.23–0.37 s), and agrees with C&D's measured 0.2–0.3 s.
-- build 490 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.
+- build 490 · Q4 · The `parts.js` catalyst-ramp comment fix from PR #449 is dropped from Q4 · outside the docs lane; left for a code build.
+- build 491 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
+- build 491 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
+- build 491 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
+- build 492 · Q6a · `real.rollout:true` on the Plaid (EV Database: Tesla's 2.1 s subtracts the 1 ft rollout) and the C8 Z06 (its 2.8 s is GM's 0–60 claim; C&D rollout 0.2 s) only · makers' 0–100 km/h figures are from standstill, so no other car is flagged without a source.
+- build 492 · Q6a · the model's own time over the first 0.3048 m is subtracted, not a fixed 0.3 s · it is derived per car (0.23–0.37 s), and agrees with C&D's measured 0.2–0.3 s.
+- build 492 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.

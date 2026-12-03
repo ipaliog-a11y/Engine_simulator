@@ -31,12 +31,12 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   engines' published mean piston speed, cited. No preset change.
 - [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
   grip (build 450). Make the driver read the same grip. No car may leave the line.
-- [ ] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
+- [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
 - [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
   STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two
   builds (Q5a, Q5b); add Q5b here if so.
-- [x] **Q6a · Rollout convention (C4, part a).** (build 490) A sourced `real.rollout` flag on the presets whose maker figure
+- [x] **Q6a · Rollout convention (C4, part a).** (build 492) A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
 - [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
@@ -48,7 +48,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
   ECU-limited overs (GNX, Hellcat, Supra A80, 300ZX, Cosworth, Sport quattro, ZL1, Evo IX). Cars without a source
   go on the named list (R1).
-- [ ] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
+- [x] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
   Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
 - [ ] **Q10 · Rulings R1, R2, X1** and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
