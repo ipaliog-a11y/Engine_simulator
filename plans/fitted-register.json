@@ -272,6 +272,15 @@
    "state": "rule"
   },
   {
+   "id": "PACK_COOLING.liquid_hev",
+   "file": "electric.js",
+   "match": "liquid_hev: {label:",
+   "standsFor": "a hybrid power pack's own chilled liquid circuit, 132 W/K per kWh: derived from Porsche's qualitative claim (the 918's circuit holds the pack near 30 C, best 20-40 C) held under the model's own racing heat (8.97 kW at full deploy on 'tech', at most 40 C over 30 C coolant); no measured W/K",
+   "retiredBy": "kept: a rule (owner's ruling, 2026-12-03, build Q12b); retire when a measured W/K for a hybrid power pack is sourced",
+   "phase": "C",
+   "state": "rule"
+  },
+  {
    "id": "EV_BMS",
    "file": "electric.js",
    "match": "const EV_BMS=",

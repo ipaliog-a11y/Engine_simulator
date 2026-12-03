@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 503</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 504</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -1176,7 +1176,7 @@ body.guided-open{overflow:hidden}
 <div class="field"><label for="evSeries">CELLS IN SERIES</label><input type="number" id="evSeries" min="12" max="400" step="1" value="96"></div>
 <div class="field"><label for="evKWh">CAPACITY (kWh)</label><input type="number" id="evKWh" min="0.5" max="200" step="0.01" value="75"></div>
 <div class="field"><label for="evYear">TECHNOLOGY YEAR</label><input type="number" id="evYear" min="1990" max="2026" step="1" value="2020"></div>
-<div class="field"><label for="evPackCool">PACK COOLING</label><select id="evPackCool"><option value="liquid">LIQUID PLATE</option><option value="air_forced">FORCED AIR</option><option value="air_passive">PASSIVE AIR</option></select></div>
+<div class="field"><label for="evPackCool">PACK COOLING</label><select id="evPackCool"><option value="liquid">LIQUID PLATE</option><option value="air_forced">FORCED AIR</option><option value="air_passive">PASSIVE AIR</option><option value="liquid_hev">HYBRID LIQUID CIRCUIT</option></select></div>
 <div class="field"><label for="evAmbT">AMBIENT / PACK TEMP (°C)</label><input type="number" id="evAmbT" min="-10" max="45" step="1" value="25"></div>
 </div></section>
 </div>
@@ -2633,7 +2633,7 @@ Prices have fallen tenfold: about $1100 per kWh in 2010, $160 in 2019 and $115 i
 <b>CAPACITY</b> (kWh). Range, mass and price. A bigger battery also gives and takes more power, because there are more cells in parallel.<br>
 <b>TECHNOLOGY YEAR.</b> Each chemistry's energy per kilogram and price per kWh follow the year: a 2010 battery is heavier and dearer than the same battery in 2024.<br>
 The power and the regeneration the car is rated at are at 25 °C. A colder lithium pack can give and take less. The lap does not yet start the pack cold.<br>
-<b>PACK COOLING</b> (liquid plate, forced air or passive air) and <b>AMBIENT / PACK TEMP</b> (−10 to 45 °C) set how hot the pack runs and how cold it starts: a cold pack gives less power and takes less regen, a hot one derates.
+<b>PACK COOLING</b> (liquid plate, forced air, passive air, or a hybrid's own liquid circuit) and <b>AMBIENT / PACK TEMP</b> (−10 to 45 °C) set how hot the pack runs and how cold it starts: a cold pack gives less power and takes less regen, a hot one derates.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2644,7 +2644,7 @@ Each chemistry is a table of open-circuit voltage against charge, a cut-off volt
 <b>Mass.</b> The cells' mass is kWh over Wh/kg at the year, divided by the cells' share of the pack (0.62–0.68, or 0.82 cell-to-pack).<br>
 <b>Heat.</b> The pack is one lumped node: I²R heat in, a liquid cooling plate taking about 2 W/K per kWh to 30 °C coolant. Its management cuts power from 50 °C. That cut is separate from the resistance.<br>
 <b>Cold.</b> The resistance above is at 25 °C. A graphite-anode lithium pack's rises when it is colder, with the 68 kJ/mol of the lithium charge transfer at the graphite (Jow, Xue and Zhang, 2011). That energy applies only to the charge-transfer part of the resistance, about 7% of it at 25 °C. The ohmic rest (electrolyte, collectors, busbars) barely moves: on commercial 18650s the ohmic resistance holds from 25 to −20 °C while the whole impedance rises tenfold (Nagasubramanian, 2001). So a Model Y gives 377 kW warm, 245 kW at 0 °C and 122 kW at −10 °C. Lead-acid and NiMH stay at the 25 °C resistance until a cited energy exists for them. The lap and the race read the resistance at the pack's own temperature as it heats; the WLTP cycle at the 23 °C the test is run at. The lap's torque curve still reads 25 °C.<br>
-The cooling conducts 2.0, 0.8 or 0.35 W/K per kWh of pack for liquid, forced air and passive air (Pesaran, NREL/CP-540-31018). Regen is capped by the cells' upper voltage and their temperature-derated charge rate.
+The cooling conducts 2.0, 0.8 or 0.35 W/K per kWh of pack for liquid, forced air and passive air (Pesaran, NREL/CP-540-31018). A hybrid power pack on its own chilled circuit (the 918's) conducts 132: derived from Porsche's claim that the circuit holds the pack near 30 °C under racing heat, probable. Regen is capped by the cells' upper voltage and their temperature-derated charge rate.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="evdrive">The electric drive</a> · <a data-gp="inverter">The inverter</a> · <a data-gp="hybrid">Hybrids</a></div>
@@ -14679,15 +14679,23 @@ function packDrawClamped(b,soc,P,tC){
 //   liquid       cold plate / ribbon channels with water-glycol chiller (~2.0 W/K/kWh; Pesaran, NREL/CP-540-31018, 2001)
 //   air_forced   blower-ducted cabin/ambient air (~0.8 W/K/kWh; Pesaran NREL 2001, Prius/early Ioniq)
 //   air_passive  sealed natural-convection pack (~0.35 W/K/kWh; Nissan Leaf ZE0/ZE1, h ~ 6 W/m²K over ~1.8 m² case)
+//   liquid_hev   a hybrid power pack on its own chilled liquid circuit (build Q12b). PROBABLE, derived from a qualitative
+//                claim, no measured W/K: Porsche says the 918's pack has its own liquid circuit that holds it near 30 C,
+//                best between 20 and 40 C (918 Spyder press kit, 2012). Held under the model's own racing heat: the 918
+//                deploying all it can on 'tech' makes 8.97 kW of I²R in its pack at 40 C (hybRaceHeatStep's trace), so
+//                staying at or below 40 C over the 30 C coolant takes 8970/10 = 897 W/K, over 6.8 kWh 132 W/K/kWh.
+//                Pesaran's EV figure is for packs cycled at ~1C; a hybrid pack gives ~20C. Only packs whose maker states
+//                a dedicated liquid circuit take it (the 918). Retire it for a measured figure (plans/fitted-register.json).
 // The battery management system cuts power from 50 C to nothing at 60 C.
 const PACK_C=900, PACK_G_KWH=2.0, PACK_COOLANT=30;
 const PACK_COOLING={
   liquid:     {label:'LIQUID PLATE',gKwh:PACK_G_KWH,costKwh:0},
   air_forced: {label:'FORCED AIR',  gKwh:0.8,       costKwh:-10},
-  air_passive:{label:'PASSIVE AIR', gKwh:0.35,      costKwh:-18}
+  air_passive:{label:'PASSIVE AIR', gKwh:0.35,      costKwh:-18},
+  liquid_hev: {label:'HYBRID LIQUID CIRCUIT',gKwh:132,costKwh:0,liquid:true}
 };
-const packSinkT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;return b&&b.cool&&b.cool.id!=='liquid'?a:a+5;};
-const packStartT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;if(a!==PACK_T_REF)return a;return b&&b.cool&&b.cool.id!=='liquid'?PACK_T_REF:PACK_COOLANT;};
+const packSinkT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;return b&&b.cool&&b.cool.id!=='liquid'&&!b.cool.liquid?a:a+5;};
+const packStartT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;if(a!==PACK_T_REF)return a;return b&&b.cool&&b.cool.id!=='liquid'&&!b.cool.liquid?PACK_T_REF:PACK_COOLANT;};
 function packHeatStep(b,temp,heatW,dt){
   const C=PACK_C*b.mass,gKwh=b.cool?b.cool.gKwh:PACK_G_KWH,G=gKwh*b.kWh,tSink=packSinkT(b);
   temp.b+=(heatW-G*(temp.b-tSink))/C*dt;
@@ -41204,12 +41212,12 @@ const HYB_ENGINE_PRESETS=[
   // Nm together (Porsche). Neither motor's torque, nor the front's reduction, is published. Its fit's drive is the
   // axle the PDK turns, the rear (build 279); the front motor makes the car all-wheel drive.
   {cat:'Hybrid',name:'Porsche 4.6 V8 + P2 + front motor (918 Spyder)',real:{hp:599.4,hpRpm:8700,tq:540,tqRpm:6700,motorKW:115,frontKW:95,sysKW:652,sysNm:1280},
-   unsure:['silencer','stator','compression','cam','motor torques','front reduction'],engine:{type:'petrol4',radiator:'large',oilCooler:true,cylinders:8,layout:'v',bore_mm:95,stroke_mm:81,compression:13.0,redline:9150,intake:'na',
+   unsure:['silencer','stator','compression','cam','motor torques','front reduction','pack cooling'],engine:{type:'petrol4',radiator:'large',oilCooler:true,cylinders:8,layout:'v',bore_mm:95,stroke_mm:81,compression:13.0,redline:9150,intake:'na',
     injector:'direct',vvt:true,cam:'race',valves:4,valveMat:'titanium',valveSpring:'race',octane:98,airFilter:'perf',exhaust:'race',silencer:'absorptive',cat:'stock',intakeSys:'efi',runner:'variable',
     hyMode:'p2',hyDeploy:'full',hyPlug:true,hyTune:{rpm:4000,map:Array(20).fill(100),regen:'high',lps:true,evKmh:0,evKw:0,socLo:15,socT:20,socHi:95},
     evMotorType:'pm',evRotorD:150,evStatorOD:226,evStack:80,evPoles:8,evTurns:30,evMagnet:'ndfeb',evRetention:'bridges',evCooling:'jacket',evMaxRpm:16000,
     evInverter:'igbt',evAmps:350,evRearCount:1,evFront:'pm',evFrontD:150,evFrontOD:226,evFrontStack:100,evFrontPoles:8,evFrontTurns:30,evFrontAmps:250,evFrontFd:0,
-    evChem:'liHEV',evSeries:104,evKWh:6.8,evYear:2013}}
+    evChem:'liHEV',evSeries:104,evKWh:6.8,evYear:2013,evPackCool:'liquid_hev'}}
 ];
 const HYB_VEHICLE_PRESETS=[
   {cat:'Hybrid',name:'Hyundai Ioniq Hybrid (2016)',engine:'Hyundai Kappa 1.6 GDi + P2 (Ioniq Hybrid)',chassis:'hatch',
@@ -41724,7 +41732,7 @@ const EVD_FIELDS={
   evYear:{adv:true,what:'The year the cells are made in.',
     trade:'Energy per kg and cost per kWh improve with the year. A chemistry is offered only from the year it reached cars.'},
   evPackCool:{adv:true,what:'How heat leaves the battery pack.',
-    trade:'Liquid plate (~2.0 W/K/kWh) holds track heat; forced air (~0.8) and passive air (~0.35) are cheaper but heat up and derate much sooner.'},
+    trade:'Liquid plate (~2.0 W/K/kWh) holds track heat; forced air (~0.8) and passive air (~0.35) are cheaper but heat up and derate much sooner. A hybrid liquid circuit (~132, probable) is a power pack\'s own chiller.'},
   evAmbT:{adv:true,what:'Ambient and starting pack temperature (°C).',
     trade:'Cold lithium cells (< 15 °C) suffer Arrhenius impedance rise (higher internal resistance) and derate power until warmed up; hot ambient reduces cooling headroom.'}
 };

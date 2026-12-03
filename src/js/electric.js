@@ -925,15 +925,23 @@ function packDrawClamped(b,soc,P,tC){
 //   liquid       cold plate / ribbon channels with water-glycol chiller (~2.0 W/K/kWh; Pesaran, NREL/CP-540-31018, 2001)
 //   air_forced   blower-ducted cabin/ambient air (~0.8 W/K/kWh; Pesaran NREL 2001, Prius/early Ioniq)
 //   air_passive  sealed natural-convection pack (~0.35 W/K/kWh; Nissan Leaf ZE0/ZE1, h ~ 6 W/m²K over ~1.8 m² case)
+//   liquid_hev   a hybrid power pack on its own chilled liquid circuit (build Q12b). PROBABLE, derived from a qualitative
+//                claim, no measured W/K: Porsche says the 918's pack has its own liquid circuit that holds it near 30 C,
+//                best between 20 and 40 C (918 Spyder press kit, 2012). Held under the model's own racing heat: the 918
+//                deploying all it can on 'tech' makes 8.97 kW of I²R in its pack at 40 C (hybRaceHeatStep's trace), so
+//                staying at or below 40 C over the 30 C coolant takes 8970/10 = 897 W/K, over 6.8 kWh 132 W/K/kWh.
+//                Pesaran's EV figure is for packs cycled at ~1C; a hybrid pack gives ~20C. Only packs whose maker states
+//                a dedicated liquid circuit take it (the 918). Retire it for a measured figure (plans/fitted-register.json).
 // The battery management system cuts power from 50 C to nothing at 60 C.
 const PACK_C=900, PACK_G_KWH=2.0, PACK_COOLANT=30;
 const PACK_COOLING={
   liquid:     {label:'LIQUID PLATE',gKwh:PACK_G_KWH,costKwh:0},
   air_forced: {label:'FORCED AIR',  gKwh:0.8,       costKwh:-10},
-  air_passive:{label:'PASSIVE AIR', gKwh:0.35,      costKwh:-18}
+  air_passive:{label:'PASSIVE AIR', gKwh:0.35,      costKwh:-18},
+  liquid_hev: {label:'HYBRID LIQUID CIRCUIT',gKwh:132,costKwh:0,liquid:true}
 };
-const packSinkT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;return b&&b.cool&&b.cool.id!=='liquid'?a:a+5;};
-const packStartT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;if(a!==PACK_T_REF)return a;return b&&b.cool&&b.cool.id!=='liquid'?PACK_T_REF:PACK_COOLANT;};
+const packSinkT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;return b&&b.cool&&b.cool.id!=='liquid'&&!b.cool.liquid?a:a+5;};
+const packStartT=b=>{const a=b&&b.ambT!=null?b.ambT:PACK_T_REF;if(a!==PACK_T_REF)return a;return b&&b.cool&&b.cool.id!=='liquid'&&!b.cool.liquid?PACK_T_REF:PACK_COOLANT;};
 function packHeatStep(b,temp,heatW,dt){
   const C=PACK_C*b.mass,gKwh=b.cool?b.cool.gKwh:PACK_G_KWH,G=gKwh*b.kWh,tSink=packSinkT(b);
   temp.b+=(heatW-G*(temp.b-tSink))/C*dt;

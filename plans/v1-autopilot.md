@@ -62,7 +62,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   time out of the v1.0 scoreboard, with the reason.
 - [x] **Q12a · Ten tests red on `main`** (test30, 32, 38, 62, 70, 85, 113, 178, 238, 244). (build 502: each traced
   to its build; six follow build 436's setup screens, two re-locked to builds 450/456, two named gaps)
-- [ ] **Q12b · Race heat duty (test113 `LONG_RACE_KNOWN`, the 918).** Derive pack and motor heat from the lap's own
+- [x] **Q12b · Race heat duty (test113 `LONG_RACE_KNOWN`, the 918).** (build 504: derived from the lap's trace; HEV pack cooling class, list retired) Derive pack and motor heat from the lap's own
   power trace (I²R per point) in place of build 446's unsourced duty factors; retire the list.
 - [ ] **Q12c · Wet ESP (test238 `ESP_WET_KNOWN`, the Model 3).** Fix the cause in `drive-model.js`; retire the list.
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.

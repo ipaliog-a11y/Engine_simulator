@@ -1434,7 +1434,7 @@ Prices have fallen tenfold: about $1100 per kWh in 2010, $160 in 2019 and $115 i
 <b>CAPACITY</b> (kWh). Range, mass and price. A bigger battery also gives and takes more power, because there are more cells in parallel.<br>
 <b>TECHNOLOGY YEAR.</b> Each chemistry's energy per kilogram and price per kWh follow the year: a 2010 battery is heavier and dearer than the same battery in 2024.<br>
 The power and the regeneration the car is rated at are at 25 °C. A colder lithium pack can give and take less. The lap does not yet start the pack cold.<br>
-<b>PACK COOLING</b> (liquid plate, forced air or passive air) and <b>AMBIENT / PACK TEMP</b> (−10 to 45 °C) set how hot the pack runs and how cold it starts: a cold pack gives less power and takes less regen, a hot one derates.
+<b>PACK COOLING</b> (liquid plate, forced air, passive air, or a hybrid's own liquid circuit) and <b>AMBIENT / PACK TEMP</b> (−10 to 45 °C) set how hot the pack runs and how cold it starts: a cold pack gives less power and takes less regen, a hot one derates.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -1445,7 +1445,7 @@ Each chemistry is a table of open-circuit voltage against charge, a cut-off volt
 <b>Mass.</b> The cells' mass is kWh over Wh/kg at the year, divided by the cells' share of the pack (0.62–0.68, or 0.82 cell-to-pack).<br>
 <b>Heat.</b> The pack is one lumped node: I²R heat in, a liquid cooling plate taking about 2 W/K per kWh to 30 °C coolant. Its management cuts power from 50 °C. That cut is separate from the resistance.<br>
 <b>Cold.</b> The resistance above is at 25 °C. A graphite-anode lithium pack's rises when it is colder, with the 68 kJ/mol of the lithium charge transfer at the graphite (Jow, Xue and Zhang, 2011). That energy applies only to the charge-transfer part of the resistance, about 7% of it at 25 °C. The ohmic rest (electrolyte, collectors, busbars) barely moves: on commercial 18650s the ohmic resistance holds from 25 to −20 °C while the whole impedance rises tenfold (Nagasubramanian, 2001). So a Model Y gives 377 kW warm, 245 kW at 0 °C and 122 kW at −10 °C. Lead-acid and NiMH stay at the 25 °C resistance until a cited energy exists for them. The lap and the race read the resistance at the pack's own temperature as it heats; the WLTP cycle at the 23 °C the test is run at. The lap's torque curve still reads 25 °C.<br>
-The cooling conducts 2.0, 0.8 or 0.35 W/K per kWh of pack for liquid, forced air and passive air (Pesaran, NREL/CP-540-31018). Regen is capped by the cells' upper voltage and their temperature-derated charge rate.
+The cooling conducts 2.0, 0.8 or 0.35 W/K per kWh of pack for liquid, forced air and passive air (Pesaran, NREL/CP-540-31018). A hybrid power pack on its own chilled circuit (the 918's) conducts 132: derived from Porsche's claim that the circuit holds the pack near 30 °C under racing heat, probable. Regen is capped by the cells' upper voltage and their temperature-derated charge rate.
 </div>
 </div>
 <div class="guide-see">See also: <a data-gp="evdrive">The electric drive</a> · <a data-gp="inverter">The inverter</a> · <a data-gp="hybrid">Hybrids</a></div>

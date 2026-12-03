@@ -22,7 +22,9 @@ const OPEN = 0,    // 0 since build 501 (Q10): EV_RATIO, AERO_FRONT/REAR and AER
         // build 363, owner's sign-off: phase E's four wait for driving-sim J, after v1.0
         'DIFF_ASYM0', 'KVCAP', 'TYRE_SLIP', 'TYRE_CC',
         // build 501 (Q10), ruled under the owner's delegation (plans/v1-autopilot.md, v1-decisions.md): no source for the rest
-        'EV_RATIO', 'AERO_FRONT/REAR', 'AERO_FLOOR'];   // DRIVE_DRIVER: owner's sign-off, build 278
+        'EV_RATIO', 'AERO_FRONT/REAR', 'AERO_FLOOR',
+        // build Q12b, owner's ruling (2026-12-03): derived from Porsche's qualitative claim until a measured W/K is sourced
+        'PACK_COOLING.liquid_hev'];   // DRIVE_DRIVER: owner's sign-off, build 278
 const reg = JSON.parse(readFileSync(path.join(repo, 'plans/fitted-register.json'), 'utf8'));
 const fails = [];
 for (const e of reg.entries) {
