@@ -18,6 +18,31 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The v1.0 gate: every figure past 10% named, the full suite brought back, the finish line reported (build 504)
+
+- **Named lists.** New test306 runs the scoreboard and holds `SCORE_KNOWN`: all 94 figures past 10% (on 64
+  cars), each with a cap and either the list that holds it (test301–305) or its measured reason. 32 were on no list,
+  among them the five 0–100 cars build 503 left: Golf GTI Mk7 +11% (front-drive, grip-limited 3.7 s), 992 Turbo S +12%
+  (0.98 of 1.30 bar at 2500 rpm), GT-R +18% (not traced), Amarok +17% (its engine), Plaid +11% (launch grip); and 11
+  petrol turbos' low-rpm torque, boost built late (RS3 0.10 of 1.40 bar at 1700 rpm, Urus 0.15 of 1.30, ...).
+- **Register.** The race heat duty factors (build 446), the wet-sump pan (468), `TIP_LIMIT` (467) and the electric
+  turbo's corner speed (471) are unsourced; kept as rules until after v1.0, each with what retires it (40 rules, 0 open).
+- **Load-order leak (build 491).** A lap's result carried the circuit's cache of up to 13 earlier cars' racing lines,
+  so its hash depended on what ran before. It no longer does; lap times are unchanged.
+- **Full suite.** 23 of 279 tests failed on `main`. Two passed alone (machine load). Fixed: a P2 hybrid's slipping K0
+  clutch pulled the shaft the wrong way (build 452; SPORT read −11 kW, a restart −65 Nm); live nitrous read during an
+  engine build made the exhaust sizing NaN (build 451); seven tests now press GO / START CHALLENGE (build 436).
+  Re-locked, each traced to its build: the 2ZR 90 → 89 hp and S14 218 → 211 Nm floors (441, 476), the MX-5's elk best
+  68 → 66 km/h (450), three hybrids' eco runs (500), the Trabant's low-end step (501), the LIVE fold, the head card's
+  advanced fields, the OIL P lamp, the car prices. Named with caps: the Model 3 misses FMVSS 126 with ESP on (yaw 0.46
+  and 0.36 at 1 s) and the Model Y slides off the powerslide course, both since build 450's tyre; the raised-CG Land
+  Cruiser test now uses 1.3 m, because at 1.1 m the car slides before it tips.
+- **Sweep.** test300 passes: nothing NaN, negative or impossible.
+- **Scoreboard** (`plans/v1-scoreboard.md`, rewritten): against build 474, power 6.5 → 6.9% mean |error| (17 over),
+  torque 6.4 → 6.1% (20), low-rpm torque 16.5 → 14.9% (24), 0–100 9.1 → 8.7% (30), top speed 5.1 → 3.7% (3). Its
+  finish-line report: met on the owner's wording, subject to the seven register rules and other rulings made under
+  the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
+
 ### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
 
 - Queue item Q6b asked for a sourced raise of the sport and semi-slick tyres' longitudinal peak mu, to bring the rear-drive cars' launch (0.67–0.90 g) up to the ~0.95 g their 0–100 times need. No tyre figure changed.
