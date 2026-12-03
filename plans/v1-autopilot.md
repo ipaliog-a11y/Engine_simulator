@@ -62,6 +62,8 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   time out of the v1.0 scoreboard, with the reason.
 - [x] **Q12a · Ten tests red on `main`** (test30, 32, 38, 62, 70, 85, 113, 178, 238, 244). (build 502: each traced
   to its build; six follow build 436's setup screens, two re-locked to builds 450/456, two named gaps)
+- [x] **Q12c · ESP on wet grass, test238.** (build 504) The ESP's peak-slip estimate reads `driveGripNow`; the Model 3
+  reads 0.3074 (< 0.35); `ESP_WET_KNOWN` retired.
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
 

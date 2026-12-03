@@ -18,6 +18,15 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The stability control reads the grip the tyres have now (build 504)
+
+- The ESP judged whether a tyre was past its peak slip on the surface's grip alone. Since build 450 the stepped car's
+  tyres also lose grip to tread heat, wear and camber, so the ESP's peak angle sat too high and it braked late. It now
+  takes the same grip the driver reads (`driveGripNow`, build 500).
+- FMVSS 126 sine-with-dwell on wet grass (test238), Model 3: 0.3550 → 0.3074 of the peak yaw 1 s after (limit < 0.35).
+  `ESP_WET_KNOWN` retired.
+- Fingerprint and scoreboard identical: no preset figure moved.
+
 ### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
 
 - Queue item Q6b asked for a sourced raise of the sport and semi-slick tyres' longitudinal peak mu, to bring the rear-drive cars' launch (0.67–0.90 g) up to the ~0.95 g their 0–100 times need. No tyre figure changed.
