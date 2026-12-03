@@ -32,3 +32,5 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 493 · Q5 · Q5b added: sourced cam timing for the listed engines · a preset data build, outside the engine lane
 - build 494 · Q5b · No cam card shipped; all ten stay on `C3_KNOWN` · swept 230–320° the unders stay 10–21% under; the M156's forum card (no separation) moves it +18% → +28%; no factory card found for the others
 - build 494 · Q5b · The gap is not cam timing; left open for ports, runners or combustion · a later physics build, not a preset one
+- build 495 · Q7 · C2 closed as a named gap: RX-7 FD and RX-8 on test303's `ROTARY_KNOWN`; `typeImep` stays 0.70 · only the slow burn is sourced (0.90, without wall heat and seal leakage); no single factor fits the RX-8's curve (at 1.0: power −7%, torque +10%); the shape is the fitted `veBell`
+- build 495 · Q7 · 0.90 (1 − rotaryLost) not shipped, though it brings the RX-7 within 10% · it drops two known losses unsourced, a fit by omission; offered to the owner as a choice
