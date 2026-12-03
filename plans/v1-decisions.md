@@ -67,3 +67,5 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 503 · Q6b · still unnamed past 10% on 0–100 (outside the ruling's rear-drive scope): Golf GTI +11, 992 Turbo S +12, GT-R +18, Amarok +17, Plaid +11 · for a later list build
 - build 504 · Q12c · the ESP's peak slip (`pkF`/`pkB`) scales by `driveGripNow` (tread heat, wear, camber) as well as surface and wet · the same wrong-grip fault Q3 fixed for the driver (derivation fix); Model 3 0.3550 → 0.3074, `ESP_WET_KNOWN` retired; fingerprint and scoreboard identical
 - build 504 · Q12c · test64, test222 and test243 red on `main` and here (track view car, skid pad replay-rate UI) · UI, outside Q12c's lane; left to Q12
+- build 504 · Q12c · test174 (FMVSS 126 dry) and test175 (SWD) red on `main`, green here · the same fix; Q12's `SWD_ON_KNOWN_R1` and `SWD_KNOWN_BETA` go empty once both are on `main`
+- build 504 · Q12c · test231 Model Y powerslide stays red (`MODEL_Y_KNOWN`) · the drift challenge runs with ESP off, so the ESP fix cannot reach it; build 450's tyre in the power-over itself, a later build
