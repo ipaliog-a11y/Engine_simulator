@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 511</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 512</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -12031,6 +12031,7 @@ const cylPmaxLimit=()=>engine.ci?PMAX_LIMIT_CI:PMAX_LIMIT_SI;
 // plus near-TDC constant-volume combustion rise: dP = alpha_v * (gamma_b - 1) * (cr - 1) * q_vol.
 const NC_CI=1.33, NC_PORTED=1.30, GAMMA_BURN=1.30;
 const CI_CV_FRAC=0.25, TWOSTROKE_CV_FRAC=0.55, ROTARY_CV_FRAC=0.48;
+let _ciPmaxParts=null;   // the last diesel call's compression and combustion rise, read by dieselImepLimit
 function ciPortedPmax(rpm,map,adv){
   const e=engine,cr=Math.max(1.5,e.compression),pInt=Math.max(0.3,map);
   const prevB=e.boostNow,ve=computeVE(rpm,map);e.boostNow=prevB;
@@ -12046,6 +12047,7 @@ function ciPortedPmax(rpm,map,adv){
     const p1=pInt*ve*(cr-1)/vIvc;                                 // trapped pressure at IVC (bar)
     const pComp=p1*Math.pow(vIvc,NC_CI);                          // polytropic compression to TDC (bar)
     const dP=CI_CV_FRAC*(GAMMA_BURN-1)*(cr-1)*qVol*burnPhasing(rpm);
+    _ciPmaxParts={pComp,dP};
     return pComp+dP;
   }
   const pComp=pInt*ve*Math.pow(cr,NC_PORTED);
@@ -12477,14 +12479,18 @@ function ignitionHealth(rpm){
   const lim=engine.dwellLimit*ignVFactor();
   return rpm<=lim?1:clamp(1-(rpm-lim)/(engine.dwellLimit*0.45),0.5,1);
 }
-// Diesels have no spark-knock ceiling, so raw IMEP would scale with boost×compression without
-// limit. In reality peak cylinder pressure, the smoke limit and turbo/EGT constraints cap how
-// much work a diesel makes per cycle — production & built diesels top out around ~22-24 bar
-// BMEP. Softly saturate diesel IMEP toward that ceiling (low-boost/NA diesels are untouched).
-function dieselImepLimit(imep){
-  if(!engine.ci)return imep;
-  const knee=17,span=7;   // → asymptotes near ~24 bar IMEP (~22 bar BMEP)
-  return imep>knee?knee+span*Math.tanh((imep-knee)/span):imep;
+// A diesel has no knock ceiling; what caps its fuel at full boost is the smoke limit, which curAFR already holds (the
+// lambda floor), and the peak cylinder pressure the block, head and gasket are built for. Until build 512 a fitted
+// tanh softly held IMEP near 24 bar ("production diesels top out at 22-24 bar BMEP"), which production engines refute:
+// the Cummins 6.7 HO makes 25.4 bar BMEP (1356 Nm from 6.7 L, Ram 2019 press kit), Audi's 4.0 TDI 28.6 (900 Nm from
+// 3.956 L), BMW's B57 quad-turbo 31.9 (760 Nm from 2.993 L). So the cap is now the peak-pressure limit itself: past
+// PMAX_LIMIT_CI the ECU takes fuel out until the cycle's peak (ciPortedPmax: compression plus a combustion rise
+// linear in the fuel) sits at it, so the combustion share of IMEP scales by (P_lim - p_comp) / dP.
+function dieselImepLimit(imep,rpm,map){
+  if(!engine.ci||!(rpm>0))return imep;
+  const pm=ciPortedPmax(rpm,map,0),pt=_ciPmaxParts,lim=PMAX_LIMIT_CI;
+  if(!(pm>lim)||!pt||!(pt.dP>0))return imep;
+  return imep*clamp((lim-pt.pComp)/pt.dP,0,1);
 }
 // ---- Combustion takes TIME, and a diesel cannot buy it back with rpm ----
 // This replaces the diesel's fitted VE bell, which was what made its torque fall above 3000 rpm.
@@ -12789,7 +12795,7 @@ function calcAtRpm(rpm,mapOverride){
     imep=(sparkGrossImep(rpm,map,ve)*coolF*ignF*ignitionHealth(rpm)+nitrousImep())*healthFactor();
   }
   const actFrac=cylDeactActive(rpm,map)?0.5:1;
-  imep=dieselImepLimit(imep)*actFrac;  // diesel peak-cylinder-pressure / smoke ceiling; half cylinders if CDA active
+  imep=dieselImepLimit(imep,rpm,map)*actFrac;  // diesel peak-cylinder-pressure / smoke ceiling; half cylinders if CDA active
   imep*=blowbyTrappedFactor(rpm,map,ve,imep);
 
   let bmep=Math.max(0.05,imep-pumpFrictionMEP(rpm,map,oilFrictionMult,actFrac));
@@ -12816,7 +12822,7 @@ function brakeTorqueRaw(rpm,map,fuelCut){
       const ignF=sparkTimingFactor(rpm,map);
       imep=(sparkGrossImep(rpm,map,ve)*coolF*ignF*ignitionHealth(rpm)+nitrousImep())*healthFactor();
     }
-    imep=dieselImepLimit(imep)*actFrac;
+    imep=dieselImepLimit(imep,rpm,map)*actFrac;
     imep*=blowbyTrappedFactor(rpm,map,ve,imep);
     const knock=computeKnockRisk(rpm,map);
     if(knock>60)imep*=1-0.32*((knock-60)/40);
