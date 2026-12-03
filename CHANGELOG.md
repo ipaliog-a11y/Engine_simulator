@@ -18,15 +18,15 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Laguna Seca laps measured: the line's resolution, named (build 508)
+### Laguna Seca laps measured: the line's resolution, named (build 509)
 
 - **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test307
   holds the two Motor Trend laps on `LAGUNA_KNOWN` (caps at today's error, which may only shrink): 720S 97.15 s
   against 89.78 s (+8.2%), 458 Italia 103.73 s against 96.22 s (+7.8%).
 - Where the 720S's 7.4 s goes. The racing line is solved on nodes 25 m apart, which cannot shape a hairpin (T11's
   apex runs at a 14 m radius, tighter than its 17 m centreline) and keeps the midline's ~0.5 m point scatter. Midline
-  denoised to 1 m and nodes 15 m apart give back 3.4 s (93.8 s, +4.4%; 458 99.9 s, +3.9%). Only 0.45 s of that
-  scatter lies outside track-atlas's stated 0.25 m relative accuracy.
+  denoised to 1 m and nodes 15 m apart give back 3.4 s (93.8 s, +4.4%; 458 99.9 s, +3.9%). Smoothing within
+  track-atlas's stated 0.25 m relative accuracy gives back only 0.45 s, so the midline stays as it is.
 - The line's resolution is not Laguna's: 15 m nodes are quicker on every circuit tried (tech −3%, Lime Rock −2%,
   Brands −1.2%, Silverstone −0.6%, Spa 0). But 10 m nodes are slower than 15 m, so the optimiser does not converge
   there, and picking a spacing would be a fit. Left open: a monotone coarse-to-fine refinement would move every lap
@@ -34,6 +34,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 - Not the cause: the T1 crest (0.1 s), drag (−20%: nothing, because T1's 45° over 400 m caps the straight at
   229 km/h), power raised to the rating (under 0.4 s). About 4 s stays unexplained in the lap lane (the test cars'
   tyres, the driver, a secondhand figure).
+### Naturally aspirated power at high rpm: no missing breathing loss closes it, now checked (build 508)
+
+- E1 asked for the high-rpm breathing loss behind the NA engines over their ratings (LS3 +17%, M156 +18%, LS7 +12%,
+  190E +12%). Measured at each over's rated rpm: a loss that grows with mean piston speed and Taylor's inlet Mach
+  index cuts every engine at or above that speed and Mach index at least as much. The cut that brings the LS3 to +10%
+  pushes ten engines now inside 10% out (MX-5 NA, 911 GT3, McLaren F1, 458, Huracán LP610-4, 812, Radical, GR86,
+  MX-5 ND, 918); the M156's pushes the Huracán LP610-4 to −15%; the 190E's the S2000, Integra R and 918.
+- The unders (Atom, EK9, Huracán STO, BAC Mono) already fill at VE 1.00–1.06 with the Mach index at 0.43–0.52, about
+  Taylor's 0.5 knee, so any added loss moves them further off. A loss is the wrong sign for them.
+- Left open: the LS7 alone would close with a 1.5% loss at its rated rpm, but no source gives one; shipping it would
+  be a fit to one engine. All ten stay on test302's `C3_KNOWN`; test302 now prints this check and fails if an over's
+  reason stops holding. No physics changed; the fingerprint and the scoreboard are identical.
 
 ### Version 1.0, and a README that describes it (build 507)
 
