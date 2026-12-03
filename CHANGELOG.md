@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 492)
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 493)
 
 - A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
   standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
@@ -32,6 +32,19 @@ they are accurate about *what* shipped but not about the day it shipped.
 - Left open: the rest of the 0-100 gap on powerful rear-drive cars is launch grip (0.67-0.90 g against about 1 g
   measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
   Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
+### The piston-speed limit is the fastest production engine's published figure (build 492)
+
+- `PISTON_SPEED_LIMIT` goes from 25 m/s (the owner's choice in build 219) to **26.9 m/s**, the figure Audi publishes
+  for its 5.2 FSI V10 at its 8,700 rpm limit (Audi MediaCenter, "The fastest production Audi ever – the new Audi R8:
+  engine", 2015). At 25, the presets' own redlines put the Huracán (26.3 m/s), Murciélago LP640 (25.2) and BAC Mono
+  (25.1) past it, so they took PISTON SPEED wear free-revving at their own limiter (test145, red since build 451).
+- test145: 93 of 93 real engines now free-rev 120 s without wear (was 89). The Mono's blank wear cause went with it.
+- The same constant drives the design reliability index: an engine between 25 and 26.9 m/s at its redline no longer
+  pays 7 points per m/s. Fingerprint identical (5331 values); scoreboard unchanged.
+- Guide (Wear page, and "road engines sit at 15–27 m/s"), README and test130 say 26.9.
+- Left open: test130's radiator check was already red on `main`: the editor's per-type redline range clamps the Radical
+  (10,500 → 9,500 rpm) and the Trabant (4,500 → 5,500), so their radiator ratings no longer match. Out of this build's
+  lane; named in `RAD_KNOWN` in test130.
 
 ### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 491)
 

@@ -188,7 +188,7 @@ const VEHICLE_PRESETS=[
   // GM quotes 0-60 mph in 2.6 s
   // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do (Car and Driver
   // measured 0-60 2.6 s with a 0.2 s rollout). The one rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road
-  // (build 153 tyre review). rollout:true: the comparison takes the model's first foot off (build 492).
+  // (build 153 tyre review). rollout:true: the comparison takes the model's first foot off (build 493).
   {cat:'Supercar',era:'2020s',name:'Chevrolet Corvette Z06 (C8, 2023)',engine:'GM LT6 flat-plane V8 (Corvette Z06 C8)',chassis:'super',
    body:{kg:1561,cd:0.37,area:2.05,wb:2.72,fWt:0.40,h:1.234},fit:{drive:'rwd',tire:'sport',tw:345,twF:275,ta:25,wheel:21,brake:'big',rotor:370,susp:'sport',gears:8,gearbox:'dct',diff:'clsd'},
    real:{t100:2.8,top:312,rollout:true},unsure:['h','cd','area','t100','top']},
