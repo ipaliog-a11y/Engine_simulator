@@ -80,7 +80,7 @@ red.forEach(x => fails.push(`${x.n} reads red (${x.rel})`));
 // Build 489 (found, not caused, here): the editor's per-type redline range (fuels-engine-types.js redMin/redMax) clamps
 // these presets' own redlines (Radical 10500 -> 9500, Trabant 4500 -> 5500), so the radiator rating, keyed to the
 // redline, no longer matches. Out of this build's lane; may only shrink.
-const RAD_KNOWN = new Set(['Radical RPE 1500 Suzuki-based I4 (SR3 RSX)', 'Trabant P65 0.6 2-stroke twin (601)']);
+const RAD_KNOWN = new Set(); // emptied build 501 (Q10): the editor's redline range admits every factory redline
 const noRad = r.all.filter(x => x.radHp !== x.real && !RAD_KNOWN.has(x.n));
 if (noRad.length) fails.push(`real engines without their own radiator rating: ${noRad.map(x => x.n).join(', ')}`);
 for (const n of RAD_KNOWN) if (r.all.some(x => x.n === n && x.radHp === x.real)) console.log(`   RESOLVED: ${n} has its radiator rating: remove it from RAD_KNOWN`);
