@@ -27,3 +27,6 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 
 - build 492 · Q2 · `PISTON_SPEED_LIMIT` = 26.9 m/s, Audi's published mean piston speed for the 5.2 V10 at 8,700 rpm · the fastest production figure a maker publishes; no preset exceeds it at its redline
 - build 492 · Q2 · test130's radiator check (red on `main`): Radical and Trabant on `RAD_KNOWN` · the editor's type redline range clamps their redlines; a fix is outside Q2's lane
+- build 493 · Q5 · C3 closed as a named gap: ten NA engines past 10% on test302's `C3_KNOWN` · at their rated rpm the model's BMEP is 11.1–12.6 bar for overs and unders alike, real 9.7–14.4; the spread is per-engine cams and ports the presets do not carry (LP610-4 and STO share inputs, rated 602/631 hp)
+- build 493 · Q5 · #438's compressible intake valve and runner compliance not shipped · derived, but they move overs and unders alike (BAC Mono to −18%, Aygo, MX-5 ND, GR86 newly past −10%); #435–#437 are exhaust-side and closed with them
+- build 493 · Q5 · Q5b added: sourced cam timing for the listed engines · a preset data build, outside the engine lane
