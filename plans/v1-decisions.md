@@ -21,5 +21,16 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 489 · Q1 · `PS_OOL_TQ` = 0.98 for both the power-split line and the cycle's candidates · MG1 sets the engine's speed, so no gearbox reserve applies; Prius WLTP 6.28 → 4.46 (maker 4.14).
 - build 489 · Q1 · test145 and test170 left red · they are Q2 and Q3.
 - build 490 · Q4 · The `parts.js` catalyst-ramp comment fix from PR #449 is dropped from Q4 · outside the docs lane; left for a code build.
-- build 491 · Q3 · the lap solver counts the inside tyre's camber (`latCamberIn`), as `stepCar` does · solver and stepped car disagreed (derivation fix; orchestrator); laps −0.01 to +0.88%, no scoreboard figure.
-- build 491 · Q3 · test170 named lists: OFF_KNOWN FK8 6.7, STI 6.4, GT3 8.4, Model 3 7.3 m; LAP_KNOWN STI 5.8, GT3 12.1, Model 3 11.4%; BETA_KNOWN GT3 33, Model 3 30° · tread heat in slides and transient lean, which the solver's steady plan omits (orchestrator); general limits unchanged.
+- build 491 · Q9 · S660, Beat, Cappuccino, 370Z, GR86 marked governed (kei 140, EU 250, GR86 225) · sourced limits; GR86 by derivation (same 140 mph as the 200 PS GT86)
+- build 491 · Q9 · R34 keeps 276 hp, marked unsure, named gap (test301) · the 280 PS agreement figure is Nissan's only rating; no sourced crank figure
+- build 491 · Q9 · Aygo keeps 14.2 s · Toyota UK 2014 manual figure; the −22% is the model's (C5), named in test301
+
+- build 492 · Q2 · `PISTON_SPEED_LIMIT` = 26.9 m/s, Audi's published mean piston speed for the 5.2 V10 at 8,700 rpm · the fastest production figure a maker publishes; no preset exceeds it at its redline
+- build 492 · Q2 · test130's radiator check (red on `main`): Radical and Trabant on `RAD_KNOWN` · the editor's type redline range clamps their redlines; a fix is outside Q2's lane
+- build 493 · Q5 · C3 closed as a named gap: ten NA engines past 10% on test302's `C3_KNOWN` · at their rated rpm the model's BMEP is 11.1–12.6 bar for overs and unders alike, real 9.7–14.4; the spread is per-engine cams and ports the presets do not carry (LP610-4 and STO share inputs, rated 602/631 hp)
+- build 493 · Q5 · #438's compressible intake valve and runner compliance not shipped · derived, but they move overs and unders alike (BAC Mono to −18%, Aygo, MX-5 ND, GR86 newly past −10%); #435–#437 are exhaust-side and closed with them
+- build 493 · Q5 · Q5b added: sourced cam timing for the listed engines · a preset data build, outside the engine lane
+- build 494 · Q5b · No cam card shipped; all ten stay on `C3_KNOWN` · swept 230–320° the unders stay 10–21% under; the M156's forum card (no separation) moves it +18% → +28%; no factory card found for the others
+- build 494 · Q5b · The gap is not cam timing; left open for ports, runners or combustion · a later physics build, not a preset one
+- build 495 · Q3 · the lap solver counts the inside tyre's camber (`latCamberIn`), as `stepCar` does · solver and stepped car disagreed (derivation fix; orchestrator); laps −0.01 to +0.88%, no scoreboard figure.
+- build 495 · Q3 · test170 named lists: OFF_KNOWN FK8 6.7, STI 6.4, GT3 8.4, Model 3 7.3 m; LAP_KNOWN STI 5.8, GT3 12.1, Model 3 11.4%; BETA_KNOWN GT3 33, Model 3 30° · tread heat in slides and transient lean, which the solver's steady plan omits (orchestrator); general limits unchanged.

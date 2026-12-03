@@ -70,9 +70,9 @@ await browser.close();
 // Build 369 raised both by ~0.2 m (4.6, 4.8 before), with the owner's approval: the test driver follows the lap's
 // planned speeds and does not judge the car's own grip, and the links' pitch share (anti-dive, anti-squat) moves the
 // load in transients.
-// Build 491 (Q3; orchestrator's ruling, plans/v1-decisions.md): build 450 gave the stepped car tread heat and each
+// Build 495 (Q3; orchestrator's ruling, plans/v1-decisions.md): build 450 gave the stepped car tread heat and each
 // wheel's camber loss, and four of five cars left the line. The driver now reads the tyres' grip (driveGripNow) and the
-// solver counts the inside wheel's camber as stepCar does; no car leaves. What is left, measured at build 491:
+// solver counts the inside wheel's camber as stepCar does; no car leaves. What is left, measured at build 495:
 //   · the tread overheats in the slides (911 GT3 rear to 133 C, Model 3 119 C), which the solver doesn't plan for:
 //     with the heat held, the GT3 laps +4.3%, 4.9 m, 19 deg, the Model 3 +3.4%, 5.9 m, 22 deg;
 //   · the lean in transients and heave (THE CAMBER), which the solver's steady law doesn't plan for: with the heat held

@@ -83,7 +83,7 @@ function diagnoseEngine(){
     add('info','drive',tr('WEAK LOW-END TORQUE'),
       tr('Torque at 2000 rpm is {d}% of peak.').replace('{d}',s.drive),
       tr('More displacement per cylinder, a milder cam, more low-rpm boost, or an ECU torque plateau.'));
-  // Mean piston speed past the reliability limit (25 m/s, share-scoring.js).
+  // Mean piston speed past the reliability limit (26.9 m/s, share-scoring.js).
   if(e.type!=='rotary'){
     const mps=2*(e.stroke_mm/1000)*e.redline/60;
     if(mps>PISTON_SPEED_LIMIT)
