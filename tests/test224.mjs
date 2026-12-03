@@ -26,7 +26,7 @@ const r = await page.evaluate(async () => {
   loadVehiclePreset(FACTORY_CARS[idx('MX-5')]);
   setTab('challenges');
   const sel = document.getElementById('chalSel');
-  sel.value = 'stage-alpine'; sel.dispatchEvent(new Event('change'));
+  sel.value = 'stage-alpine'; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();   // build 436: the run is on START CHALLENGE
   const before = { mass: vehicle.mass, time: chalResult.time, name: loaded.car && loaded.car.name };
   const add = v => { const s = document.getElementById('chalRankAddSel'); s.value = v; document.getElementById('chalRankAddBtn').click(); };
   const picks = ['MX-5', 'Golf GTI', 'Model 3'].map(idx);
@@ -50,7 +50,7 @@ const r = await page.evaluate(async () => {
   await run2;
   out.cancelled = chalRank.rows.length;
   // moose kind ranks too (higher is better)
-  sel.value = 'moose'; sel.dispatchEvent(new Event('change'));
+  sel.value = 'moose'; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();   // build 436: the run is on START CHALLENGE
   chalRank.cars.splice(2, 1);
   await chalRankRun();
   out.moose = chalRank.rows.map(x => x.s && { v: x.s.v, pass: x.s.pass, higher: x.s.higher });

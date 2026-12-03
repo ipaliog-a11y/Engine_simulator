@@ -75,6 +75,9 @@ const T = R.trap;
 console.log(`Yas Marina: ${T.traps} of ${T.n} points with a trap; 5 m out ${JSON.stringify(T.out)}, 5 m in ${JSON.stringify(T.inn)}, 1.5 m out ${JSON.stringify(T.near)}`);
 if (!(T.traps > 10) || T.out.gravel !== T.traps || T.inn.grass !== T.traps || T.near.grass !== T.traps) fails.push('the traps are not where the picture draws them');
 console.log(`wet grass, sine with dwell 6.5 x from 60 km/h, Model 3: ESP on ${f2(R.esp.on.r1)} of the peak yaw 1 s after (slip ${R.esp.on.beta.toFixed(1)} deg), off ${f2(R.esp.off.r1)} (${R.esp.off.beta.toFixed(1)} deg)`);
+// FMVSS 126 asks under 0.35. Build 450's tread heat and camber left the ESP reading the peak slip on the full grip
+// (0.3550); since build Q12c it reads the grip the tyres have now (driveGripNow), as the driver does.
+console.log(`   ESP on: ${R.esp.on.r1.toFixed(4)} (FMVSS 126 < 0.35)`);
 if (!(R.esp.on.r1 < 0.35)) fails.push('ESP does not catch the car on wet grass');
 if (!(R.esp.off.r1 >= 0.35)) fails.push('with ESP off the car does not spin on wet grass: the check shows nothing');
 for (const e of errors) fails.push(e);

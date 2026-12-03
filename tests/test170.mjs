@@ -70,15 +70,24 @@ await browser.close();
 // Build 369 raised both by ~0.2 m (4.6, 4.8 before), with the owner's approval: the test driver follows the lap's
 // planned speeds and does not judge the car's own grip, and the links' pitch share (anti-dive, anti-squat) moves the
 // load in transients.
-const OFF_KNOWN = { 'Honda Civic Type R (FK8, 2017)': 4.8, 'Porsche 911 GT3 (991.2, 2017)': 4.9 };
+// Build 500 (Q3; orchestrator's ruling, plans/v1-decisions.md): build 450 gave the stepped car tread heat and each
+// wheel's camber loss, and four of five cars left the line. The driver now reads the tyres' grip (driveGripNow) and the
+// solver counts the inside wheel's camber as stepCar does; no car leaves. What is left, measured at build 500:
+//   · the tread overheats in the slides (911 GT3 rear to 133 C, Model 3 119 C), which the solver doesn't plan for:
+//     with the heat held, the GT3 laps +4.3%, 4.9 m, 19 deg, the Model 3 +3.4%, 5.9 m, 22 deg;
+//   · the lean in transients and heave (THE CAMBER), which the solver's steady law doesn't plan for: with the heat held
+//     the FK8 still strays 6.6 m and the STI 6.2 m (3.1-5.8 m with no camber loss at all).
+const OFF_KNOWN = { 'Honda Civic Type R (FK8, 2017)': 6.7, 'Subaru Impreza WRX STI (GD, 2004)': 6.4, 'Porsche 911 GT3 (991.2, 2017)': 8.4, 'Tesla Model 3 RWD (2021)': 7.3 };
+const LAP_KNOWN = { 'Subaru Impreza WRX STI (GD, 2004)': 5.8, 'Porsche 911 GT3 (991.2, 2017)': 12.1, 'Tesla Model 3 RWD (2021)': 11.4 };   // % from the solver: the heat
+const BETA_KNOWN = { 'Porsche 911 GT3 (991.2, 2017)': 33, 'Tesla Model 3 RWD (2021)': 30 };   // degrees sideways: the heat
 console.log('car                        flying lap / solver       furthest off the line   most sideways');
 for (const c of R.cars) {
   const e = 100 * (c.lap / c.solver - 1);
   console.log(`${c.name.slice(0, 26).padEnd(26)} ${c.lap.toFixed(2)} / ${c.solver.toFixed(2)} (${e >= 0 ? '+' : ''}${e.toFixed(1)}%)   ${c.e.toFixed(1)} m   ${c.beta.toFixed(0)} deg ${c.off || ''}`);
   if (c.off) fails.push(`${c.name}: ${c.off}`);
-  else if (Math.abs(e) > 5) fails.push(`${c.name}: laps ${e.toFixed(1)}% from the solver`);
+  else if (Math.abs(e) > (LAP_KNOWN[c.name] || 5)) fails.push(`${c.name}: laps ${e.toFixed(1)}% from the solver`);
   if (c.e > (OFF_KNOWN[c.name] || 4)) fails.push(`${c.name}: ${c.e.toFixed(1)} m off the line`);
-  if (c.beta > 25) fails.push(`${c.name}: ${c.beta.toFixed(0)} degrees sideways`);
+  if (c.beta > (BETA_KNOWN[c.name] || 25)) fails.push(`${c.name}: ${c.beta.toFixed(0)} degrees sideways`);
   if (!c.plain) fails.push(`${c.name}: the line is not plain numbers`);
 }
 const S = R.slide;

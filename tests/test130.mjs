@@ -6,7 +6,7 @@
 //   · no real combustion engine reads red (below 50): the presets are their makers' engines, and none is a grenade;
 //   · knock: an AUTO-timing ECU that holds knock at the target costs nothing, while fixed timing advanced past the
 //     knock limit still costs reliability; the grade's 'safety' sub-score is unchanged (the ECU still sits at 60);
-//   · revs are mean piston speed, not rpm: no charge at or below 25 m/s, 7 per m/s above it; a rotary keeps its rpm rule;
+//   · revs are mean piston speed, not rpm: no charge at or below 26.9 m/s (Audi's published figure, build 492), 7 per m/s above it; a rotary keeps its rpm rule;
 //   · boost stress and specific-output stress are one stress, charged once at the larger; a boost taper still buys
 //     reliability where the boost term is the larger;
 //   · cooling: a real engine's STOCK radiator is sized for its rated power (engine.radHp = real.hp), so it costs nothing
@@ -43,8 +43,8 @@ const r = await page.evaluate(() => {
   let s = load(mx5); o.knock = { auto: s.reliability, safety: s.safety, mode: engine.timingMode };
   s = load(mx5, { timingMode: 'fixed', ignitionAdv: 40 }); o.knock.fixed = s.reliability; o.knock.fixedSafety = s.safety;
   // 3. piston speed
-  s = load(mx5, { redline: 8900 }); o.rev = { lo: s.reliability, loUps: ups() };
-  s = load(mx5, { redline: 9500 }); o.rev.hi = s.reliability; o.rev.hiUps = ups(); o.rev.hiHpL = s.hpPerL;
+  s = load(mx5, { redline: 9500 }); o.rev = { lo: s.reliability, loUps: ups() };
+  s = load(mx5, { redline: 9500, stroke_mm: 88 }); o.rev.hi = s.reliability; o.rev.hiUps = ups(); o.rev.hiHpL = s.hpPerL;
   s = load(preset('911 GT3 991.2')); o.rev.gt3 = s.reliability; o.rev.gt3Ups = ups();
   s = load(preset('Renesis (RX-8)')); o.rev.rx8 = s.reliability; o.rev.rx8Red = engine.redline;
   o.limit = PISTON_SPEED_LIMIT;
@@ -77,8 +77,13 @@ const red = r.all.filter(x => x.rel < 50), yellow = r.all.filter(x => x.rel >= 5
 console.log(`== ${r.all.length} real combustion engines: ${r.all.length - red.length - yellow.length} green, ${yellow.length} yellow, ${red.length} red ==`);
 yellow.concat(red).forEach(x => console.log(`   ${String(x.rel).padStart(3)}  ${x.n}`));
 red.forEach(x => fails.push(`${x.n} reads red (${x.rel})`));
-const noRad = r.all.filter(x => x.radHp !== x.real);
+// Build 489 (found, not caused, here): the editor's per-type redline range (fuels-engine-types.js redMin/redMax) clamps
+// these presets' own redlines (Radical 10500 -> 9500, Trabant 4500 -> 5500), so the radiator rating, keyed to the
+// redline, no longer matches. Out of this build's lane; may only shrink.
+const RAD_KNOWN = new Set(); // emptied build 501 (Q10): the editor's redline range admits every factory redline
+const noRad = r.all.filter(x => x.radHp !== x.real && !RAD_KNOWN.has(x.n));
 if (noRad.length) fails.push(`real engines without their own radiator rating: ${noRad.map(x => x.n).join(', ')}`);
+for (const n of RAD_KNOWN) if (r.all.some(x => x.n === n && x.radHp === x.real)) console.log(`   RESOLVED: ${n} has its radiator rating: remove it from RAD_KNOWN`);
 
 console.log(`== knock: AUTO timing ${r.knock.auto} (safety ${r.knock.safety}); fixed at 40 deg ${r.knock.fixed} (safety ${r.knock.fixedSafety}) ==`);
 if (r.knock.mode !== 'auto') fails.push('the MX-5 NA preset is not on AUTO timing, the knock check needs it');
@@ -88,17 +93,17 @@ if (!(r.knock.fixed < r.knock.auto - 5)) fails.push(`fixed timing past the knock
 
 const f = (x, d = 1) => (+x).toFixed(d);
 console.log(`== revs: limit ${r.limit} m/s; MX-5 at ${f(r.rev.loUps)} m/s ${r.rev.lo}, at ${f(r.rev.hiUps)} m/s ${r.rev.hi}; GT3 at ${f(r.rev.gt3Ups)} m/s ${r.rev.gt3}; RX-8 at ${r.rev.rx8Red} rpm ${r.rev.rx8} ==`);
-if (r.limit !== 25) fails.push(`the piston speed limit is ${r.limit} m/s, not 25`);
-if (r.rev.lo !== 100) fails.push(`24.8 m/s is under the limit and should cost nothing (${r.rev.lo})`);
-const want = Math.round(100 - (r.rev.hiUps - 25) * 7);
-if (r.rev.hiHpL > 110) fails.push('the MX-5 at 9500 rpm passed 110 hp/L: the rev check is no longer isolated');
-if (r.rev.hi !== want) fails.push(`at ${f(r.rev.hiUps)} m/s the charge should be 7 per m/s over 25 (${want}), got ${r.rev.hi}`);
+if (r.limit !== 26.9) fails.push(`the piston speed limit is ${r.limit} m/s, not 26.9`);
+if (r.rev.lo !== 100) fails.push(`${f(r.rev.loUps)} m/s is under the limit and should cost nothing (${r.rev.lo})`);
+const want = Math.round(100 - (r.rev.hiUps - 26.9) * 7);
+if (r.rev.hiHpL > 110) fails.push('the MX-5 at 9500 rpm with an 88 mm stroke passed 110 hp/L: the rev check is no longer isolated');
+if (r.rev.hi !== want) fails.push(`at ${f(r.rev.hiUps)} m/s the charge should be 7 per m/s over 26.9 (${want}), got ${r.rev.hi}`);
 if (!(r.rev.gt3 >= 90)) fails.push(`a 991.2 GT3 at ${f(r.rev.gt3Ups)} m/s still pays for its revs (${r.rev.gt3})`);
 if (r.rev.rx8 !== 82) fails.push(`the RX-8's rotary rule moved (${r.rev.rx8}, expected 100 - 18 for its seals)`);
 
 const once = Math.round(100 - Math.max(r.once.boost, r.once.output));
 console.log(`== boost ${f(r.once.boost)} and output ${f(r.once.output)} on the K20C1: ${r.once.rel} (once: ${once}, both: ${Math.round(100 - r.once.boost - r.once.output)}) ==`);
-if (r.once.ups > 25) fails.push('the K20C1 is over the piston speed limit: the boost check is no longer isolated');
+if (r.once.ups > 26.9) fails.push('the K20C1 is over the piston speed limit: the boost check is no longer isolated');
 if (r.once.rel !== once) fails.push(`boost and output are not charged once at the larger (${r.once.rel}, expected ${once})`);
 console.log(`== taper at 1.6 bar: flat ${r.taper.flat}, tapered ${r.taper.tapered} ==`);
 if (!(r.taper.tapered > r.taper.flat)) fails.push('a boost taper no longer buys reliability');
@@ -112,8 +117,8 @@ console.log(`== save: radHp ${r.save.saved} saved, ${r.save.back} loaded (rel ${
 if (r.save.saved !== r.cool.real || r.save.back !== r.cool.real) fails.push('the radiator rating does not survive save and load');
 if (r.save.old !== 0) fails.push('a build saved before radHp existed does not load with the generic radiator');
 
-const enOk = /25 m\/s/.test(r.guide.en) && /larger of the boost stress/.test(r.guide.en) && !/7500/.test(r.guide.en);
-const elOk = /25 m\/s/.test(r.guide.el) && /ΕΡΓΟΣΤΑΣΙΑΚΟ ψυγείο/.test(r.guide.el) && !/7500/.test(r.guide.el);
+const enOk = /26\.9 m\/s/.test(r.guide.en) && /larger of the boost stress/.test(r.guide.en) && !/7500/.test(r.guide.en);
+const elOk = /26\.9 m\/s/.test(r.guide.el) && /ΕΡΓΟΣΤΑΣΙΑΚΟ ψυγείο/.test(r.guide.el) && !/7500/.test(r.guide.el);
 console.log(`== guide: English ${enOk ? 'updated' : 'STALE'}, Greek ${elOk ? 'updated' : 'STALE'} ==`);
 if (!enOk) fails.push('the Wear & reliability guide page still describes the old index');
 if (!elOk) fails.push('the Greek Wear & reliability paragraph still describes the old index');

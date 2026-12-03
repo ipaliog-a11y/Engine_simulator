@@ -18,7 +18,7 @@ await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 
 
 const r = await page.evaluate(() => {
   loadVehiclePreset(FACTORY_CARS.find(p => p.name.includes('MX-5')));
-  setTab('track');
+  setTab('track'); document.getElementById('btnTrackStart').click();   // build 436: the lap runs on GO
   const L = lapResult, n = L.lim.length, out = {};
   const sl = L.lim.map((_, i) => lapSlide(L, { i, v: L.v[i] * 3.6 }));
   out.lap = { n, on: sl.filter(v => v > 0).length, power: L.lim.filter((l, i) => l === 'power' && sl[i] > 0).length,
@@ -30,7 +30,7 @@ const r = await page.evaluate(() => {
   Sound.on = false; out.offTrack = screechSlide();
   Sound.on = true; out.onTrack = screechSlide();
   setTab('challenges');
-  const sel = document.getElementById('chalSel'); sel.value = 'moose'; sel.dispatchEvent(new Event('change'));
+  const sel = document.getElementById('chalSel'); sel.value = 'moose'; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();
   const R = chalResult, pk = screechPeak(R.mu, R), ms = R.samples.map(q => driftSlide({ pkR: pk }, q));
   out.moose = { ok: R.ok, kind: R.kind, n: ms.length, on: ms.filter(v => v > 0).length, first: ms[0], src: screechSlide() >= 0 };
   Sound.on = false; out.offMoose = screechSlide();

@@ -1,9 +1,11 @@
 // The real-car scoreboard (v1-scope build 1; rerun as the final scoreboard before v1.0).
 //
 // Every factory car as it loads (model power, no matching) against the figures its presets carry: the engine's
-// real.hp / real.tq (maker's rating; PS converted to hp), the car's real.t100 / real.top and body.kg. Boosted engines
+// real.hp / real.tq (maker's rating; PS converted to hp), the car's real.t100 (timed as quoted: less the first foot
+// where real.rollout) / real.top and body.kg. Boosted engines
 // also get their torque at the maker's torque-peak rpm (real.tqRpm), the "low-rpm torque" of plan G4. It changes
-// nothing: it only reads. Lap times are not scored: no preset carries a published one.
+// nothing: it only reads. Lap times and elk-test speeds are not scored in v1.0 (build 498, Q11; plans/v1-decisions.md):
+// no like-for-like published figure was found for a preset (the reasons are logged there and in test173).
 //   node tools/scoreboard.mjs out.json      writes every car's numbers, and prints a summary
 import { chromium } from '../tests/pw.mjs';
 import { writeFileSync } from 'fs';
@@ -40,7 +42,7 @@ const rows = await page.evaluate(() => {
     return { name: p.name, cat: p.cat, engine: p.engine, intake: ep && ep.engine ? ep.engine.intake || 'na' : (engine.type || ''),
       gross: !!er.gross, unsure: [].concat(p.unsure || [], (ep && ep.unsure) || []),
       hp: s.peakHP, rhp: er.hp != null ? er.hp * k : null, tq: s.peakTQ, rtq: er.tq != null ? er.tq : null,
-      tqRpm: er.tqRpm || null, lowTq, t100: a.t100, rt100: p.real ? p.real.t100 : null,
+      tqRpm: er.tqRpm || null, lowTq, t100: t100AsQuoted(a, p.real), rollout: !!(p.real && p.real.rollout), rt100: p.real ? p.real.t100 : null,
       top: a.topSpeed, rtop: p.real ? p.real.top : null, limited: !!(p.real && p.real.limited),
       mass: vehicle.mass, rkg: p.body ? p.body.kg : null };
   });

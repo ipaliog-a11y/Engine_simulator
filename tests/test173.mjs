@@ -9,7 +9,9 @@
 //     (magazines publish 65-85 for road cars), and the car on track tyres is quicker than the one on road tyres;
 //   · at that speed the tyres work near their grip (peak 0.6 to 1.15 of it) and the car stays under 20 degrees sideways;
 //   · 8 km/h faster on the same line, it touches a cone;
-//   · no page errors.
+//   · no page errors;
+//   · (build 498, Q11) each tested car carries a sourced published elk-test speed (`real.moose`, scored within 10%)
+//     or is on MOOSE_UNSOURCED_KNOWN with its reason. The list may only shrink.
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -21,6 +23,13 @@ page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 'networkidle' });
 await page.waitForTimeout(300);
 
+// No like-for-like published speed (Teknikens Värld, km77) was found for these presets (searched build 498).
+const MOOSE_UNSOURCED_KNOWN = {
+  'Mazda MX-5': 'no published elk-test speed for the NA 1.6 found',
+  'Honda Civic Type R (FK8': "km77's 74 km/h (2023) is the FL5, another generation",
+  'Porsche 911 GT3': 'no published elk-test speed for the 991.2 GT3 found',
+  'Ford F-150': 'no published elk-test speed for the 2017 Raptor found',
+};
 const R = await page.evaluate(() => {
   const out = [];
   // the line: two smooth steps (a quintic each), from x = A0 to A1 across and from B0 to B1 back
@@ -45,7 +54,7 @@ const R = await page.evaluate(() => {
       while (hi - lo > 1) { const m = (lo + hi) >> 1; if (run(car, D, m, sh).ok) lo = m; else hi = m; }
       if (lo > best) { best = lo; shape = sh; } }
     const r = shape ? run(car, D, best, shape) : { ay: 0, beta: 0 };
-    out.push({ name: vehicle.chLabel, w: D.w, mu: car.mu, best, shape, ay: r.ay, beta: r.beta, over: shape ? run(car, D, best + 8, shape).ok : true });
+    out.push({ key: n, real: (p.real && p.real.moose) || null, name: vehicle.chLabel, w: D.w, mu: car.mu, best, shape, ay: r.ay, beta: r.beta, over: shape ? run(car, D, best + 8, shape).ok : true });
   }
   return out;
 });
@@ -57,6 +66,10 @@ for (const o of R) {
   if (!(o.ay / o.mu >= 0.6 && o.ay / o.mu <= 1.15)) fails.push(`${o.name}: ${o.ay.toFixed(2)} g on tyres of ${o.mu.toFixed(2)}`);
   if (!(o.beta < 20)) fails.push(`${o.name}: ${o.beta.toFixed(0)} degrees sideways`);
   if (o.over) fails.push(`${o.name}: 8 km/h faster it still touches nothing`);
+  const known = o.key in MOOSE_UNSOURCED_KNOWN;
+  if (o.real) { if (Math.abs(o.best - o.real) > 0.1 * o.real) fails.push(`${o.name}: ${o.best} km/h, published ${o.real}`);
+    if (known) fails.push(`${o.name} has a published speed: take it off MOOSE_UNSOURCED_KNOWN`); }
+  else if (!known) fails.push(`${o.name}: no published elk-test speed and not on MOOSE_UNSOURCED_KNOWN`);
 }
 const gt3 = R.find(o => o.name.startsWith('Porsche')), mx5 = R.find(o => o.name.startsWith('Mazda'));
 if (!(gt3.best > mx5.best)) fails.push('the 911 GT3 on track tyres is no quicker than the MX-5 on road tyres');

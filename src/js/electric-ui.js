@@ -262,7 +262,7 @@ function stepMotorBench(dt){
   const d=packDrawClamped(b,st.soc,T<0?Pb:Math.max(0,Pb),tB);
   st.soc=clamp(st.soc-d.I*dt/(b.Ah*3600),0,1);
   st.battI=d.I;st.battKW=d.V*d.I/1000;st.systemVoltage=d.V;
-  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
+  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;st.battR=packR(b,tB);   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
   motorHeatStep(m,st.mT,L,dt);packHeatStep(b,st.tB,d.heat,dt);
   // A rotor has a third of an engine's inertia against the same stiff brake law, so a whole frame in one step overshoots
   // and rings; the speed is stepped in pieces short enough for the brake (a half of its own time constant).

@@ -21,9 +21,10 @@ const fails = [];
 // valves) and the derived-physics builds since moved them (Qashqai 7.585 -> 7.861, Ioniq 9.506 -> 9.674 L/100 km), and
 // build 489's power-split ceiling moved the Prius (8.085 -> 8.393 on main, 8.378 here).
 const REF = [
-  ['Qashqai', 'napoleon', [7.86090755652, 8.46677397043, 8.95227017765, 0.574131876241, 0.335324142213]],
-  ['Prius', 'alpine', [8.37774992044, 0.951027204623, 0.950822930721, 0.398844976411, 0.344022672199]],
-  ['Ioniq Hybrid', 'alpine', [9.6738195647, 1.34108045467, 1.3345338858, 0.371710341981, 0.0961158517853]],
+  // all three re-locked build 505 (Q12): Prius -0.1% to +0.3%, Ioniq -0.5% to +0.3%, Qashqai +0.03% to +0.08%; traced to build 500's latCamberIn in the lap solver (derived)
+  ['Qashqai', 'napoleon', [7.8634708021434765, 8.469066781753495, 8.954963550249415, 0.5745671580317673, 0.335601232479648]],
+  ['Prius', 'alpine', [8.369317815566973, 0.9537179229256306, 0.9526854769380616, 0.3998607050485937, 0.34390470974658]],
+  ['Ioniq Hybrid', 'alpine', [9.694985434105417, 1.3347807754465857, 1.3381513383883863, 0.37017312712241746, 0.09612189415836755]],
 ];
 const out = await page.evaluate(REF => REF.map(([car, road]) => {
   loadVehiclePreset(FACTORY_CARS.find(p => p.name.includes(car)));

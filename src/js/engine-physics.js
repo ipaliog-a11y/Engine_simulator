@@ -37,7 +37,7 @@ function boostHalfRpm(){
   return engine.redline;
 }
 // Extra IMEP (bar) from an active nitrous shot (WOT only, while the bottle has charge).
-function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar:0;}
+function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar||0:0;}   // ||0: unset mid-build (build 505)
 // Wide-open-throttle manifold pressure at an RPM (used for the dyno sweep).
 function wotMapAt(rpm){return 1.0+boostAvail(rpm);}
 // Live manifold pressure is now an integrated state variable (see stepEngine).
@@ -1745,7 +1745,7 @@ function stepWear(dt){
      if(oilP<oilMin&&(state.powerHP>10||state.bmep>1.5||oilP<0.55))add((oilMin-oilP)/Math.max(0.5,oilMin)*0.045,state.sumpStarve>0.1?'OIL STARVATION':'LOW OIL PRESSURE');
    }}
   if(engine.floatRpm>0&&state.rpm>engine.floatRpm)add(0.004+0.1*(state.rpm/engine.floatRpm-1),'VALVE FLOAT');
-  // Reciprocating inertial limit above PISTON_SPEED_LIMIT (25 m/s, Heywood §2.2) and Wankel apex-seal sliding limit.
+  // Reciprocating inertial limit above PISTON_SPEED_LIMIT (26.9 m/s, Audi's 5.2 V10 at its limiter; share-scoring.js) and Wankel apex-seal sliding limit.
   if(engine.type==='rotary'){
     const vApex=2*Math.PI*(engine.bore_mm/1000)*(state.rpm/3)/60;
     add(vApex>APEX_SPEED_LIMIT?(vApex-APEX_SPEED_LIMIT)*0.012:0,'APEX SEAL');

@@ -6,6 +6,8 @@
 // when parts are swapped), then reports every car against its maker's 0-100 and top speed. Like test60
 // it is a REPORT plus health checks, with each car's current known problems named, so a new problem
 // fails and a fixed one is announced. Nothing here is a fit target.
+//   - A figure flagged real.rollout (the maker's clock starts after the first foot) is met by the model's run less its
+//     own time over that foot, 0.15-0.45 s; every other figure by the run from rest (build 495).
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -83,7 +85,8 @@ const cars = await page.evaluate(() => VEHICLE_PRESETS.map(p => {
   const matched = simulateAccel();
   window.buildTorqueCurve = c0; window.buildTorqueGrid = g0;
   return { n: p.name, real: p.real, rhp: ep.real.hp, note: ep.note || p.note, hp, stock, kgOk,
-    t100: own.t100, top: own.topSpeed, t100m: matched.t100, governed: own.governed };
+    t100: t100AsQuoted(own, p.real), top: own.topSpeed, t100m: t100AsQuoted(matched, p.real), governed: own.governed,
+    raw: own.t100, roll: own.rollout };
 }));
 await browser.close();
 
@@ -115,7 +118,7 @@ const KNOWN = {
   // (RS3: back from build 106 to 115, its engine short of torque low down; resolved in build 116, when the
   // valve overlap stopped reading the boost as reverse flow.)
   // Build 116: the 812's power now within 5% (it was 11% short), so its 3.74 s against a real 2.9 counts.
-  // Grip-limited for 3.4 s of it: under investigation with the launch and the shifts.
+  // Grip-limited for 3.4 s of it. Build 503 (Q6b): launch grip, not the tyres' peak mu; named with its cap on test305.
   'Ferrari 812 Superfast (2017)': ['slow-car'],
   // Build 109: grip from tyre load. 707 hp through two rear tyres is traction-limited off the line, and the
   // width bonus that used to add 7.5% to a 275 tyre is gone; real road tests on street tyres report the
@@ -126,9 +129,9 @@ const KNOWN = {
   // Build 154: the C8 Z06's reference is the problem, not the car. Its 2.8 s (marked unsure) reads as GM's 0-60
   // claim, timed with the 1 ft rollout US magazines subtract; the one rollout-free 0-100 km/h found is 3.54 s
   // (AutoTopNL, on the road), against the model's 3.59. The slip launch took it from +24% to +28%.
-  'Chevrolet Corvette Z06 (C8, 2023)': ['slow-car'],
+  // (Retired by the rollout flag, build 495: timed as GM times it, less the model's first foot, it reads +17%.)
   // Build 199 (batch 1): 650 hp through the rear tyres of an automatic, traction-limited off the line as the Hellcat is
-  // (above); the research marks its 3.7 s unsure.
+  // (above); the research marks its 3.7 s unsure. Build 503 (Q6b): named with its cap on test305 (C4).
   'Chevrolet Camaro ZL1 (2017)': ['slow-car'],
   // Short of the 250 km/h governor because their engines are short of their rating (test60): the R34's
   // is the JDM 280 PS figure real cars beat, the STI's boost is unsure. (The Evo IX reaches it since
@@ -147,6 +150,9 @@ for (const c of cars) {
   if (c.real.limited && c.top < 0.97 * c.real.top) f.push('short');
   if (!c.stock) fails.push(`${c.n}: does not load as factory spec`);
   if (!c.kgOk) fails.push(`${c.n}: does not load at its real curb mass`);
+  // the rollout convention (build 495): a flagged figure is met less the model's first foot, an unflagged one from rest
+  if (c.real.rollout ? !(c.roll > 0.15 && c.roll < 0.45 && Math.abs(c.t100 - (c.raw - c.roll)) < 1e-9) : c.t100 !== c.raw)
+    fails.push(`${c.n}: 0-100 not timed as its figure is (rollout ${!!c.real.rollout}, run ${c.raw}, foot ${c.roll}, compared ${c.t100})`);
   found[c.n] = f;
 }
 for (const [n, f] of Object.entries(found)) {

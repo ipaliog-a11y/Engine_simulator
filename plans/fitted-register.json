@@ -42,9 +42,9 @@
    "file": "gas-dynamics.js",
    "match": "const EV_RATIO",
    "standsFor": "exhaust valve over intake valve diameter, one value for every factory head (a designed head sets its own)",
-   "retiredBy": "each real car's own valves and ports, sourced",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation, plans/v1-decisions.md). 50 of the 108 factory engines carry their own sourced valves (ENGINE_VALVES, build 287); the rest take 0.83, the usual design ratio (Heywood ch. 5: exhaust valves 0.8-0.85 of the intake), because no maker sheet or service manual for their heads was found. After v1.0: each remaining engine's valves, sourced",
    "phase": "B2",
-   "state": "open"
+   "state": "rule"
   },
   {
    "id": "TURB_WHEEL",
@@ -96,7 +96,7 @@
    "file": "engine-build.js",
    "match": "engine.typeImep",
    "standsFor": "work per charge of a rotary and a two-stroke as a factor (0.70 / 0.60)",
-   "retiredBy": "kept: a rule until after v1.0 (owner's decision, build 319: phase B simplified); after v1.0: the ported engines' own cycle (trapping, short-circuiting, the slow rotary burn)",
+   "retiredBy": "kept: a rule until after v1.0 (owner's decision, build 319: phase B simplified); after v1.0: the ported engines' own cycle (trapping, short-circuiting, the slow rotary burn). Q7 (build 496) tried to derive the rotary's 0.70: only the slow burn has a source (1 - rotaryLost, ~0.90), which leaves out the chamber's wall heat and apex-seal leakage, and no single factor fits the RX-8's curve (at 1.0 power is still -7%, torque +10%), so the RX-7 FD and RX-8 are named on tests/test303.mjs ROTARY_KNOWN. Needs: the Wankel chamber's wall heat (Woschni on its surface), seal leakage, side-port timing and area in place of veBell, and a rotary friction model (friction.js's old curve, 1.67 bar at 8000 rpm)",
    "phase": "B7",
    "state": "rule"
   },
@@ -105,18 +105,18 @@
    "file": "tyres-brakes-driveline.js",
    "match": "const AERO_FRONT",
    "standsFor": "lift and drag coefficients per front and rear aero kit (a designed rear wing sets its own, build 291; a front wing, build 306)",
-   "retiredBy": "wing part (span, chord, angle: lifting-line lift and induced drag); next, the splitter, then each real car's kit as a wing",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation; the scoreboard's R2, with test116's AERO_KNOWN). The wings are parts (builds 291, 306, 415); what is left fitted is the splitter (Cl 0.25, Cd 0.010) and the lip (Cl 0.20, Cd 0.008), and no maker publishes either's lift. After v1.0: the splitter as a part with chord-wise ground effect (Zerihan & Zhang), then each kit car's wing",
    "phase": "D",
-   "state": "open"
+   "state": "rule"
   },
   {
    "id": "AERO_FLOOR",
    "file": "tyres-brakes-driveline.js",
    "match": "const AERO_FLOOR",
    "standsFor": "lift, drag and centre of pressure per floor kit",
-   "retiredBy": "floor part (ride height, diffuser area and angle)",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation). The undertray (Cl 0.35) and diffuser (Cl 0.80) and their centres of pressure are unsourced; no maker publishes a floor's downforce apart from the whole car's. After v1.0: the floor part (ride height, diffuser area and angle), with aero by ride height and pitch",
    "phase": "D",
-   "state": "open"
+   "state": "rule"
   },
   {
    "id": "DIFF_ASYM0",
@@ -322,6 +322,33 @@
    "match": "const PREVIEW=0.15,PULL=d.pull||1.5,PAST=1.2,SPEED=1;",
    "standsFor": "the stepped car's driver: how far ahead it reads the road, how hard it pulls back to the line and to the plan's speed, how far past the tyre's peak it will steer, and when it gives up the plan in a slide",
    "retiredBy": "kept: a driver's manner, not the car's physics (owner's sign-off, build 278)",
+   "phase": "E",
+   "state": "rule"
+  },
+  {
+   "id": "WET_SUMP",
+   "file": "engine-physics.js",
+   "match": "const WET_SUMP_G_THRESH",
+   "standsFor": "a \"typical\" street wet-sump pan: pickup submergence 95 mm over a 90 mm baffle half-span (1.05 g), a 0.35 g ramp to full starvation, drain 1.2 s and refill 0.4 s (build 468, unsourced)",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: a pan's measured geometry, or a maker's rated lateral-g limit for its sump",
+   "phase": "E",
+   "state": "rule"
+  },
+  {
+   "id": "TIP_LIMIT",
+   "file": "gas-dynamics.js",
+   "match": "const TIP_LIMIT",
+   "standsFor": "520 m/s compressor tip speed at which a cast aluminium wheel is taken to fail (build 467, unsourced); sets the turbo's overspeed damage and its maximum shaft speed",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: a wheel maker's burst or rated tip speed (Garrett, BorgWarner, IHI data)",
+   "phase": "B",
+   "state": "rule"
+  },
+  {
+   "id": "E_TURBO.baseFrac",
+   "file": "engine-constants-boost.js",
+   "match": "baseFrac:0.35",
+   "standsFor": "the electric turbo's motor corner speed, 0.35 of the shaft's top speed (build 471, unsourced; an opt-in part, off on every preset)",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: the motor's torque-speed curve from Garrett's E-Turbo data",
    "phase": "E",
    "state": "rule"
   }

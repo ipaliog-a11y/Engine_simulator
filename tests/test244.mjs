@@ -65,6 +65,7 @@ const r = await page.evaluate(async () => {
   load('Prius'); const h = simulateEconomyChallenge('alpine', 1.25); out.hyb = { hybrid: !!h.hybrid, dp: !!h.ecoDP, L: h.fuelL };
   load('MX-5 2.0'); setTab('challenges');
   const sel = document.getElementById('chalSel'); sel.value = 'economy'; sel.dispatchEvent(new Event('change'));
+  document.getElementById('btnChalSolve').click();   // build 436: the tab opens on its setup; the run is on START CHALLENGE
   await new Promise(z => setTimeout(z, 300));
   out.head = document.getElementById('chalPanel').textContent;
   return out;

@@ -18,6 +18,270 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The v1.0 gate: every figure past 10% named, the full suite brought back, the finish line reported (build 505)
+
+- **Named lists.** New test306 runs the scoreboard and holds `SCORE_KNOWN`: all 94 figures past 10% (on 64
+  cars), each with a cap and either the list that holds it (test301–305) or its measured reason. 32 were on no list,
+  among them the five 0–100 cars build 503 left: Golf GTI Mk7 +11% (front-drive, grip-limited 3.7 s), 992 Turbo S +12%
+  (0.98 of 1.30 bar at 2500 rpm), GT-R +18% (not traced), Amarok +17% (its engine), Plaid +11% (launch grip); and 11
+  petrol turbos' low-rpm torque, boost built late (RS3 0.10 of 1.40 bar at 1700 rpm, Urus 0.15 of 1.30, ...).
+- **Register.** The wet-sump pan (468), `TIP_LIMIT` (467) and the electric turbo's corner speed (471) are
+  unsourced; kept as rules until after v1.0, each with what retires it (39 rules, 0 open). The race heat duty factors
+  (446) go to Q12b, which derives or sources them.
+- **Load-order leak (build 491).** A lap's result carried the circuit's cache of up to 13 earlier cars' racing lines,
+  so its hash depended on what ran before. It no longer does; lap times are unchanged.
+- **Full suite.** 23 of 279 tests failed on `main`. Two passed alone (machine load). Fixed: a P2 hybrid's slipping K0
+  clutch pulled the shaft the wrong way (build 452; SPORT read −11 kW, a restart −65 Nm); live nitrous read during an
+  engine build made the exhaust sizing NaN (build 451); seven tests now press GO / START CHALLENGE (build 436).
+  Re-locked, each traced to its build: the 2ZR 90 → 89 hp and S14 218 → 211 Nm floors (441, 476), the MX-5's elk best
+  68 → 66 km/h (450), three hybrids' eco runs (500), the Trabant's low-end step (501), the LIVE fold, the head card's
+  advanced fields, the OIL P lamp, the car prices. Named with a cap: the Model Y slides off the powerslide course
+  since build 450's tyre (the drift run has ESP off). The Model 3's dry FMVSS 126 runs (test174, test175), red on
+  `main` for the same reason, pass after Q12c's ESP fix (build 504). The raised-CG Land Cruiser test now uses 1.3 m,
+  because at 1.1 m the car slides before it tips.
+- **Sweep.** test300 passes: nothing NaN, negative or impossible.
+- **Scoreboard** (`plans/v1-scoreboard.md`, rewritten): against build 474, power 6.5 → 6.9% mean |error| (17 over),
+  torque 6.4 → 6.1% (20), low-rpm torque 16.5 → 14.9% (24), 0–100 9.1 → 8.7% (30), top speed 5.1 → 3.7% (3). Its
+  finish-line report: pending Q12b (race heat) and Q12c (ESP), which the owner ruled are fixed before v1.0; on
+  everything else met, subject to the rulings made under the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
+### The stability control reads the grip the tyres have now (build 504)
+
+- The ESP judged whether a tyre was past its peak slip on the surface's grip alone. Since build 450 the stepped car's
+  tyres also lose grip to tread heat, wear and camber, so the ESP's peak angle sat too high and it braked late. It now
+  takes the same grip the driver reads (`driveGripNow`, build 500).
+- FMVSS 126 sine-with-dwell on wet grass (test238), Model 3: 0.3550 → 0.3074 of the peak yaw 1 s after (limit < 0.35).
+  `ESP_WET_KNOWN` retired.
+- Fingerprint and scoreboard identical: no preset figure moved.
+
+### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
+
+- Queue item Q6b asked for a sourced raise of the sport and semi-slick tyres' longitudinal peak mu, to bring the rear-drive cars' launch (0.67–0.90 g) up to the ~0.95 g their 0–100 times need. No tyre figure changed.
+- The model's sport-tyre stops are 1.06–1.11 g, within ~5% of Car and Driver's (Hellcat: 70–0 in 159 ft, 1.03 g). A 0.95 g launch would need a rear-tyre mu of 1.24 (C8 Z06) to 1.55 (Hellcat), which would put those stops near 1.4 g. That would be a fit.
+- The measured Magic Formula sets found are for touring tyres. They put longitudinal grip 18–22% above lateral, against the model's 15%, and would close only about a sixth of the gap.
+- Left open: the rear-drive cars past 10% on 0–100 are named on test305 with caps (ZL1 +30%, 812 +29%, Hellcat +18% and eleven more). A sourced low-speed mu term is listed as a post-v1.0 item. The front- and four-wheel-drive cars past 10% (Golf GTI, 992 Turbo S, GT-R, Amarok, Plaid) are still unlisted.
+
+### Ten tests red on `main` traced to their builds and brought back (build 502)
+
+- No code changed: each test was traced (by bisection) to the build that broke it. The fingerprint is identical to `main`'s.
+- **test30, 32, 38, 62, 85, 244:** build 436 made the TRACK and CHALLENGES tabs open on a setup screen, and the lap
+  or challenge runs only on GO / START CHALLENGE. The tests clicked the tab and read an empty grid. They now press the button.
+- **test70:** build 450 added the bicycle model's understeer term to the lap's steering (`delta = wb/R + Kus*ay`,
+  Gillespie). The circle check now expects that (0.80°, measured 0.76–0.79°) instead of the bare 0.94°.
+- **test178:** build 456 made a stalled wing lose lift toward 0.55 CLmax and gain wake drag (Abbott & von Doenhoff,
+  Hoerner) instead of holding CLmax. The check now asks for that.
+- **Named gap, test113 `LONG_RACE_KNOWN` (918):** build 446's race heat step puts the deploy on 40% of the lap at 2.5×
+  its mean, and the regen on 25%. Those duty factors are unsourced. With them the 918's pack passes 50 °C by lap 15,
+  `packDerate` cuts its deploy to 0 by lap 24, and 7.4 of 18.4 MJ is left unspent over 30 laps. The entry applies
+  only while the derate is what leaves the charge.
+- **Named budget, test238 `ESP_WET_KNOWN` (Model 3 0.356):** since build 450 put the camber grip loss and tread heat
+  into `stepCar`, the sine with dwell on wet grass reads 0.3550 against FMVSS 126's 0.35 (0.06 before). Neither change
+  alone explains it. The ESP's thresholds predate that tyre. Left open for a stepped-car build.
+### Named lists signed off, the register's last three open entries ruled, and the editor's redline range fixed (build 501)
+
+- **Redline range.** The editor's per-type redline range (`redMin`/`redMax`) now widens to admit every factory
+  engine of that type. It had been clamping two cars' own redlines: the Radical's 10,500 rpm down to 9,500, and the
+  Trabant's 4,500 rpm up to 5,500. Trabant: power 30 → 27 hp (real 26), 0–100 21.2 → 24.7 s (24), top speed +18% →
+  +10%. Radical: 0–100 3.35 → 3.37 s (3.2), torque −11.2% → −12.3%. test130's `RAD_KNOWN` is now empty. No other car
+  moves (fingerprint).
+- **test198 was red on `main`.** It wanted `lock` for the GR Yaris, STI, Evo IX and Huracán, but build 457
+  deliberately gave those four their sourced centre couplings (DCCD, ACD, GR-FOUR, Haldex V) as `fric` and never
+  updated the test. The test now expects `fric`. The width of each clutch's bias band is marked probable.
+- **X1.** test41's `ACC_KNOWN`: the Supra's cap goes from 16 to 11 (it is at +10.3%), and the STI comes off the list
+  (+7.0%, under the default 8%). test48's `T100_KNOWN`: the Supra comes off (+7%). The Dino had already left test115's
+  `RATING_KNOWN`.
+- **R1.** A new test, test305, names the cars that reach 100 km/h more than 10% quicker in the model than in the
+  published figure. Six are period cars timed in period road tests on period tyres; three are modern (Alto Works,
+  Model Y, Ioniq). Each has a cap set to its current error, and caps only shrink. The test also checks that the
+  E-Type and Mustang 289 still carry the `gross` flag, so their SAE-gross ratings are not scored as net. The ECU-limit
+  cars that make more power than their rating were already named in test304 (build 497).
+- **R2.** `GAP_KNOWN` (test96), `SPOOL_KNOWN` (56), `AERO_KNOWN` (116), `SPA_LIGHT_KNOWN` (76) and `LIFT_KNOWN` (204)
+  are signed off as they stand. Each already gives its reason in its test, so none of the tests changed.
+- **Register.** `EV_RATIO`, `AERO_FRONT/REAR` and `AERO_FLOOR` are kept as rules until after v1.0 (test166 `OPEN`
+  3 → 0). 58 of the 108 engines have no sourced exhaust valve. No maker publishes the lift of a splitter, a lip or a
+  floor.
+- Scoreboard, mean |err|: power 7.0 → 6.9%, 0–100 8.8 → 8.7%, top speed 3.8 → 3.7%. Cars over 10%: power 18 → 17,
+  0–100 31 → 30, top speed 4 → 3.
+
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 500)
+
+- Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
+  the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
+- **The driver** (`driveGripNow`, `src/js/drive-model.js`) reads each axle's grip now against what the solver planned
+  on, takes each planned speed by its root (v² = μgR; a stop's v² = 2μgd), puts its peak slip angles on that grip,
+  and keeps slowing while the rear is past its peak.
+- **The lap solver** (`latCamberIn`, `src/js/tyres-brakes-driveline.js`) now counts the inside tyre's camber as
+  `stepCar` does: the roll leans it with the body, which against the turn is its static camber reversed, so negative
+  static camber costs it twice (Milliken & Milliken RCVD ch. 2, the same 1.5%/deg law). Laps across the fingerprint
+  move −0.01 to +0.88% (213 laps; S2000 +0.6%); race and qualifying figures under 0.6%. No scoreboard figure reads it.
+- test170: no car leaves the line; the slide is still caught. Left open, on named lists with the measured figures:
+  the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
+  32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
+  solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
+- test116: the Radical's cornering at 180 km/h falls 1.933 → 1.896 g (Radical claims 2 g) with the inside tyre's camber;
+  its known gap is re-locked 0.068 → 0.105, traced to this build. Ten other lap tests (30, 32, 38, 62, 70, 85, 113,
+  178, 238, 244) fail on `main` too, with the same failures; they are left to their own items.
+### The VGT diesels' own turbos: Land Cruiser 200 on its rating, Amarok and 330d named (build 499)
+
+- **Sourced compressor wheels** (`compExd_mm`, all marked `unsure`): Amarok 3.0 V6 TDI 60 mm (Garrett GTD2060V spec
+  sheet, 47/60 mm), 330d N57 60 mm (Garrett GTB2260VK, rebuilders' OE-pattern wheels 44.5/60.4 mm), Land Cruiser 200
+  48 mm (IHI VB22/VB23, a VB23 listing gives 37.2/48.0 mm). The LC200 also takes Toyota's quoted plateau as
+  `tqLimit` 650 Nm (1600–2800 rpm, GoAuto 2007; aggregators say 1600–2600).
+- **Land Cruiser 200**: peak 726 → 650 Nm (real 650), power 295 → 260 hp (272), torque at 1600 rpm 421 → 654 Nm,
+  0–100 7.8 → 8.6 s (8.7). It leaves both of test304's lists.
+- **Amarok and 330d stay on `VGT_KNOWN`, and get worse.** The smaller ring spools much earlier (1500 rpm: 292 → 435 Nm),
+  but at equal boost it makes ~11% less torque (Amarok 2500 rpm, 1.36 bar: 517 → 459 Nm): the model's vane ring scaled
+  to the 60 mm wheel holds too much exhaust back pressure fully open. Amarok 215 → 193 hp (−14%), 518 → 464 Nm (−16%);
+  330d 244 → 230 hp, 521 → 481 Nm (−14%), 0–100 6.15 → 6.34 s (5.6). The Amarok's real turbine wheel (47 mm) is
+  smaller still, so it is not the wheel: the open vane throat is a physics gap, left for a boost-model build.
+- Scoreboard: mean |err| hp 6.9 → 7.0%, torque 6.1 → 6.1%, low-rpm torque 16.1 → 14.9%, 0–100 8.8 → 8.8%. Only these
+  three cars move in the fingerprint.
+
+### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
+
+- **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
+  Nordschleife here is a 20.26 km GPX trace (published times use 20.832 or 20.6 km); the VIR here is the 5.26 km Full
+  Course (Car and Driver's Lightning Lap uses the 6.6 km Grand Course). Laguna Seca matches (3.60 km) and Motor Trend
+  publishes Best Driver's Car laps there, but its pages are paywalled and the aggregators refuse automated reads, so
+  only secondhand copies were found.
+- What those copies show, for whoever picks this up: the model is 7-8% slow at Laguna Seca. McLaren 720S 97.0 s
+  against 89.78 s (MT, 2018); Ferrari 458 103.4 s against 96.22 s (MT, 2011, a forum copy).
+- **Elk-test speeds are not scored in v1.0.** The four cars test173 runs have no published speed for their variant
+  (the one km77 found, 74 km/h, is the FL5 Civic, not the FK8). They go on test173's new `MOOSE_UNSOURCED_KNOWN`,
+  which may only shrink. Other presets: km77's 83 km/h Model 3 and Model Y are Long Range/Performance cars, not the
+  presets' variants; the GR Yaris's km77 speed is only in a video. The model gives 70-71 km/h for those three.
+- No physics or preset changed; the fingerprint is identical.
+### Boosted torque off the rating (C1): the VGT diesels and the ECU-limit overs measured and named (build 497)
+
+- **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test304
+  holds both named lists, which may only shrink.
+- **VGT diesels.** The vane schedule is not the cause. At the Amarok's and Land Cruiser 200's plateau rpm the vanes are
+  already fully shut and still short of target (Amarok 0.12 of 1.50 bar at 1300 rpm), because the ring is sized from
+  the frame size class, not the maker's turbo. A smaller ring reaches target by 1300–1600 rpm (Amarok compExd 50–56 mm,
+  LC200 44–49 mm), so the fix is the makers' turbo sizes, sourced: a preset build, added as Q8b. The Ram holds its full
+  2.28 bar from 1600 rpm and is still −24%: its 1356 Nm is 25.4 bar BMEP, above the diesel IMEP ceiling (build 199).
+- **ECU-limit overs.** No `tqLimit` shipped. Build 138's rule sets one only where the maker quotes a torque plateau; all
+  eight are quoted at a single peak (the Hellcat's 650 lb-ft in FCA's 2014 press kit), and six predate torque-based
+  engine management. GNX +32%, Supra +14%, 300ZX +13%, Sierra RS +13%, Sport quattro +12%, Evo IX +11%, Hellcat +10%
+  go on test304's `OVER_KNOWN`. The ZL1 is now +5% and needs nothing. The test also found the Delta Integrale
+  (+13%, single peak, 1991) and the Land Cruiser 200 (+13% at 2500 rpm, once its ring spools); both named. The 330d
+  (−14% at 2000 rpm, 0.95 of 1.50 bar) is named with the diesels.
+- Left open: the overshoot is the boost curve's shape on these engines (their boost is mostly `unsure`); the Ram's
+  shortfall is the diesel IMEP ceiling.
+
+### The rotaries measured: no honest type factor fits, RX-7 and RX-8 named (build 496)
+
+- Q7 tried to derive the rotary's work factor (`ENGINE_TYPE.rotary.imep` 0.70, fitted). Only one part of it has a
+  source: the slow burn (Vorraro et al., SAE 2022-01-0591), which the model already computes as `rotaryLost` (~0.10),
+  giving 0.90. That leaves out the Wankel chamber's wall heat and apex-seal leakage, so 0.90 is an upper bound.
+- No single factor fits the curve. At 0.90 the RX-7 FD reads 260 hp (+2%) and 320 Nm (+9%), the RX-8 188 hp (−19%)
+  and 205 Nm (−3%). At 1.0 (no rotary loss at all) the RX-8 is still −7% on power while +10% on torque: its power
+  peaks at 7400–7800 rpm against the rated 8200, because a fitted VE bell, not the side ports, sets its breathing.
+- So nothing in the physics changed (fingerprint identical). The RX-7 FD (−25% power, −18% torque) and RX-8 (−41%,
+  −27%) go on `ROTARY_KNOWN` in the new test303, which prints the sweep and may only shrink. The register's `typeImep`
+  entry now names what retiring it needs: chamber wall heat, seal leakage, side-port timing and area in place of
+  `veBell`, and a rotary friction model (friction.js's old curve gives 1.67 bar at 8000 rpm, unsourced).
+
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 495)
+
+- A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
+  standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
+  "1 ft rollout"). Sources: Wikipedia, "Rollout (drag racing)"; EV Database says Tesla's 2.1 s Plaid figure has the
+  rollout subtracted; Car and Driver measured a 0.2 s rollout on the C8 Z06.
+- New sourced preset flag `real.rollout`, on those two cars only. The new `t100AsQuoted()` takes the model's own time
+  over that foot off a flagged car (0.23-0.37 s across the cars; 0.275 s on the Z06). test61 and
+  `tools/scoreboard.mjs` compare through it.
+- C8 Z06: +27% becomes +17% against GM's 2.8 s, and leaves test61's slow-car known list. Plaid: +22% becomes about +11%.
+  The simulation itself moves nothing (identical fingerprint).
+- Left open: the rest of the 0-100 gap on powerful rear-drive cars is launch grip (0.67-0.90 g against about 1 g
+  measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
+  Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
+### Engines off their NA rating: cam timing measured, not the cause (build 494)
+
+- Q5b set out to source cam cards (`ENGINE_CAMS`) for the ten engines on test302's `C3_KNOWN`. First it measured how far
+  a card can move them: swept from 230 to 320 degrees seat to seat, the under-rated engines stay 10–21% under (B16B
+  −11 to −17%, Atom's K20A −13 to −18%, Huracán STO −11 to −16%, BAC Mono −10 to −21%). Their gap is not cam timing.
+- The only card found for an over-rated engine, the M156's (215° at 0.050 in, 11.9 mm, from Web Cams via an MBWorld post;
+  forum figures, no lobe separation), takes the C63 from +18% to +28%. Not shipped. The LS3 and LS7 already carry GM's cards.
+- No factory card was found for the B16B or K20A high cams, the M102, the Huracán or the Cosworth Duratec. The model has
+  one cam profile, so a VTEC high cam could only go in as the whole cam anyway.
+- No preset changed, so the fingerprint and scoreboard are unchanged. `C3_KNOWN` keeps all ten, with the reasons updated.
+  Left open: the spread in BMEP at rated rpm (build 493) is somewhere other than the cam (ports, runners, combustion).
+
+### Naturally aspirated power off the rating: measured, and named until the engines' breathing is sourced (build 493)
+
+- Q5 (C3, G1) looked for the high-rpm loss behind the NA engines over their ratings (LS3 +17%, C63 +18%, LS7 +12%,
+  190E +12%) and under them (Atom −14%, Huracán STO −13%, BAC Mono −13%, EK9 −12%). The measurement says there is no
+  single missing term: at their rated rpm the model gives both groups a BMEP of 11.1–12.6 bar, while their real figures
+  span 9.7 (C63) to 14.4 bar (BAC Mono), at similar inlet Mach index and piston speed. Across the 47 NA engines the
+  model's BMEP moves ~0.56 bar per bar of the real one. The spread is each engine's own cams, ports and runners, which
+  the presets carry only as a cam class: the Huracán LP610-4 and STO share their inputs and make the same 552 hp against
+  ratings of 602 and 631, and the C63's 6.2 makes 571 PS in the SLS (M159) at the same 6800 rpm.
+- Tried from the stalled PRs: #438's compressible intake valve (Heywood C.8–C.9) takes 1–3% off every NA engine's
+  top end, the unders as much as the overs (C63 −2.9 points, BAC Mono −2.0, Atom −0.9). Its runner compliance
+  (x·tan x = AL/V) brings the C63 to +12% but drops the BAC Mono to −18% and the Aygo, MX-5 ND and GR86 to −10 to
+  −12%. Neither is shipped.
+  #435–#437 (exhaust back pressure, scavenging) are exhaust-side and do not touch the spread.
+- New test302 names the ten engines past 10% on `C3_KNOWN`, each with its reason; it may only shrink. The S2000 sits
+  at −10.0% and is off the list. No physics changed: the fingerprint is identical. Left for Q5b (a preset data build,
+  outside the engine lane): sourced cam timing (and VTEC's high cam) for the listed engines, then re-measure. The
+  Trabant (+15%, ported two-stroke) and the rotaries (Q7) are outside test302.
+
+### The piston-speed limit is the fastest production engine's published figure (build 492)
+
+- `PISTON_SPEED_LIMIT` goes from 25 m/s (the owner's choice in build 219) to **26.9 m/s**, the figure Audi publishes
+  for its 5.2 FSI V10 at its 8,700 rpm limit (Audi MediaCenter, "The fastest production Audi ever – the new Audi R8:
+  engine", 2015). At 25, the presets' own redlines put the Huracán (26.3 m/s), Murciélago LP640 (25.2) and BAC Mono
+  (25.1) past it, so they took PISTON SPEED wear free-revving at their own limiter (test145, red since build 451).
+- test145: 93 of 93 real engines now free-rev 120 s without wear (was 89). The Mono's blank wear cause went with it.
+- The same constant drives the design reliability index: an engine between 25 and 26.9 m/s at its redline no longer
+  pays 7 points per m/s. Fingerprint identical (5331 values); scoreboard unchanged.
+- Guide (Wear page, and "road engines sit at 15–27 m/s"), README and test130 say 26.9.
+- Left open: test130's radiator check was already red on `main`: the editor's per-type redline range clamps the Radical
+  (10,500 → 9,500 rpm) and the Trabant (4,500 → 5,500), so their radiator ratings no longer match. Out of this build's
+  lane; named in `RAD_KNOWN` in test130.
+
+### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 495)
+
+- **Five top speeds marked governed** (queue Q9, scoreboard D1): the S660, Beat and Cappuccino (Japan's voluntary
+  140 km/h kei limit), the 370Z (Europe's 250 km/h limit) and the GR86 (225 km/h; governed by derivation: the 200 PS
+  GT86 was quoted at the same 140 mph, where drag alone would give the GR86 ~5% more). They now load with their
+  governor and are not scored as drag-limited. The Cappuccino's top goes 150 → 140 km/h (encycarpedia: 87 mph).
+  Scoreboard top speed: mean |error| 4.8% → 3.8%, cars over 10% 9 → 4. Nothing else moved; lap times are identical.
+- **R34 GT-R rating** (D2): Nissan only ever quoted the 280 PS agreement figure, and no sourced crank dyno exists, so
+  276 hp stays, marked unsure, and the model's +42% is a named gap in test301.
+- **Aygo 0–100** (D3): 14.2 s is Toyota UK's 2014 launch figure for the manual (the x-shift is 15.5 s), so the data
+  stands; the model's −22% is C5's gap, named in test301.
+- Left open: no JAMA document for the kei limit (Wikipedia's summary only), and Toyota does not say "limited" for the
+  GR86, so both tops stay in `unsure`.
+### The guide and README brought up to the code at build 489 (build 490)
+
+`plans/v1-scope.md` item 10, autopilot Q4 (supersedes PR #449). Docs only: no physics or preset changed, so the fingerprint is identical.
+
+- **Guide, new text** for builds 441–485 on the page each belongs to, at LV1, LV2 and LV3 where it was missing:
+  peak cylinder pressure, pre-ignition, crevice loss and the ECU's boost cut (Compression & knock, with VC-T's real-life
+  line); the diesel's common rail, pilot and glow plugs, its unthrottled bench and the two-stroke's expansion chamber
+  (Engine types); crank smoothness, balance shaft and torsional damper (Crank & firing order); oil pressure, wet and
+  dry sump, blow-by, piston rings and engine braking at the limiter (Friction; Gearing); silencer back-pressure and the
+  particulate filter (Back-pressure); the electric turbo and MGU-H (Turbo lag); the blowers' adiabatic efficiency
+  (Superchargers); the factory water-to-air engines (Intercoolers); catalyst light-off and WLTP cold-start g/km
+  (Emissions); altitude (Elevation; Aero); wing stall, bump-stop downforce and ride height (Aero); pack cooling,
+  inverter heat, the two-speed EV gearbox and MHEV/P3/P4 hybrids (electric pages); the five newer series and the
+  timed-race countdown (Championship); the track view's scale and effects (The racing line); the race map's
+  zoom, pan and pinch at every level (build 488).
+- **Wear table** gains pre-ignition, over-pressure, low oil pressure / starvation, piston speed / apex seal and
+  torsional resonance, and the turbo's own health.
+- **Stale text corrected**: "the silencer's back-pressure is not modelled" (it is, since build 454), "a turbo cannot
+  fail" (build 467), "crank torsional resonance is not modelled" (build 473), "no catalyst brick temperature / no g/km
+  accounting" (build 463), "an aero car's ride height is not modelled" (the stepped car's is, build 456), the
+  low-tension ring line (build 472), and a code comment in `parts.js` that still had the catalyst ramp in place
+  (retired in build 476).
+- **README**: an engine-systems paragraph (builds 461–484), the newer wear causes, the build-452 hybrid and EV
+  options, the guide's size (72 pages in 10 sections), the turbine A/R ruling (build 486), boosted low-rpm torque as
+  measured in build 474, test60's limiter list as it stands (23), the Prius's WLTP figure after build 489 (4.44 → 4.46 L/100 km), the suite size (273), and the Dino line removed
+  (`RATING_KNOWN` is empty).
+- **Left open**: the new guide text has no Greek (paused, AGENTS.md §0), so in Greek the edited blocks show their
+  older translation, without the added sentences. A stale comment in `parts.js` (the catalyst ramp, retired in build
+  476) is left for a code build: this one stays in the documentation lane.
 ### `main` green: the Prius charges its pack on the WLTP cycle again, and five stale locks are ruled (build 489)
 
 Supersedes PR #448 (its fixes, plus the rulings it left open; `plans/v1-autopilot.md` Q1).

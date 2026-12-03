@@ -672,6 +672,26 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            error, and what the air, the tyres and the slope take. Throttle is that force over what the engine has in
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
+// The grip each axle has now, as a share of what the lap solver planned on (build 500, Q3). The plan had warm, new
+// tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
+// less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
+// driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
+// by its wheels' loads: [front, rear] share of the plan, then [front, rear] share of the tyre's full grip (for its
+// peak slip angle).
+function driveGripNow(car,s){
+  const out=[1,1,1,1],lb=car.camBest!=null?car.camBest:-1.5,cl=car.camLoss||0,ay=Math.abs(s.ayF||0),D=180/Math.PI;
+  const law=x=>Math.max(0.7,1-cl*Math.abs(x-lb));
+  for(let k=0;k<2;k++){let W=0,Q=0,C=0,P=0;const o=s.Fz&&s.Fz[2*k+1]>s.Fz[2*k]?2*k+1:2*k;
+    const st=((k?car.camR:car.camF)||0)*D,rl=(car.rollFull||0)*ay*(1-((k?car.recR:car.recF)||0))*D;
+    for(let i=2*k;i<2*k+2;i++){const w=s.Fz?Math.max(0,s.Fz[i]):1;
+      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1,p=1;
+      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=law((dir?-dir*gm:-Math.abs(gm))*D);
+        p=law((i===o?st:-st)+rl);}
+      W+=w;Q+=w*q;C+=w*q*c;P+=w*p;}
+    if(!(W>0))continue;
+    out[k]=Math.min(Q/W,C/P);out[2+k]=C/W;}
+  return out;
+}
 function driveDriver(car,s,line,d){
   const N=line.length,L=car.a+car.b,g=DRIVE_G,wrap=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
   const PREVIEW=0.15,PULL=d.pull||1.5,PAST=1.2,SPEED=1;  // s of road read ahead; 1/s to the line (d.pull: the moose driver's, build 353); of the peak slip; 1/s on the speed error
@@ -685,7 +705,8 @@ function driveDriver(car,s,line,d){
   const kap=wrap(Math.atan2(c1.y-c.y,c1.x-c.x)-Math.atan2(c.y-c0.y,c.x-c0.x))/(Math.hypot(c.x-c0.x,c.y-c0.y)||1);
   // ---- the wheel
   const vf=Math.atan2(s.vy+car.a*s.yaw,Math.max(1,s.vx));               // where the front axle is going, against the car
-  const pkF=Math.atan(3*car.muF/car.cc),pkR=Math.atan(3*car.mu/car.cc);  // the slip angles the tyres peak at
+  // the slip angles the tyres peak at, on the grip they have now: the brush tyre's peak, tan by the grip (as the ESP has it)
+  const G=driveGripNow(car,s),pkF=Math.atan(3*G[2]*car.muF/car.cc),pkR=Math.atan(3*G[3]*car.mu/car.cc);
   const need=s.vx*s.vx*kap/(g*car.cc);                                  // (m b/L) v^2 kap over the front's C = cc (m g b/L)
   const aR=(s.alpha[2]+s.alpha[3])/2,over=Math.sign(aR)*Math.max(0,Math.abs(aR)-pkR);
   const want=wrap(hp-s.psi-vf)+need-Math.atan2(PULL*e,3+s.vx)-over;
@@ -693,9 +714,12 @@ function driveDriver(car,s,line,d){
   const toeF=s.toe?(s.toe[0]+s.toe[1])/2:0,delta=vf-toeF+Math.max(-PAST*pkF,Math.min(PAST*pkF,want));
   // ---- the pedals
   const ease=Math.max(0,Math.min(1,2*(Math.max(Math.abs(s.alpha[2]),Math.abs(s.alpha[3]))/pkR-1)));   // rear past its peak: off the plan by 1.5 x
-  const plan=(p1.v*p1.v-p0.v*p0.v)/(2*ds)+SPEED*(p0.v-s.vx);
+  // the lap's speeds were planned on the full grip: at a radius v^2 = mu g R, and a stop from v takes v^2 / (2 mu g),
+  // so on the grip the tyres have now each speed is the plan's by the root of the share (the lower axle's)
+  const gv=Math.sqrt(Math.min(G[0],G[1])),v0=p0.v*gv,v1=p1.v*gv;
+  const plan=(v1*v1-v0*v0)/(2*ds)+SPEED*(v0-s.vx);
   const rhoF=envAirRho(car),vAirF=Math.max(0,s.vx+envWind(car)),dnF=0.5*rhoF*car.clA*vAirF*vAirF;
-  const F=car.m*plan*(1-ease)+0.5*rhoF*car.cdA*vAirF*vAirF+car.crr*(car.m*g+dnF)+car.m*g*p0.grade;
+  const F=car.m*(plan<0?plan:plan*(1-ease))+0.5*rhoF*car.cdA*vAirF*vAirF+car.crr*(car.m*g+dnF)+car.m*g*p0.grade;
   const k=s.gear>0?car.ratios[s.gear-1]*car.fd*car.eff/car.r:0,wot=driveEngine(car,1,s.rpm,s.boost,s.soc),ov=-driveEngine(car,0,s.rpm,s.boost,s.soc);
   let thr=k>0?(F/k+ov)/Math.max(1,wot+ov):0,brk=0;
   if(thr<0){brk=Math.min(1,-(F+ov*k)/car.brakeF);thr=0;}
@@ -817,8 +841,10 @@ function stepCar(car,s,u,dt){
     if(car.esp){let M=0;
       if(s.vx>A.espVmin){
         // the grip is the tyres' own on what is under them or, where the car is already turning harder (downforce, a
-        // banked dip), what it has shown. On a lower grip the brush tyre peaks at a smaller angle, tan by the grip.
-        const gF=(gr?(gr[0]+gr[1])/2:1)*gWet,gB=(gr?(gr[2]+gr[3])/2:1)*gWet,pkF=gF<1?Math.atan(gF*Math.tan(car.pkF)):car.pkF,pkB=gB<1?Math.atan(gB*Math.tan(A.espBeta)):A.espBeta;
+        // banked dip), what it has shown. On a lower grip the brush tyre peaks at a smaller angle, tan by the grip:
+        // the grip the tyres have now, tread heat, wear and lean included (driveGripNow, as the driver reads it).
+        const Gn=driveGripNow(car,s),gF=(gr?(gr[0]+gr[1])/2:1)*gWet,gB=(gr?(gr[2]+gr[3])/2:1)*gWet,qF=gF*Gn[2],qB=gB*Gn[3],
+          pkF=qF<1?Math.atan(qF*Math.tan(car.pkF)):car.pkF,pkB=qB<1?Math.atan(qB*Math.tan(A.espBeta)):A.espBeta;
         const lim=Math.max(car.mu*gz*(gF+gB)/2,Math.abs(s.ayF))/s.vx,ref=Math.max(-lim,Math.min(lim,s.vx*delta/(L*Math.max(0.1,1+car.Kus*s.vx*s.vx))));
         // too little yaw counts only once the front tyres are past their peak, where more lock does nothing
         const sg=Math.sign(ref),ex=(ref-s.yaw)*sg-A.espBand;

@@ -271,5 +271,11 @@
   "test296.mjs": 9000,
   "test297.mjs": 8000,
   "test298.mjs": 12000,
-  "test300.mjs": 280000
+  "test300.mjs": 280000,
+  "test301.mjs": 15000,
+  "test302.mjs": 60000,
+  "test303.mjs": 15000,
+  "test304.mjs": 150000,
+  "test305.mjs": 25000,
+  "test306.mjs": 235000
 }

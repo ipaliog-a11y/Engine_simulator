@@ -95,7 +95,9 @@ const kept = await page.evaluate(() => document.getElementById('livePanel').clas
 await page.click('#btnLiveFold'); const back = await h();
 console.log(`== fold: ${full.toFixed(0)} px -> ${folded.toFixed(0)} px (${(folded / full * 100).toFixed(0)}%), POWER ${foldVis.row1 ? 'shown' : 'hidden'}, THERMAL EFF ${foldVis.row2 ? 'shown' : 'hidden'}; after a reload ${kept ? 'still folded' : 'open'}; unfolded ${back.toFixed(0)} px ==`);
 // The exhaust analyser sits inside the fold, so the closed panel is about a fifth of the open one, not a third.
-if (!(folded / full > 0.16 && folded / full < 0.30)) fails.push(`folded, LIVE OUTPUT is ${(folded / full * 100).toFixed(0)}% of its height, not about a fifth`);
+// Build 505 (Q12): lower bound 0.16 -> 0.12. The engine-systems builds put more LIVE tiles inside the fold (open 387 px at
+// build 440, 449 at 467, 512 at 476, 561 at 503) while the folded panel stays 78-89 px: the fold works, the open panel grew.
+if (!(folded / full > 0.12 && folded / full < 0.30)) fails.push(`folded, LIVE OUTPUT is ${(folded / full * 100).toFixed(0)}% of its height, not about a fifth`);
 if (!foldVis.row1 || foldVis.row2) fails.push('folded, LIVE OUTPUT does not keep just its first row');
 if (!kept) fails.push('the fold is not kept across a reload');
 if (Math.abs(back - full) > 1) fails.push('unfolding does not give the full height back');
