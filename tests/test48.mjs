@@ -272,7 +272,7 @@ const T100_WORST_CAP = 15;
 // under 1 hp off the top of its curve, the wheel-torque crossover moved the shift a few rpm earlier, and the shift's
 // 0.4 s now lands before 100 km/h instead of after it (5.32 -> 5.72 s). Its 0-60 mph is unchanged (5.09 s). A
 // threshold, not an engine: retire when a change moves the shift back past 100 km/h.
-// Retired, build 500 (Q10, X1): the Supra is +7%, inside the 15% cap; the shift has moved back past 100 km/h.
+// Retired, build 501 (Q10, X1): the Supra is +7%, inside the 15% cap; the shift has moved back past 100 km/h.
 const T100_KNOWN = {};
 const tRms = rms(out.filter(r => r.t100).map(r => pc(r.t100, r.real.t100)));
 if (tRms > T100_RMS_BUDGET) fails.push(`0-100 RMS ${tRms.toFixed(1)}% over budget ${T100_RMS_BUDGET}%`);

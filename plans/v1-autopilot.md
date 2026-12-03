@@ -29,7 +29,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
   Murciélago, BAC Mono). Derive the limit (material and stroke, sourced) or set it from the fastest production
   engines' published mean piston speed, cited. No preset change.
-- [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
+- [x] **Q3 · B1, test170.** (build 500) The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
   grip (build 450). Make the driver read the same grip. No car may leave the line.
 - [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
@@ -56,7 +56,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   preset build (the LC200 may also take Toyota's 650 Nm plateau as `tqLimit`). Then re-measure test304 and shrink both lists. The Ram stays named (diesel IMEP ceiling).
 - [x] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
   Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
-- [x] **Q10 · Rulings R1, R2, X1** (build 500: lists signed off, register ruled, redline range fixed, test198 updated) and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
+- [x] **Q10 · Rulings R1, R2, X1** (build 501: lists signed off, register ruled, redline range fixed, test198 updated) and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
 - [x] **Q11 · D4, lap times and moose figures.** (build 498: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
   time out of the v1.0 scoreboard, with the reason.

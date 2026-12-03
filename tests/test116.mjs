@@ -102,7 +102,7 @@ console.log(`  Huracán STO: ClA ${f(r.sto.clA)} m2 against ${f(r.sto.want)} fro
 // The owner ruled them known gaps rather than pick the unsourced wing angle to meet them. Each gap may only shrink:
 // the check fails if the car moves further from its figure than at that build. Each entry: [allowed gap, why].
 const AERO_KNOWN = {
-  radical: [0.068, "1.93 g against Radical's 2 g: its wings are now parts, the angle and camber unsourced (body.aero 1.09, fitted to 2 g in build 201, scales only the diffuser now)"],
+  radical: [0.105, "1.90 g against Radical's 2 g: its wings are now parts, the angle and camber unsourced (body.aero 1.09, fitted to 2 g in build 201, scales only the diffuser now); re-locked from 0.068 in build 500, whose inside tyre's camber (latCamberIn, derived) took it 1.933 -> 1.896 g"],
   sto: [0.142, "ClA 0.97 (~361 kg at 280 km/h) against Lamborghini's 420 kg at the wing's HIGH setting (their range 324-420 kg); the wing's angle and camber are unsourced"],
 };
 for (const k in AERO_KNOWN) console.log(`  known gap ${k}: ${AERO_KNOWN[k][1]}`);

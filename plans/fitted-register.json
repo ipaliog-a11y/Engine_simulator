@@ -42,7 +42,7 @@
    "file": "gas-dynamics.js",
    "match": "const EV_RATIO",
    "standsFor": "exhaust valve over intake valve diameter, one value for every factory head (a designed head sets its own)",
-   "retiredBy": "kept: a rule until after v1.0 (Q10, build 500, under the owner's delegation, plans/v1-decisions.md). 50 of the 108 factory engines carry their own sourced valves (ENGINE_VALVES, build 287); the rest take 0.83, the usual design ratio (Heywood ch. 5: exhaust valves 0.8-0.85 of the intake), because no maker sheet or service manual for their heads was found. After v1.0: each remaining engine's valves, sourced",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation, plans/v1-decisions.md). 50 of the 108 factory engines carry their own sourced valves (ENGINE_VALVES, build 287); the rest take 0.83, the usual design ratio (Heywood ch. 5: exhaust valves 0.8-0.85 of the intake), because no maker sheet or service manual for their heads was found. After v1.0: each remaining engine's valves, sourced",
    "phase": "B2",
    "state": "rule"
   },
@@ -105,7 +105,7 @@
    "file": "tyres-brakes-driveline.js",
    "match": "const AERO_FRONT",
    "standsFor": "lift and drag coefficients per front and rear aero kit (a designed rear wing sets its own, build 291; a front wing, build 306)",
-   "retiredBy": "kept: a rule until after v1.0 (Q10, build 500, under the owner's delegation; the scoreboard's R2, with test116's AERO_KNOWN). The wings are parts (builds 291, 306, 415); what is left fitted is the splitter (Cl 0.25, Cd 0.010) and the lip (Cl 0.20, Cd 0.008), and no maker publishes either's lift. After v1.0: the splitter as a part with chord-wise ground effect (Zerihan & Zhang), then each kit car's wing",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation; the scoreboard's R2, with test116's AERO_KNOWN). The wings are parts (builds 291, 306, 415); what is left fitted is the splitter (Cl 0.25, Cd 0.010) and the lip (Cl 0.20, Cd 0.008), and no maker publishes either's lift. After v1.0: the splitter as a part with chord-wise ground effect (Zerihan & Zhang), then each kit car's wing",
    "phase": "D",
    "state": "rule"
   },
@@ -114,7 +114,7 @@
    "file": "tyres-brakes-driveline.js",
    "match": "const AERO_FLOOR",
    "standsFor": "lift, drag and centre of pressure per floor kit",
-   "retiredBy": "kept: a rule until after v1.0 (Q10, build 500, under the owner's delegation). The undertray (Cl 0.35) and diffuser (Cl 0.80) and their centres of pressure are unsourced; no maker publishes a floor's downforce apart from the whole car's. After v1.0: the floor part (ride height, diffuser area and angle), with aero by ride height and pitch",
+   "retiredBy": "kept: a rule until after v1.0 (Q10, build 501, under the owner's delegation). The undertray (Cl 0.35) and diffuser (Cl 0.80) and their centres of pressure are unsourced; no maker publishes a floor's downforce apart from the whole car's. After v1.0: the floor part (ride height, diffuser area and angle), with aero by ride height and pitch",
    "phase": "D",
    "state": "rule"
   },

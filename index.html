@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 500</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 501</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -3053,7 +3053,7 @@ The anti-roll bar adds 55% of that at STANDARD, about a third of the total. The 
 So a tall car on a narrow track rolls more on the same kit, and high roll centres roll it less. The "typical car" column is a roll arm of 0.40 m on a 1.55 m track. A spring step is 1.3× the rate, a bar step 1.5× the bar. In a steady corner springs and bars do the same job, adding roll stiffness; the springs also set the ride frequency that dampers will work against.<br>
 A tyre makes its most side force leaning about −1.5° into the turn and loses about 1.5% per degree either side. The loaded outside tyre's angle is the static camber plus the share of the body roll its axle's geometry does not claw back (the recovery r):
 <span class="geq">camber<sub>loaded</sub> = camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g</span>
-That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
+The inside tyre leans the same way with the body, which against the turn is its static camber reversed: camber<sub>inside</sub> = −camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g, so negative static camber costs it twice; each tyre loses its own share, by its own load (build 500). That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
 <b>Geometry (build 173).</b> An independent wheel swings about its instant centre, seen from the front, so when the body rolls the outside wheel rises into bump and turns back by its travel over the swing-arm length: r = (t/2) / swing arm, from the axle's own track t.
 <div class="gtab-wrap"><table class="gtab"><tr><th>geometry</th><th>swing arm</th><th>recovery r</th><th>roll centre</th></tr>
 <tr><td>MacPherson strut</td><td>~3.0 m</td><td>~0.25</td><td>80 mm</td></tr>
@@ -10342,14 +10342,21 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // so the car corners only as hard as the axle that runs out first allows: the front (understeer) or the rear
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
-function latCamberF(ay,camber,recov){return 1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST);}
+// The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
+// Build 500 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
+// floored at 0.7, as driveTyre is.
+function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,camber,recov);   // no turn, no inside: both at their static lean, as driveTyre has a wheel with no slip angle
+  return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-function axleLatCap(Nax,d,FzRef,sg){
-  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N);
-  if(!(sg>0))return (o>0?tyreMu(o,FzRef)*o:0)+(inr>0?tyreMu(inr,FzRef)*inr:0);
-  return (o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 500), 1 each without.
+function axleLatCap(Nax,d,FzRef,sg,cf){
+  const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
+  if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
+  return co*(o>0?tyreMu(o,FzRef)*o*roadGrip(sg/o):0)+ci*(inr>0?tyreMu(inr,FzRef)*inr*roadGrip(sg/inr):0);
 }
 // v: the speed, for the road's bumps (build 216); none on a smooth test surface. q: the line point, for the kerbs under the
 // wheels (build 217): the car's warp q.kw (rad) and its rate along the line q.kws (rad/m) twist it through the springs,
@@ -10365,8 +10372,8 @@ function latBalance(N,ay,dn,ax,v,q){
   const cF=vehicle.camberF!=null?vehicle.camberF:vehicle.camber,cR=vehicle.camberR!=null?vehicle.camberR:vehicle.camber;
   let kF=0,kR=0;
   if(q&&q.kw){const Mk=(vehicle.warpK||0)*q.kw+(vehicle.warpC||0)*(q.kws||0)*(v||0);kF=-q.turn*Mk/Math.max(0.8,tF);kR=q.turn*Mk/Math.max(0.8,tR);}
-  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v))*latCamberF(ay,cF,rF),
-        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v))*latCamberF(ay,cR,rR);
+  const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v),[latCamberF(ay,cF,rF),latCamberIn(ay,cF,rF)]),
+        capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v),[latCamberF(ay,cR,rR),latCamberIn(ay,cR,rR)]);
   // the lateral acceleration each axle alone would allow, as a share of N
   const muF=capF/Math.max(1,fWt*N),muR=capR/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF,capR,Nf,Nr};
@@ -17040,6 +17047,26 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            error, and what the air, the tyres and the slope take. Throttle is that force over what the engine has in
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
+// The grip each axle has now, as a share of what the lap solver planned on (build 500, Q3). The plan had warm, new
+// tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
+// less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
+// driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
+// by its wheels' loads: [front, rear] share of the plan, then [front, rear] share of the tyre's full grip (for its
+// peak slip angle).
+function driveGripNow(car,s){
+  const out=[1,1,1,1],lb=car.camBest!=null?car.camBest:-1.5,cl=car.camLoss||0,ay=Math.abs(s.ayF||0),D=180/Math.PI;
+  const law=x=>Math.max(0.7,1-cl*Math.abs(x-lb));
+  for(let k=0;k<2;k++){let W=0,Q=0,C=0,P=0;const o=s.Fz&&s.Fz[2*k+1]>s.Fz[2*k]?2*k+1:2*k;
+    const st=((k?car.camR:car.camF)||0)*D,rl=(car.rollFull||0)*ay*(1-((k?car.recR:car.recF)||0))*D;
+    for(let i=2*k;i<2*k+2;i++){const w=s.Fz?Math.max(0,s.Fz[i]):1;
+      const q=s.tyreT?driveTyreTempGrip(s.tyreT[i],car)*driveTyreWearGrip(s.tyreW?s.tyreW[i]:0):1;let c=1,p=1;
+      if(cl&&s.camber){const a=s.alpha[i],dir=Math.abs(a)>1e-3?Math.sign(a):0,gm=s.camber[i];c=law((dir?-dir*gm:-Math.abs(gm))*D);
+        p=law((i===o?st:-st)+rl);}
+      W+=w;Q+=w*q;C+=w*q*c;P+=w*p;}
+    if(!(W>0))continue;
+    out[k]=Math.min(Q/W,C/P);out[2+k]=C/W;}
+  return out;
+}
 function driveDriver(car,s,line,d){
   const N=line.length,L=car.a+car.b,g=DRIVE_G,wrap=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
   const PREVIEW=0.15,PULL=d.pull||1.5,PAST=1.2,SPEED=1;  // s of road read ahead; 1/s to the line (d.pull: the moose driver's, build 353); of the peak slip; 1/s on the speed error
@@ -17053,7 +17080,8 @@ function driveDriver(car,s,line,d){
   const kap=wrap(Math.atan2(c1.y-c.y,c1.x-c.x)-Math.atan2(c.y-c0.y,c.x-c0.x))/(Math.hypot(c.x-c0.x,c.y-c0.y)||1);
   // ---- the wheel
   const vf=Math.atan2(s.vy+car.a*s.yaw,Math.max(1,s.vx));               // where the front axle is going, against the car
-  const pkF=Math.atan(3*car.muF/car.cc),pkR=Math.atan(3*car.mu/car.cc);  // the slip angles the tyres peak at
+  // the slip angles the tyres peak at, on the grip they have now: the brush tyre's peak, tan by the grip (as the ESP has it)
+  const G=driveGripNow(car,s),pkF=Math.atan(3*G[2]*car.muF/car.cc),pkR=Math.atan(3*G[3]*car.mu/car.cc);
   const need=s.vx*s.vx*kap/(g*car.cc);                                  // (m b/L) v^2 kap over the front's C = cc (m g b/L)
   const aR=(s.alpha[2]+s.alpha[3])/2,over=Math.sign(aR)*Math.max(0,Math.abs(aR)-pkR);
   const want=wrap(hp-s.psi-vf)+need-Math.atan2(PULL*e,3+s.vx)-over;
@@ -17061,9 +17089,12 @@ function driveDriver(car,s,line,d){
   const toeF=s.toe?(s.toe[0]+s.toe[1])/2:0,delta=vf-toeF+Math.max(-PAST*pkF,Math.min(PAST*pkF,want));
   // ---- the pedals
   const ease=Math.max(0,Math.min(1,2*(Math.max(Math.abs(s.alpha[2]),Math.abs(s.alpha[3]))/pkR-1)));   // rear past its peak: off the plan by 1.5 x
-  const plan=(p1.v*p1.v-p0.v*p0.v)/(2*ds)+SPEED*(p0.v-s.vx);
+  // the lap's speeds were planned on the full grip: at a radius v^2 = mu g R, and a stop from v takes v^2 / (2 mu g),
+  // so on the grip the tyres have now each speed is the plan's by the root of the share (the lower axle's)
+  const gv=Math.sqrt(Math.min(G[0],G[1])),v0=p0.v*gv,v1=p1.v*gv;
+  const plan=(v1*v1-v0*v0)/(2*ds)+SPEED*(v0-s.vx);
   const rhoF=envAirRho(car),vAirF=Math.max(0,s.vx+envWind(car)),dnF=0.5*rhoF*car.clA*vAirF*vAirF;
-  const F=car.m*plan*(1-ease)+0.5*rhoF*car.cdA*vAirF*vAirF+car.crr*(car.m*g+dnF)+car.m*g*p0.grade;
+  const F=car.m*(plan<0?plan:plan*(1-ease))+0.5*rhoF*car.cdA*vAirF*vAirF+car.crr*(car.m*g+dnF)+car.m*g*p0.grade;
   const k=s.gear>0?car.ratios[s.gear-1]*car.fd*car.eff/car.r:0,wot=driveEngine(car,1,s.rpm,s.boost,s.soc),ov=-driveEngine(car,0,s.rpm,s.boost,s.soc);
   let thr=k>0?(F/k+ov)/Math.max(1,wot+ov):0,brk=0;
   if(thr<0){brk=Math.min(1,-(F+ov*k)/car.brakeF);thr=0;}
@@ -41196,7 +41227,7 @@ const HYB_VEHICLE_PRESETS=[
 ];
 // What a player picks from: the combustion tables, then the electric and hybrid ones.
 const FACTORY_ENGINES=PRESETS.concat(EV_ENGINE_PRESETS,HYB_ENGINE_PRESETS), FACTORY_CARS=VEHICLE_PRESETS.concat(EV_VEHICLE_PRESETS,HYB_VEHICLE_PRESETS);
-// The editor's redline range per type admits every factory engine of that type (build 500, Q10): a range narrower than a
+// The editor's redline range per type admits every factory engine of that type (build 501, Q10): a range narrower than a
 // maker's own redline clamped the Radical (10,500 rpm) to 9,500 and the Trabant (4,500) to 5,500 when they loaded.
 for(const p of PRESETS){const t=ENGINE_TYPE[p.engine.type||'petrol4'],r=p.engine.redline;
   if(t&&r>0){t.redMin=Math.min(t.redMin,r);t.redMax=Math.max(t.redMax,r);}}

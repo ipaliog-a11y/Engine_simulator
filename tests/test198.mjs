@@ -40,7 +40,7 @@ const WANT = { 'Toyota Land Cruiser 200 VX 4.5 D-4D (2015)': 'fric', 'Volkswagen
   'Lancia Delta HF Integrale Evoluzione (1992)': 'visc', 'Porsche 911 Turbo (993, 1995)': 'visc', 'Lamborghini Diablo VT (1993)': 'visc',
   'Lamborghini Murciélago LP640 (2006)': 'visc', 'Audi Sport quattro (1984)': 'open',
   'Nissan GT-R (R35, 2017)': 'lock f0 L0.5', 'Nissan Skyline GT-R V-spec (R34, 1999)': 'lock f0 L0.5', 'Ford Focus RS (Mk3, 2016)': 'lock f1 L0.7',
-  // build 457 (ruled in Q10, build 500): sourced splits with a clutch, as a bias band; the bands' widths are PROBABLE
+  // build 457 (ruled in Q10, build 501): sourced splits with a clutch, as a bias band; the bands' widths are PROBABLE
   'Subaru Impreza WRX STI (GD, 2004)': 'fric', 'Mitsubishi Lancer Evolution IX (2006)': 'fric', 'Toyota GR Yaris (2020)': 'fric',
   'Lamborghini Huracán LP610-4 (2014)': 'fric' };
 for (const [n, t] of Object.entries(R.table)) { const w = WANT[n] || 'lock'; if (t !== w) fails.push(`${n}: centre ${t}, want ${w}`); }

@@ -20,7 +20,7 @@ await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 
 await page.waitForTimeout(400);
 const PERIOD = 'a period road test on period tyres, against the model\'s modern compounds and perfect shifts';
 const MODERN = 'the maker\'s figure; the model shifts perfectly and launches without hesitation (C5, not traced further)';
-// Each entry: [cap, the |error| measured at build 500 rounded up; reason].
+// Each entry: [cap, the |error| measured at build 501 rounded up; reason].
 const C5_KNOWN = {
   'Lamborghini Countach LP400 (1974)': [21, PERIOD],
   'Ford Mustang Fastback 289 (1965)': [20, PERIOD + '; its power is a gross rating as well'],

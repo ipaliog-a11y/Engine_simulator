@@ -127,7 +127,7 @@ const HYB_VEHICLE_PRESETS=[
 ];
 // What a player picks from: the combustion tables, then the electric and hybrid ones.
 const FACTORY_ENGINES=PRESETS.concat(EV_ENGINE_PRESETS,HYB_ENGINE_PRESETS), FACTORY_CARS=VEHICLE_PRESETS.concat(EV_VEHICLE_PRESETS,HYB_VEHICLE_PRESETS);
-// The editor's redline range per type admits every factory engine of that type (build 500, Q10): a range narrower than a
+// The editor's redline range per type admits every factory engine of that type (build 501, Q10): a range narrower than a
 // maker's own redline clamped the Radical (10,500 rpm) to 9,500 and the Trabant (4,500) to 5,500 when they loaded.
 for(const p of PRESETS){const t=ENGINE_TYPE[p.engine.type||'petrol4'],r=p.engine.redline;
   if(t&&r>0){t.redMin=Math.min(t.redMin,r);t.redMax=Math.max(t.redMax,r);}}
