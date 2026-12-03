@@ -27,10 +27,18 @@ function hybRaceModel(solve,grips,fuelRate,line){
   const top=(grips.length-1)*RACE_FUEL.length,fr=prof[top+1].fr;
   let fpl=0,rpmSum=0;for(let i=0;i<n;i++){const j=(i+1)%n;fpl+=fr[i]*line[i].ds3/Math.max(2,(nomD.v[i]+nomD.v[j])/2);rpmSum+=nomD.replay.rpm[i]||0;}
   const lapD=Math.max(1,nomD.lap);
-  return {prof,D,usable,fplKg:fpl/1000,qual:prof[top].lap,lapD:nomD.lap,socHi:t.socHi,socT:t.socT,
+  // the depleting lap's own trace for the race's heat (build Q12b): per point the motor's shaft power (W, + deploying,
+  // - regenerating, hybLapEnergy) and its speed, and a front axle motor's bus power where it drives (as hybLapHeat)
+  const pm=Float32Array.from(nomD.hy.pm),rpmP=Float32Array.from(nomD.replay.rpm),pf=new Float32Array(n);
+  if(e.hy.front&&!e.hy.roadMotor)for(let i=0;i<n;i++)if(pm[i]>0){
+    const Ff=hybFrontF(nomD.v[i]);if(!(Ff>0))continue;
+    const nf=nomD.v[i]/vehicle.rTire*vehicle.frontFd*30/Math.PI,Tf=Ff*vehicle.rTire/(vehicle.frontFd*HYB_FRONT_EFF);
+    pf[i]=Ff*nomD.v[i]/HYB_FRONT_EFF+motorLosses(e.hy.front.motor,Tf,Math.max(nf,1),hybBusV(e.hy),{w:80,c:75,r:60}).total;
+  }
+  return {pm,rpmP,pf,etaBoost:psBoostEta(e.hy),prof,D,usable,fplKg:fpl/1000,qual:prof[top].lap,lapD:nomD.lap,socHi:t.socHi,socT:t.socT,
     deployKJ:nomD.hy.deployKJ,regenKJ:nomD.hy.regenKJ,
     motor:e.hy.motor,pack:e.hy.pack,V:hybBusV(e.hy),tCool:e.hy.motor.cool.tCool,
-    pDeployW:nomD.hy.deployKJ*1000/lapD,pRegenW:nomD.hy.regenKJ*1000/lapD,rpmAvg:Math.max(500,rpmSum/Math.max(1,n))};
+    rpmAvg:Math.max(500,rpmSum/Math.max(1,n))};
 }
 // The share of the depleting laps that E kJ lasts over the laps left (1: all of them).
 function hybRacePlanX(M,E,left){
@@ -44,20 +52,22 @@ function hybRaceCarInit(c,plan){
   c.hyT={w:tc,c:tc,r:tc,b:PACK_COOLANT};c.hyPeak={w:tc,b:PACK_COOLANT};c.hyDerate=1;
 }
 // Step hybrid pack and motor temperatures during a race; thermal derating reduces deploy share c.hyX.
+// Build Q12b: the heat comes from the depleting lap's own power at the car's point on the line (I²R through the pack,
+// the motor's losses at that torque and speed), not from a duty assumption. At share x the deploy is the depleting
+// lap's cut in proportion to x's energy (the balance's own rule, hybridLap): regen + x·(deploy − regen) over deploy.
+const HYB_RACE_LOSS0={cu:0,rcu:0,fe:0,feS:0,feR:0,mech:0,inv:0,total:0};
 function hybRaceHeatStep(M,c,dt){
   const H=M.hy;if(!H||!H.pack||!H.motor||!(dt>0))return;
   if(!c.hyT){const tc=H.tCool!=null?H.tCool:65;c.hyT={w:tc,c:tc,r:tc,b:PACK_COOLANT};c.hyPeak={w:tc,b:PACK_COOLANT};c.hyDerate=1;}
   const t=c.hyT,x=clamp(c.hyX||0,0,1),soc=clamp(hybRaceSoc(M,c.hyE||0)/100,0.05,0.98);
-  const Pdep=(H.pRegenW||0)+x*Math.max(0,(H.pDeployW||0)-(H.pRegenW||0)),Preg=H.pRegenW||0;
-  const dDep=Pdep>0?packDrawClamped(H.pack,soc,Pdep/0.4,t.b):{heat:0};
-  const dReg=Preg>0?packDrawClamped(H.pack,soc,-Preg/0.25,t.b):{heat:0};
-  packHeatStep(H.pack,t,0.4*dDep.heat+0.25*dReg.heat,dt);
-  const rpm=H.rpmAvg||3000,w=rpm*Math.PI/30,Tm=motorMaxTorque(H.motor,rpm,H.V,t.r);
-  const Ldep=Pdep>0?motorLosses(H.motor,Math.min(Pdep/0.4/w,Tm),rpm,H.V,t):{cu:0,rcu:0,fe:0,feS:0,feR:0,mech:0,inv:0,total:0,rpm};
-  const Lreg=Preg>0?motorLosses(H.motor,Math.min(Preg/0.25/w,Tm),rpm,H.V,t):{cu:0,rcu:0,fe:0,feS:0,feR:0,mech:0,inv:0,total:0,rpm};
-  const L={cu:0.4*Ldep.cu+0.25*Lreg.cu,rcu:0.4*(Ldep.rcu||0)+0.25*(Lreg.rcu||0),fe:0.4*Ldep.fe+0.25*Lreg.fe,
-    feS:0.4*(Ldep.feS||0)+0.25*(Lreg.feS||0),feR:0.4*(Ldep.feR||0)+0.25*(Lreg.feR||0),
-    mech:0.4*Ldep.mech+0.25*Lreg.mech,inv:0.4*Ldep.inv+0.25*Lreg.inv,rpm};
+  const i=c.i>=0&&H.pm&&c.i<H.pm.length?c.i:-1,P0=i>=0?H.pm[i]:0;
+  const dep=H.deployKJ>0?Math.min(1,(H.regenKJ+x*Math.max(0,H.deployKJ-H.regenKJ))/H.deployKJ):0;
+  const Pm=P0>0?P0*dep:P0,rpm=Math.max(1,i>=0?H.rpmP[i]:H.rpmAvg),w=rpm*Math.PI/30;
+  const L=Pm!==0?motorLosses(H.motor,Math.abs(Pm)/Math.max(1,w),rpm,H.V,t):Object.assign({rpm},HYB_RACE_LOSS0);
+  let Pbat=0;
+  if(Pm>0)Pbat=(Pm+L.total+(H.pf[i]||0)*dep)/H.etaBoost;
+  else if(Pm<0)Pbat=Math.max(Math.min(0,Pm+L.total)*H.etaBoost,-packChargePower(H.pack,soc,t.b)*packDerate(t.b));
+  packHeatStep(H.pack,t,packDrawClamped(H.pack,soc,Pbat,t.b).heat,dt);
   motorHeatStep(H.motor,t,L,dt);
   c.hyPeak.w=Math.max(c.hyPeak.w,t.w);c.hyPeak.b=Math.max(c.hyPeak.b,t.b);
   c.hyDerate=motorDerate({motor:H.motor},t)*packDerate(t.b);

@@ -82,7 +82,7 @@ const EVD_FIELDS={
   evYear:{adv:true,what:'The year the cells are made in.',
     trade:'Energy per kg and cost per kWh improve with the year. A chemistry is offered only from the year it reached cars.'},
   evPackCool:{adv:true,what:'How heat leaves the battery pack.',
-    trade:'Liquid plate (~2.0 W/K/kWh) holds track heat; forced air (~0.8) and passive air (~0.35) are cheaper but heat up and derate much sooner.'},
+    trade:'Liquid plate (~2.0 W/K/kWh) holds track heat; forced air (~0.8) and passive air (~0.35) are cheaper but heat up and derate much sooner. A hybrid liquid circuit (~132, probable) is a power pack\'s own chiller.'},
   evAmbT:{adv:true,what:'Ambient and starting pack temperature (°C).',
     trade:'Cold lithium cells (< 15 °C) suffer Arrhenius impedance rise (higher internal resistance) and derate power until warmed up; hot ambient reduces cooling headroom.'}
 };
