@@ -10,6 +10,8 @@
 //   · The ECU-limit overs. tqLimit is the maker's torque where the maker quotes it as a plateau (build 138). None of
 //     these engines is quoted as one, and the pre-2000 ones predate torque-based engine management (Bosch ME7, 1998),
 //     so no tqLimit is sourced: the overshoot is the model's boost curve, named here.
+//   · Build 499 (Q8b) sourced the three VGT diesels' compressor wheels into their presets (compExd_mm) and the LC200's
+//     Toyota plateau (tqLimit 650): the LC200 left both lists; the Amarok and 330d stay, short for reasons past the turbo.
 // What must hold:
 //   · every factory boosted engine's peak torque within 10% over its rating, or a tqLimit, or on OVER_KNOWN;
 //   · every factory VGT engine's torque at the maker's torque rpm within 10% under, or on VGT_KNOWN;
@@ -37,13 +39,10 @@ const OVER_KNOWN = {
   'Audi 2.1 20V turbo I5 (Sport quattro)': PRE + ' (1984)',
   'Mitsubishi 4G63T (Lancer Evo IX)': SINGLE + ' (2005; Mitsubishi ECU, unsure whether torque-based)',
   'Lancia 831 2.0 16V turbo (Delta Integrale Evo)': PRE + ' (1991; its tq and tqRpm are unsure)',
-  'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)': 'peaks at 2500 rpm once its oversized ring spools; Toyota quotes 650 Nm over 1600-2600 rpm (probable, not checked here), so a tqLimit belongs with Q8b\'s turbo',
 };
-const RING = 'vanes fully shut at the plateau rpm and short of target: the ring is the size class\'s, not the maker\'s turbo (Q8b)';
 const VGT_KNOWN = {
-  'VW 3.0 V6 TDI (Amarok)': RING,
-  'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)': RING,
-  'BMW N57 3.0d (330d F30)': 'boost 0.95 of 1.50 bar at 2000 rpm: short of target like the two above; not swept (Q8b)',
+  'VW 3.0 V6 TDI (Amarok)': 'Garrett\'s 60 mm wheel (build 499): boost 0.57 of 1.50 bar at 1400 rpm; even at full boost (a 52 mm ring) it makes ~450 Nm, so the rest is not the turbo',
+  'BMW N57 3.0d (330d F30)': 'Garrett\'s 60 mm wheel (build 499): full boost (1.49 of 1.50 bar) at 2000 rpm and still 478 of 560 Nm; the gap is not the turbo',
   'Cummins 6.7 (Ram HD 2019 HO)': 'full 2.28 bar by 1600 rpm; 25.4 bar BMEP is above the diesel IMEP ceiling (build 199)',
 };
 
