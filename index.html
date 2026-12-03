@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 503</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 504</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -17216,8 +17216,10 @@ function stepCar(car,s,u,dt){
     if(car.esp){let M=0;
       if(s.vx>A.espVmin){
         // the grip is the tyres' own on what is under them or, where the car is already turning harder (downforce, a
-        // banked dip), what it has shown. On a lower grip the brush tyre peaks at a smaller angle, tan by the grip.
-        const gF=(gr?(gr[0]+gr[1])/2:1)*gWet,gB=(gr?(gr[2]+gr[3])/2:1)*gWet,pkF=gF<1?Math.atan(gF*Math.tan(car.pkF)):car.pkF,pkB=gB<1?Math.atan(gB*Math.tan(A.espBeta)):A.espBeta;
+        // banked dip), what it has shown. On a lower grip the brush tyre peaks at a smaller angle, tan by the grip:
+        // the grip the tyres have now, tread heat, wear and lean included (driveGripNow, as the driver reads it).
+        const Gn=driveGripNow(car,s),gF=(gr?(gr[0]+gr[1])/2:1)*gWet,gB=(gr?(gr[2]+gr[3])/2:1)*gWet,qF=gF*Gn[2],qB=gB*Gn[3],
+          pkF=qF<1?Math.atan(qF*Math.tan(car.pkF)):car.pkF,pkB=qB<1?Math.atan(qB*Math.tan(A.espBeta)):A.espBeta;
         const lim=Math.max(car.mu*gz*(gF+gB)/2,Math.abs(s.ayF))/s.vx,ref=Math.max(-lim,Math.min(lim,s.vx*delta/(L*Math.max(0.1,1+car.Kus*s.vx*s.vx))));
         // too little yaw counts only once the front tyres are past their peak, where more lock does nothing
         const sg=Math.sign(ref),ex=(ref-s.yaw)*sg-A.espBand;
