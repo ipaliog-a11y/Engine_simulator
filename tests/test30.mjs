@@ -112,7 +112,8 @@ console.log('\nlap independent of live state:', det.same, '| health preserved:',
 if (!det.same) fails.push('lap time depends on live engine state');
 
 // 6. UI
-await page.evaluate(() => document.getElementById('tabTrack').click()); await page.waitForTimeout(400);
+// build 436: the TRACK tab opens on its setup screen; the lap runs on GO
+await page.evaluate(() => { document.getElementById('tabTrack').click(); document.getElementById('btnTrackStart').click(); }); await page.waitForTimeout(400);
 const ui = await page.evaluate(() => ({
   cells: [...document.querySelectorAll('#lapGrid .perf-cell .k')].map(e => e.textContent),
   head: document.getElementById('lapHead').textContent,
@@ -124,7 +125,8 @@ console.log('canvas visible:', ui.canvasShown, '| panel visible:', ui.panelShown
 if (!ui.canvasShown || !ui.panelShown) fails.push('TRACK tab does not show both the map and the panel');
 if (ui.cells.length !== 10) fails.push('lap grid should have 10 cells (8 + balance, build 157, + brake temperature, build 107)');
 // switching circuit updates the readout
-await page.selectOption('#trkSel', 'fast'); await page.waitForTimeout(300);
+await page.evaluate(() => document.getElementById('btnTrackSetup').click());
+await page.selectOption('#trkSel', 'fast'); await page.evaluate(() => document.getElementById('btnTrackStart').click()); await page.waitForTimeout(300);
 const sw = await page.evaluate(() => document.getElementById('lapHead').textContent);
 console.log('after switching to CAPE:', sw.trim());
 if (!/CAPE/.test(sw)) fails.push('circuit selector does not update the readout');

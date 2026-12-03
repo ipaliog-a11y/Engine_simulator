@@ -44,7 +44,7 @@ const r = await page.evaluate(() => {
   const sym = latBalance(N, ay, 0, 0); out.sym = { F: sym.muF, R: sym.muR };
   Object.assign(vehicle, sv);
   // the readout
-  load('Golf GTI'); document.getElementById('tabTrack').click();
+  load('Golf GTI'); document.getElementById('tabTrack').click(); document.getElementById('btnTrackStart').click();   // build 436: the lap runs on GO
   out.cell = [...document.querySelectorAll('#lapGrid .perf-cell')].map(c => c.textContent).find(t => /BALANCE/.test(t)) || '';
   return out;
 });
