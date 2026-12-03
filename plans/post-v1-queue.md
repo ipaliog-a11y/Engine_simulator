@@ -23,7 +23,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## C · Chassis (`src/js` tyres, driveline, drive model)
 
-- [ ] **C1 · Low-slip-speed tyre mu (LMUV).** Only with a measured source for a sport tyre (see Q6b). Launch gap on
+- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 509: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
 - [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
