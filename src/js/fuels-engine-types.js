@@ -38,7 +38,7 @@ const ENGINE_TYPE={
   // charge it never burns.
   // imep 0.70 is fitted (register typeImep). Q7 (build 496): only its slow burn has a source (1 - rotaryLost, ~0.90,
   // without the chamber's wall heat or seal leakage), and no single factor fits the RX-8's curve; see tests/test303.mjs.
-  // E2 (build 510): no measured split of the wall heat and seal leakage was found (Roberts, Norman, Ekchian &
+  // E2 (build 511): no measured split of the wall heat and seal leakage was found (Roberts, Norman, Ekchian &
   // Heywood, SAE 860613, and Norman's MIT thesis, 1983, model both but give no figure reachable here), and both are
   // losses: below 0.90 the RX-8, already -19% power at 0.90, only moves further off. The factor is not the lever.
   rotary:   {label:'ROTARY (WANKEL)',strokeDiv:2*Math.PI,ci:false,ports:true, imep:0.70,eff:0.74,bsfc:1.00,
