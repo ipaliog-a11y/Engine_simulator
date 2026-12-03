@@ -1290,7 +1290,8 @@ function deriveGasDynamics(){
   e.runnerLShort=(IP&&IP.variable?IP.shortL_mm:RUNNER.short.mm)/1000+port;   // the flap's other position
   // The header is cut for the gas that flows at its target speed, so take the temperature there.
   const tgtRpm=P?e.redline*0.90:(ex.targetRpm||e.redline*0.90);
-  const T=exhaustGasT(1.0,tgtRpm);
+  // the pipes are sized on the engine, not the live bench: nitrous off (build 451's EGT term read it mid-build; build 504)
+  const nA=state.nitrousActive;state.nitrousActive=false;const T=exhaustGasT(1.0,tgtRpm);state.nitrousActive=nA;
   e.exhSigma=P?EXHAUST_BUILD[P.build].sigma:ex.sigma; e.sysL=P?P.sysL_m:ex.sysL;
   // Turbine throat, from the housing A/R and the turbine wheel it is wrapped around. Twin frames
   // split the exhaust between two turbines, so each sees half the flow.

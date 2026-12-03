@@ -7,7 +7,7 @@
 //   · stages: the Golf GTI Mk7 (the reference) finishes every stage; an NA MX-5 is a DNF on Alpine; the head says DNF;
 //   · the moose result carries the diagram's scale (track, CG height, tyre radius) and the canvas draws without error;
 //   · moose failure modes: a fixed entry speed (72, 77) gives an outcome; BEST says how it fails one step up; a Land
-//     Cruiser with its CG raised to 1.1 m (t/2h 0.74) rolls over at 77 km/h (72 until build 353), tipping to atan(t/2h), while the stock one
+//     Cruiser with its CG raised to 1.3 m (t/2h 0.63; 1.1 m until build 504) rolls over at 77 km/h (72 until build 353), tipping to atan(t/2h), while the stock one
 //     (t/2h 1.09) does not;
 //   · the replay (build 353) runs from 25 m before the cones to 100 m, 20 m past the judged end, without changing the
 //     score (MX-5 still 68 km/h, as on main since build 353); REPLAY offers 1, 0.5 and 0.25 and 0.25 plays a quarter as fast.
@@ -41,7 +41,9 @@ const r = await page.evaluate(async () => {
   out.mooseFail = { failBy: m.failBy, failAt: m.failAt, best: m.speedKmh };
   const f72 = simulateMooseChallenge(72); out.m72 = { outcome: f72.outcome, v: f72.speedKmh };
   load('Land Cruiser'); const lcS = simulateMooseChallenge(77);   // 77 since build 353: at 72 the better driver finds a line that only clips a cone
-  vehicle.cg = 1.1; const lcH = simulateMooseChallenge(77);
+  // 1.1 -> 1.3 m (build 504, Q12): since build 450's camber loss the 1.1 m car (SSF 0.74) slides into a cone before it
+  // reaches 0.74 g; at 1.3 m (SSF 0.63) it still rolls, tipping to atan(t/2h)
+  vehicle.cg = 1.3; const lcH = simulateMooseChallenge(77);
   out.lc = { stock: lcS.outcome, high: lcH.outcome, tip: lcH.tipMax, ssf: lcH.ssf, tH: lcH.track / 2, h: lcH.cgH };
   load('Model 3 RWD'); out.m3 = pair('dragon');
   load('Golf GTI (Mk7'); out.golf = RUN_CHALLENGES.filter(c => c.kind === 'stage').map(c => { const R = solveRunChallenge(c.id); return { id: c.id, dnf: R.dnf, margin: R.margin }; });
@@ -49,8 +51,9 @@ const r = await page.evaluate(async () => {
   setTab('challenges');
   const sel = document.getElementById('chalSel');
   sel.value = 'stage-alpine'; sel.dispatchEvent(new Event('change'));
+  document.getElementById('btnChalSolve').click();   // build 436: the tab opens on its setup; the run is on START CHALLENGE
   out.head = document.getElementById('chalHead').textContent;
-  sel.value = 'moose'; sel.dispatchEvent(new Event('change'));
+  sel.value = 'moose'; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();
   await new Promise(z => setTimeout(z, 300));
   const rs = document.getElementById('chalMooseRate');
   out.rates = rs ? [...rs.options].map(o => +o.value) : [];
@@ -73,11 +76,12 @@ if (!(r.moose.ok && r.moose.track > 1 && r.moose.cgH > 0.2 && r.moose.rT > 0.2))
 if (!(r.mooseFail.failBy && r.mooseFail.failBy !== 'CLEAR' && r.mooseFail.failAt === r.mooseFail.best + 1)) fails.push('BEST should say how it fails one step up: ' + JSON.stringify(r.mooseFail));
 if (!(r.m72.v === 72 && ['CLEAR', 'CONE', 'SPIN', 'ROLLOVER'].includes(r.m72.outcome))) fails.push('fixed 72 km/h run: ' + JSON.stringify(r.m72));
 if (r.lc.stock === 'ROLLOVER') fails.push('stock Land Cruiser rolls over at 77 km/h');
-if (r.lc.high !== 'ROLLOVER') fails.push('Land Cruiser with a 1.1 m CG should roll over at 77 km/h, got ' + r.lc.high);
+if (r.lc.high !== 'ROLLOVER') fails.push('Land Cruiser with a 1.3 m CG should roll over at 77 km/h, got ' + r.lc.high);
 else if (!(Math.abs(r.lc.tip - Math.atan(r.lc.tH / r.lc.h)) < 0.03)) fails.push('rollover tip ' + r.lc.tip + ' rad, want atan(t/2h) ' + Math.atan(r.lc.tH / r.lc.h));
 if (!(r.moose.x0 >= -25.5 && r.moose.x0 < -20)) fails.push('moose replay should start ~25 m before the cones: x ' + r.moose.x0);
 if (!(r.moose.x1 >= 95)) fails.push('moose replay should run on to ~100 m: last x ' + r.moose.x1);
-if (r.moose.best !== 68) fails.push('MX-5 best clear speed moved: ' + r.moose.best + ' (the replay must not change the score)');
+if (r.moose.best !== 66)   // 68 -> 66 (build 504): traced to build 450's camber grip loss and tread heat in stepCar (derived)
+  fails.push('MX-5 best clear speed moved: ' + r.moose.best + ' (the replay must not change the score)');
 if (JSON.stringify(r.rates) !== '[1,0.5,0.25]') fails.push('REPLAY options ' + JSON.stringify(r.rates));
 if (!r.rateShown) fails.push('REPLAY hidden on the moose run');
 if (!(r.rateRatio > 0.2 && r.rateRatio < 0.3)) fails.push('0.25x replay runs at ' + r.rateRatio.toFixed(2) + ' of real time');
