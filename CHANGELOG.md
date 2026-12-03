@@ -18,6 +18,22 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The VGT diesels' own turbos: Land Cruiser 200 on its rating, Amarok and 330d named (build 499)
+
+- **Sourced compressor wheels** (`compExd_mm`, all marked `unsure`): Amarok 3.0 V6 TDI 60 mm (Garrett GTD2060V spec
+  sheet, 47/60 mm), 330d N57 60 mm (Garrett GTB2260VK, rebuilders' OE-pattern wheels 44.5/60.4 mm), Land Cruiser 200
+  48 mm (IHI VB22/VB23, a VB23 listing gives 37.2/48.0 mm). The LC200 also takes Toyota's quoted plateau as
+  `tqLimit` 650 Nm (1600–2800 rpm, GoAuto 2007; aggregators say 1600–2600).
+- **Land Cruiser 200**: peak 726 → 650 Nm (real 650), power 295 → 260 hp (272), torque at 1600 rpm 421 → 654 Nm,
+  0–100 7.8 → 8.6 s (8.7). It leaves both of test304's lists.
+- **Amarok and 330d stay on `VGT_KNOWN`, and get worse.** The smaller ring spools much earlier (1500 rpm: 292 → 435 Nm),
+  but at equal boost it makes ~11% less torque (Amarok 2500 rpm, 1.36 bar: 517 → 459 Nm): the model's vane ring scaled
+  to the 60 mm wheel holds too much exhaust back pressure fully open. Amarok 215 → 193 hp (−14%), 518 → 464 Nm (−16%);
+  330d 244 → 230 hp, 521 → 481 Nm (−14%), 0–100 6.15 → 6.34 s (5.6). The Amarok's real turbine wheel (47 mm) is
+  smaller still, so it is not the wheel: the open vane throat is a physics gap, left for a boost-model build.
+- Scoreboard: mean |err| hp 6.9 → 7.0%, torque 6.1 → 6.1%, low-rpm torque 16.1 → 14.9%, 0–100 8.8 → 8.8%. Only these
+  three cars move in the fingerprint.
+
 ### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
 
 - **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
