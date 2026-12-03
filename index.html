@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 509</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 510</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -4545,7 +4545,7 @@ const ENGINE_TYPE={
   // charge it never burns.
   // imep 0.70 is fitted (register typeImep). Q7 (build 496): only its slow burn has a source (1 - rotaryLost, ~0.90,
   // without the chamber's wall heat or seal leakage), and no single factor fits the RX-8's curve; see tests/test303.mjs.
-  // E2 (build 509): no measured split of the wall heat and seal leakage was found (Roberts, Norman, Ekchian &
+  // E2 (build 510): no measured split of the wall heat and seal leakage was found (Roberts, Norman, Ekchian &
   // Heywood, SAE 860613, and Norman's MIT thesis, 1983, model both but give no figure reachable here), and both are
   // losses: below 0.90 the RX-8, already -19% power at 0.90, only moves further off. The factor is not the lever.
   rotary:   {label:'ROTARY (WANKEL)',strokeDiv:2*Math.PI,ci:false,ports:true, imep:0.70,eff:0.74,bsfc:1.00,
@@ -10300,6 +10300,8 @@ function tyreMu(Fz,FzRef){
 // driving or braking, the whole contact patch shears the same way at once, while a cornering tyre builds
 // its force along the patch and only its rear part slides at the peak. The compound mu is the lateral
 // figure (skidpads); braking and traction take 1.15 of it, and combined use follows the ellipse.
+// It has no sliding-speed term (MF's LMUV): no measured mu-against-sliding-speed set for a sport tyre was found
+// (build 509, C1), so the launch gap on test305 (C4) stays named.
 const TYRE_MU_X=1.15;
 function tyreMuX(Fz,FzRef){return TYRE_MU_X*tyreMu(Fz,FzRef);}
 // The tyre's force against its longitudinal slip (build 154), as a share of its peak: sin(C atan(B s)), the

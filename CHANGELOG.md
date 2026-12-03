@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The rotaries' work factor: no sourced loss split, they stay named (build 509)
+### The rotaries' work factor: no sourced loss split, they stay named (build 510)
 
 - E2 asked for a sourced derivation of the rotary's type factor (`typeImep` 0.70, fitted). Only its slow burn is
   sourced (1 − rotaryLost, about 0.90, build 496). The rest would be the chamber's wall heat and apex/side-seal
@@ -30,6 +30,14 @@ they are accurate about *what* shipped but not about the day it shipped.
 - No change in physics. The RX-7 FD and RX-8 stay on test303's `ROTARY_KNOWN`. Fingerprint and scoreboard are identical
   to `main`.
 
+### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 509)
+
+- C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,
+  only with a measured source for a sport tyre. None was found: the rig sets in reach are touring tyres (Sensors 2018,
+  205/65R15, a vehicle-speed factor from locked wheels), and Persson's rubber-friction curves are lab rubber, not a tyre.
+- A touring-tyre speed factor would lift launch grip over braking grip by roughly 5–10%; the gap needs 12–40% (build
+  503). So even borrowed it would not close C4, and it would be a fit. No number moves; test305's C4 list stands.
+- A comment beside `TYRE_MU_X` records the missing term and why.
 ### Naturally aspirated power at high rpm: no missing breathing loss closes it, now checked (build 508)
 
 - E1 asked for the high-rpm breathing loss behind the NA engines over their ratings (LS3 +17%, M156 +18%, LS7 +12%,
