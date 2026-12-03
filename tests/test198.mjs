@@ -7,7 +7,7 @@
 //     Diablo VT, Murciélago; open: Sport quattro; since build 457 a split with a clutch, 'fric': STI DCCD, Evo IX ACD),
 //     every other all-wheel-drive preset 'lock';
 //   · build 404: the clutches with a published limit carry it (GT-R R35 and R34: front at most 50%; Focus RS: rear at
-//     most 70%; build 510: GR Yaris rear at most 70%, Huracán front at most 50%), and a limit the launch exceeds lets
+//     most 70%; build 512: GR Yaris rear at most 70%, Huracán front at most 50%), and a limit the launch exceeds lets
 //     the axles part;
 //   · on a full-throttle launch of one car (GR Yaris, aids off), the axles' mean speeds part by nothing locked, most
 //     open, and in between for a Torsen and a viscous coupling (Torsen < viscous < open);
@@ -43,7 +43,7 @@ const WANT = { 'Toyota Land Cruiser 200 VX 4.5 D-4D (2015)': 'fric', 'Volkswagen
   'Nissan GT-R (R35, 2017)': 'lock f0 L0.5', 'Nissan Skyline GT-R V-spec (R34, 1999)': 'lock f0 L0.5', 'Ford Focus RS (Mk3, 2016)': 'lock f1 L0.7',
   // build 457 (ruled in Q10, build 501): sourced splits with a clutch, as a bias band; the bands' widths are PROBABLE
   'Subaru Impreza WRX STI (GD, 2004)': 'fric', 'Mitsubishi Lancer Evolution IX (2006)': 'fric',
-  // build 510 (C2): clutch-only couplings, no centre differential, with the maker's limit
+  // build 512 (C2): clutch-only couplings, no centre differential, with the maker's limit
   'Toyota GR Yaris (2020)': 'lock f1 L0.7', 'Lamborghini Huracán LP610-4 (2014)': 'lock f0 L0.5' };
 for (const [n, t] of Object.entries(R.table)) { const w = WANT[n] || 'lock'; if (t !== w) fails.push(`${n}: centre ${t}, want ${w}`); }
 for (const n in WANT) if (!(n in R.table)) fails.push(`${n}: not an all-wheel-drive preset any more`);
