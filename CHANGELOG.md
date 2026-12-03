@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 495)
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 497)
 
 - Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
   the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
@@ -34,6 +34,33 @@ they are accurate about *what* shipped but not about the day it shipped.
   32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
   solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
 
+### The rotaries measured: no honest type factor fits, RX-7 and RX-8 named (build 496)
+
+- Q7 tried to derive the rotary's work factor (`ENGINE_TYPE.rotary.imep` 0.70, fitted). Only one part of it has a
+  source: the slow burn (Vorraro et al., SAE 2022-01-0591), which the model already computes as `rotaryLost` (~0.10),
+  giving 0.90. That leaves out the Wankel chamber's wall heat and apex-seal leakage, so 0.90 is an upper bound.
+- No single factor fits the curve. At 0.90 the RX-7 FD reads 260 hp (+2%) and 320 Nm (+9%), the RX-8 188 hp (−19%)
+  and 205 Nm (−3%). At 1.0 (no rotary loss at all) the RX-8 is still −7% on power while +10% on torque: its power
+  peaks at 7400–7800 rpm against the rated 8200, because a fitted VE bell, not the side ports, sets its breathing.
+- So nothing in the physics changed (fingerprint identical). The RX-7 FD (−25% power, −18% torque) and RX-8 (−41%,
+  −27%) go on `ROTARY_KNOWN` in the new test303, which prints the sweep and may only shrink. The register's `typeImep`
+  entry now names what retiring it needs: chamber wall heat, seal leakage, side-port timing and area in place of
+  `veBell`, and a rotary friction model (friction.js's old curve gives 1.67 bar at 8000 rpm, unsourced).
+
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 495)
+
+- A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
+  standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
+  "1 ft rollout"). Sources: Wikipedia, "Rollout (drag racing)"; EV Database says Tesla's 2.1 s Plaid figure has the
+  rollout subtracted; Car and Driver measured a 0.2 s rollout on the C8 Z06.
+- New sourced preset flag `real.rollout`, on those two cars only. The new `t100AsQuoted()` takes the model's own time
+  over that foot off a flagged car (0.23-0.37 s across the cars; 0.275 s on the Z06). test61 and
+  `tools/scoreboard.mjs` compare through it.
+- C8 Z06: +27% becomes +17% against GM's 2.8 s, and leaves test61's slow-car known list. Plaid: +22% becomes about +11%.
+  The simulation itself moves nothing (identical fingerprint).
+- Left open: the rest of the 0-100 gap on powerful rear-drive cars is launch grip (0.67-0.90 g against about 1 g
+  measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
+  Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
 ### Engines off their NA rating: cam timing measured, not the cause (build 494)
 
 - Q5b set out to source cam cards (`ENGINE_CAMS`) for the ten engines on test302's `C3_KNOWN`. First it measured how far

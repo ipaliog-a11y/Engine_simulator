@@ -29,7 +29,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
   Murciélago, BAC Mono). Derive the limit (material and stroke, sourced) or set it from the fastest production
   engines' published mean piston speed, cited. No preset change.
-- [x] **Q3 · B1, test170.** (build 495) The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
+- [x] **Q3 · B1, test170.** (build 497) The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
   grip (build 450). Make the driver read the same grip. No car may leave the line.
 - [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
@@ -39,13 +39,13 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q5b · C3 data: the listed engines' own breathing.** (build 494: measured, cam timing is not the cause; closed as a named gap) Source cam timing (VTEC's high cam on the Hondas; the
   M156, M102, Huracán STO and Duratec cams) into the presets' engine fields (not `real.*`), then re-measure test302 and
   shrink `C3_KNOWN`. A preset build, outside the engine lane. The Elise S1's collapse past 5000 rpm is a separate fault.
-- [ ] **Q6a · Rollout convention (C4, part a).** A sourced `real.rollout` flag on the presets whose maker figure
+- [x] **Q6a · Rollout convention (C4, part a).** (build 495) A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
 - [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
   (`TYRE_MU_X` and the compound peaks) to sourced measured values. Owner allowed this to move more than 20 cars
   (2026-12-03); the braking, skid-pad and lap tests must stay green, and the report names every figure that moved.
-- [ ] **Q7 · F3, the rotaries (C2).** Try to derive the IMEP factor and side-port breathing in one build. If it
+- [x] **Q7 · F3, the rotaries (C2).** (build 496: no honest factor fits; named on test303's `ROTARY_KNOWN`) Try to derive the IMEP factor and side-port breathing in one build. If it
   can't be derived honestly, put the RX-7 and RX-8 on a named list and in `fitted-register.json` (owner's ruling:
   fall back after one attempt).
 - [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the

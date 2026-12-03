@@ -672,7 +672,7 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            error, and what the air, the tyres and the slope take. Throttle is that force over what the engine has in
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
-// The grip each axle has now, as a share of what the lap solver planned on (build 495, Q3). The plan had warm, new
+// The grip each axle has now, as a share of what the lap solver planned on (build 497, Q3). The plan had warm, new
 // tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
 // less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
 // driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's

@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 495</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 497</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -3053,7 +3053,7 @@ The anti-roll bar adds 55% of that at STANDARD, about a third of the total. The 
 So a tall car on a narrow track rolls more on the same kit, and high roll centres roll it less. The "typical car" column is a roll arm of 0.40 m on a 1.55 m track. A spring step is 1.3× the rate, a bar step 1.5× the bar. In a steady corner springs and bars do the same job, adding roll stiffness; the springs also set the ride frequency that dampers will work against.<br>
 A tyre makes its most side force leaning about −1.5° into the turn and loses about 1.5% per degree either side. The loaded outside tyre's angle is the static camber plus the share of the body roll its axle's geometry does not claw back (the recovery r):
 <span class="geq">camber<sub>loaded</sub> = camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g</span>
-The inside tyre leans the same way with the body, which against the turn is its static camber reversed: camber<sub>inside</sub> = −camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g, so negative static camber costs it twice; each tyre loses its own share, by its own load (build 495). That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
+The inside tyre leans the same way with the body, which against the turn is its static camber reversed: camber<sub>inside</sub> = −camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g, so negative static camber costs it twice; each tyre loses its own share, by its own load (build 497). That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
 <b>Geometry (build 173).</b> An independent wheel swings about its instant centre, seen from the front, so when the body rolls the outside wheel rises into bump and turns back by its travel over the swing-arm length: r = (t/2) / swing arm, from the axle's own track t.
 <div class="gtab-wrap"><table class="gtab"><tr><th>geometry</th><th>swing arm</th><th>recovery r</th><th>roll centre</th></tr>
 <tr><td>MacPherson strut</td><td>~3.0 m</td><td>~0.25</td><td>80 mm</td></tr>
@@ -4543,6 +4543,8 @@ const ENGINE_TYPE={
   // four-stroke's): with the rate right it is 1, since a side-ported rotor has almost no overlap
   // to lose fresh charge through, and its thirst comes from what its charge does (imep), not from
   // charge it never burns.
+  // imep 0.70 is fitted (register typeImep). Q7 (build 496): only its slow burn has a source (1 - rotaryLost, ~0.90,
+  // without the chamber's wall heat or seal leakage), and no single factor fits the RX-8's curve; see tests/test303.mjs.
   rotary:   {label:'ROTARY (WANKEL)',strokeDiv:2*Math.PI,ci:false,ports:true, imep:0.70,eff:0.74,bsfc:1.00,
              crDef:9.4,crMin:8.5,crMax:11,redlineDef:9000,redMin:6500,redMax:11000,fuel:null,maxCyl:4}
 };
@@ -9497,11 +9499,12 @@ const VEHICLE_PRESETS=[
      wingR:{span_mm:1600,chord_mm:350,angle_deg:8,camber_pct:6,plate_mm:200}},
    real:{t100:3.0,top:310},unsure:['h','kg','cd','area','fWt','wing']},
   // GM quotes 0-60 mph in 2.6 s
-  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do. The one
-  // rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road (build 153 tyre review); the model reads ~3.5.
+  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do (Car and Driver
+  // measured 0-60 2.6 s with a 0.2 s rollout). The one rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road
+  // (build 153 tyre review). rollout:true: the comparison takes the model's first foot off (build 495).
   {cat:'Supercar',era:'2020s',name:'Chevrolet Corvette Z06 (C8, 2023)',engine:'GM LT6 flat-plane V8 (Corvette Z06 C8)',chassis:'super',
    body:{kg:1561,cd:0.37,area:2.05,wb:2.72,fWt:0.40,h:1.234},fit:{drive:'rwd',tire:'sport',tw:345,twF:275,ta:25,wheel:21,brake:'big',rotor:370,susp:'sport',gears:8,gearbox:'dct',diff:'clsd'},
-   real:{t100:2.8,top:312},unsure:['h','cd','area','t100','top']},
+   real:{t100:2.8,top:312,rollout:true},unsure:['h','cd','area','t100','top']},
   {cat:'Supercar',era:'2020s',name:'McLaren 750S (2023)',engine:'McLaren M840T twin-turbo V8 (750S)',chassis:'super',
    body:{kg:1389,cd:0.38,area:1.95,wb:2.67,fWt:0.42,h:1.196},fit:{drive:'rwd',tire:'semi',tw:305,twF:245,ta:30,wheel:20,brake:'carbon',rotor:390,susp:'sport',gears:7,gearbox:'dct',diff:'clsd'},
    real:{t100:2.8,top:332},unsure:['cd','area','fWt']},
@@ -10335,7 +10338,7 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
 // The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
-// Build 495 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// Build 497 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
 // against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
 // floored at 0.7, as driveTyre is.
 function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
@@ -10344,7 +10347,7 @@ function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 495), 1 each without.
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 497), 1 each without.
 function axleLatCap(Nax,d,FzRef,sg,cf){
   const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
   if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
@@ -16360,6 +16363,11 @@ function simulateAccelRun(){
     gripT:M.gripT,lagT:M.lagT,spinT:M.spinT,launchRpm:M.launchRpm,shifts:M.shifts.map(x=>({g:x.g,v:x.v,rpm:x.rpm,rpmTo:x.rpmTo})),
     t200:M.v200?M.v200.t:null,x200:M.v200?M.v200.x:null,t60:M.t60,rollout:M.roll,aeroBottomed};
 }
+// The model's 0-100 timed the way a car's published figure was (build 495). The run starts from standstill, as a maker's
+// 0-100 km/h does; a figure flagged real.rollout (Tesla's, GM's 0-60 claims) starts the clock after the first foot, as
+// US drag-strip timing does (1 ft = 0.3048 m), so the model's own time to cover that foot comes off. The model's foot
+// takes 0.23-0.37 s; Car and Driver measured 0.2-0.3 s on the C8 Z06.
+function t100AsQuoted(r,real){return r&&r.t100!=null?r.t100-(real&&real.rollout?r.rollout||0:0):null;}
 // ================================================================================================
 // THE CAR STEPPED IN TIME (build 263): four wheels, a driver's inputs, one step. The base of a driving game.
 //
@@ -17034,7 +17042,7 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            error, and what the air, the tyres and the slope take. Throttle is that force over what the engine has in
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
-// The grip each axle has now, as a share of what the lap solver planned on (build 495, Q3). The plan had warm, new
+// The grip each axle has now, as a share of what the lap solver planned on (build 497, Q3). The plan had warm, new
 // tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
 // less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
 // driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
@@ -41128,9 +41136,10 @@ const EV_VEHICLE_PRESETS=[
   {cat:'Electric',name:'Tesla Model Y Long Range (2022)',engine:'Tesla Model Y Long Range drive (2022, dual motor)',chassis:'suv',
    body:{kg:1979,cd:0.23,area:2.56,wb:2.89,fWt:0.49},fit:{drive:'awd',tire:'premium',tw:255,ta:45,wheel:19,brake:'steel',rotor:335,susp:'comfort',diff:'open',fd:9.03},
    real:{t100:5.0,top:217,limited:true},unsure:['area','fWt']},
+  // rollout: Tesla's 2.1 s 0-100 km/h has the 1 ft rollout subtracted (EV Database, ev-database.org/car/1405; InsideEVs.de 505650)
   {cat:'Electric',name:'Tesla Model S Plaid (2021)',engine:'Tesla Model S Plaid drive (2021, three motors)',chassis:'sedan',
    body:{kg:2162,cd:0.208,area:2.34,wb:2.96,fWt:0.48},fit:{drive:'awd',tire:'sport',tw:295,twF:265,ta:30,wheel:21,brake:'big',rotor:380,susp:'sport',diff:'clsd',fd:7.56},
-   real:{t100:2.1,top:322,limited:true},note:'0-100 is Tesla\'s figure, which takes a one-foot rollout off the start',unsure:['area','fWt']}
+   real:{t100:2.1,top:322,limited:true,rollout:true},note:'0-100 is Tesla\'s figure, which takes a one-foot rollout off the start',unsure:['area','fWt']}
 ];
 // Hybrids (build 186, step 3 of the plan; decision 14). The Hyundai Ioniq Hybrid (2016): a 1.6 GDi Atkinson-cycle four
 // (Kappa, 72 x 97 mm, 13:1, 105 PS at 5700 rpm, 147 Nm) with a 32 kW / 170 Nm P2 motor between its clutch and its

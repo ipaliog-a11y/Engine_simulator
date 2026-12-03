@@ -643,7 +643,7 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
 // The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
-// Build 495 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// Build 497 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
 // against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
 // floored at 0.7, as driveTyre is.
 function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
@@ -652,7 +652,7 @@ function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 495), 1 each without.
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 497), 1 each without.
 function axleLatCap(Nax,d,FzRef,sg,cf){
   const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
   if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
