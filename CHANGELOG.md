@@ -18,6 +18,32 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Named lists signed off, the register's last three open entries ruled, and the editor's redline range fixed (build 501)
+
+- **Redline range.** The editor's per-type redline range (`redMin`/`redMax`) now widens to admit every factory
+  engine of that type. It had been clamping two cars' own redlines: the Radical's 10,500 rpm down to 9,500, and the
+  Trabant's 4,500 rpm up to 5,500. Trabant: power 30 → 27 hp (real 26), 0–100 21.2 → 24.7 s (24), top speed +18% →
+  +10%. Radical: 0–100 3.35 → 3.37 s (3.2), torque −11.2% → −12.3%. test130's `RAD_KNOWN` is now empty. No other car
+  moves (fingerprint).
+- **test198 was red on `main`.** It wanted `lock` for the GR Yaris, STI, Evo IX and Huracán, but build 457
+  deliberately gave those four their sourced centre couplings (DCCD, ACD, GR-FOUR, Haldex V) as `fric` and never
+  updated the test. The test now expects `fric`. The width of each clutch's bias band is marked probable.
+- **X1.** test41's `ACC_KNOWN`: the Supra's cap goes from 16 to 11 (it is at +10.3%), and the STI comes off the list
+  (+7.0%, under the default 8%). test48's `T100_KNOWN`: the Supra comes off (+7%). The Dino had already left test115's
+  `RATING_KNOWN`.
+- **R1.** A new test, test305, names the cars that reach 100 km/h more than 10% quicker in the model than in the
+  published figure. Six are period cars timed in period road tests on period tyres; three are modern (Alto Works,
+  Model Y, Ioniq). Each has a cap set to its current error, and caps only shrink. The test also checks that the
+  E-Type and Mustang 289 still carry the `gross` flag, so their SAE-gross ratings are not scored as net. The ECU-limit
+  cars that make more power than their rating were already named in test304 (build 497).
+- **R2.** `GAP_KNOWN` (test96), `SPOOL_KNOWN` (56), `AERO_KNOWN` (116), `SPA_LIGHT_KNOWN` (76) and `LIFT_KNOWN` (204)
+  are signed off as they stand. Each already gives its reason in its test, so none of the tests changed.
+- **Register.** `EV_RATIO`, `AERO_FRONT/REAR` and `AERO_FLOOR` are kept as rules until after v1.0 (test166 `OPEN`
+  3 → 0). 58 of the 108 engines have no sourced exhaust valve. No maker publishes the lift of a splitter, a lip or a
+  floor.
+- Scoreboard, mean |err|: power 7.0 → 6.9%, 0–100 8.8 → 8.7%, top speed 3.8 → 3.7%. Cars over 10%: power 18 → 17,
+  0–100 31 → 30, top speed 4 → 3.
+
 ### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 500)
 
 - Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on

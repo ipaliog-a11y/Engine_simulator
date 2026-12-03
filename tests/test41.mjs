@@ -126,7 +126,9 @@ console.log(`RMS error across the set: ${rms.toFixed(2)}%`);
 // fitted 0.20 s cut is gone. The M2 is 21.6 -> 3.9%, the GTI 9.8 -> 7.8%, the RMS 12.3 -> 8.3%: both back under the
 // default 8% cap, and the budget follows down to 9.
 // Build 211: ratcheted to where they stand (Supra +14.4%, STI +9.8%), a point above each.
-const ACC_KNOWN = { 'Toyota Supra RZ (A80)': 16, 'Subaru WRX STI (GD)': 11 };
+// Build 501 (Q10, X1): shrunk to where they stand. The Supra is +10.3% (its 2-3 shift lands at 100 km/h, test48's
+// note): cap 11. The STI is +7.0%, under the default 8%: retired.
+const ACC_KNOWN = { 'Toyota Supra RZ (A80)': 11 };
 ref.forEach(r => { const cap = ACC_KNOWN[r.label] || 8; if (Math.abs(r.err) > cap) fails.push(`${r.label}: ${r.err}% off the real car (cap ${cap}%)`); });
 if (rms > 9) fails.push(`acceleration model RMS error ${rms.toFixed(2)}% across the reference set (budget 9: 5 before build 106, 7.5 before build 109, 9 before build 111, 9.5 before build 131, 11 before build 154, 12.5 builds 154-170)`);
 // the set must span drivetrains and diffs, or it proves little
