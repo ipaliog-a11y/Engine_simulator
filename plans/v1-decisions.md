@@ -11,6 +11,8 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - C4 (owner, 2026-12-03): the 0–100 gap is launch grip, not the launch logic (812 and C8 Z06 trap speeds match
   MT and C&D within 1–3 mph). A sourced raise of the longitudinal peak mu may move more than 20 cars (Q6b).
 - Rollout (owner, 2026-12-03): a sourced per-car `real.rollout` preset flag, not a named list (Q6a).
+- Q12a's two named gaps (owner, 2026-12-03): fixed before v1.0, not left named: test113's 918 race heat (Q12b) and
+  test238's Model 3 wet ESP (Q12c).
 
 ## Rulings
 
