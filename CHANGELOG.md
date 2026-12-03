@@ -38,6 +38,7 @@ they are accurate about *what* shipped but not about the day it shipped.
   Golf TDI's Spa lap and race.
 - test47's turbodiesel BMEP band grounded at 32 bar (was 26, the old ceiling's claim; B57 31.9 bar): the 2.0 TDI
   archetype reads 26.2.
+- test305's `C5_KNOWN` drops the 330d, Ram and Hilux, now inside 10% on 0–100.
 
 ### The powerslide driver eases off past the bend's grip speed: the Model Y clears again (build 513)
 
