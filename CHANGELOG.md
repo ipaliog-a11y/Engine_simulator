@@ -18,13 +18,21 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 504)
+### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 505)
 
 - The race's hybrid heat step (build 446) assumed deploy on 40% of the lap at 2.5× its mean, and regen on 25%, with no source. It now takes the depleting lap's own power at the car's point on the line, and works out the pack's I²R and the motor's losses there, as the single lap's heat does. At a share x the deploy is cut in proportion, as the charge balance cuts it.
 - That made the 918 hotter, not cooler: 9.0 kW of pack heat at full deploy on 'tech' against 13.6 W/K of cooling (Pesaran's EV figure, 2 W/K/kWh). Owner's ruling (2026-12-03): a separate cooling class, HYBRID LIQUID CIRCUIT, 132 W/K/kWh. It is derived from Porsche's statement that the 918's own liquid circuit holds the pack near 30 °C (best 20–40 °C), held at 40 °C under the model's racing heat. Marked probable, and listed as a rule in `plans/fitted-register.json` until a measured figure is found. Only the 918 takes it; the EV liquid figure is unchanged.
 - 918, 30 laps: 'tech' 2033.40 → 2032.05 s, charge left 7.4 MJ → 21 kJ (pack peak 66 → 36 °C); Spa 5003.35 → 4996.75 s, 12.7 MJ → 21 kJ, qualifying 160.07 → 157.28 s (its pack no longer derates on the lap). test113's `LONG_RACE_KNOWN` is retired.
 - 330e, 30 laps on 'tech': 2403.85 → 2408.65 s, 0.9 → 5.5 MJ left (pack peak 54 → 56 °C), from the derivation alone; BMW states no dedicated liquid circuit, so it keeps the EV figure. Spa unchanged. No EV moves.
 - Left open: the hybrid cells' resistance (liHEV, ~4.3 mΩ per 5.8 Ah cell) stays; the sources found (an AC 1 kHz figure, a forum FAQ) do not justify a change.
+### The stability control reads the grip the tyres have now (build 504)
+
+- The ESP judged whether a tyre was past its peak slip on the surface's grip alone. Since build 450 the stepped car's
+  tyres also lose grip to tread heat, wear and camber, so the ESP's peak angle sat too high and it braked late. It now
+  takes the same grip the driver reads (`driveGripNow`, build 500).
+- FMVSS 126 sine-with-dwell on wet grass (test238), Model 3: 0.3550 → 0.3074 of the peak yaw 1 s after (limit < 0.35).
+  `ESP_WET_KNOWN` retired.
+- Fingerprint and scoreboard identical: no preset figure moved.
 
 ### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
 
