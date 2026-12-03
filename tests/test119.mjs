@@ -63,7 +63,9 @@ const f = (x, d = 2) => (+x).toFixed(d), pct = (a, b) => (a / b - 1) * 100;
 // CHANGELOG, until a modern ring factor is sourced; build 243's figures are the floor, so nothing may make them worse.
 // Build 245 took its alternator off (a DC-DC converter from the pack): the floors are tightened to it.
 // Build 302 raised the Prius 4.33 -> 4.46 in the open (its MG2's field weakening, derived; see test117 and the CHANGELOG).
-const KNOWN_GAP_243 = { hp: 90, prius: 4.46 };
+// Build 504 (Q12): hp 90 -> 89, traced to build 441's top-land crevice loss (derived: Heywood 6.4, Namazian & Heywood
+// SAE 820088), which the 2ZR-FXE's 13:1 pays (-6.8% -> -7.9%).
+const KNOWN_GAP_243 = { hp: 89, prius: 4.46 };
 console.log(`== the ECU's EGR at 3000 rpm, 20/40/50/70/90/100% load: ${r.sched.map(x => f(x * 100, 0) + '%').join(' / ')}; the Kappa's at 70% and full load ${f(r.kappa.mid * 100, 0)}% / ${f(r.kappa.full * 100, 0)}% ==`);
 const [s20, s40, s50, s70, s90, s100] = r.sched;
 if (s20 !== 0) fails.push('EGR at light load, where the burn cannot take it');

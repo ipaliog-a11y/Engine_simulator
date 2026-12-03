@@ -113,6 +113,9 @@ const KNOWN = {
   // the walls' extra heat at low speed into the work: peaks now 4700, 4900 and 5600 rpm.)
   // the two-stroke's fitted type factor and no expansion-chamber tuning
   'Yamaha RD350LC (2-stroke twin)': ['na-step'],
+  // build 501 (Q10) restored the maker's 4500 rpm redline (the editor's clamp held it at 5500): with it the curve's low
+  // end falls (22.0 -> 18.7 Nm at 1000 rpm) and its 1000->1100 rpm step grows 12.2 -> 16.0%. The RD350LC's two-stroke gap.
+  'Trabant P65 0.6 2-stroke twin (601)': ['na-step'],
 };
 const CLIFF_OK = new Set(['cliff']);   // turbo boost-threshold steps: the known archetype budget defect (test47)
 

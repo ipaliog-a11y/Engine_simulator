@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 503</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 504</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -18156,7 +18156,7 @@ function simulateLapCore(key,opts){
   // fromRest (build 137): the lap of a standing start. The car leaves point 0 from rest and the forward pass
   // does not wrap round to it, so the profile is the launch, joining the flying lap at the first braking zone.
   const fromRest=!!(opts&&opts.fromRest);
-  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key)}),p=T.line,n=p.length;   // this car's racing line
+  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key),lines:undefined}),p=T.line,n=p.length;   // this car's racing line; the circuit's cache of other cars' lines stays off the result (a lap's record depended on load order, build 491)
   if(!quick){if(p._corners==null)p._corners=detectCorners(p).length;T.corners=p._corners;}   // counted on the line it drives
   const curve=pt.torqueCurve();
   const tqAt=rpm=>{if(rpm<=curve[0].rpm)return curve[0].tq;for(let i=1;i<curve.length;i++){if(rpm<=curve[i].rpm){const a=curve[i-1],b=curve[i];return a.tq+(b.tq-a.tq)*(rpm-a.rpm)/(b.rpm-a.rpm);}}return curve[curve.length-1].tq;};
@@ -36097,7 +36097,7 @@ function stepMotorBench(dt){
   const d=packDrawClamped(b,st.soc,T<0?Pb:Math.max(0,Pb),tB);
   st.soc=clamp(st.soc-d.I*dt/(b.Ah*3600),0,1);
   st.battI=d.I;st.battKW=d.V*d.I/1000;st.systemVoltage=d.V;
-  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
+  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;st.battR=packR(b,tB);   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
   motorHeatStep(m,st.mT,L,dt);packHeatStep(b,st.tB,d.heat,dt);
   // A rotor has a third of an engine's inertia against the same stiff brake law, so a whole frame in one step overshoots
   // and rings; the speed is stepped in pieces short enough for the brake (a half of its own time constant).
@@ -37826,18 +37826,18 @@ function stepHybridBench(dt){
     if(!hy.noEv&&(!H.k0Locked||Math.abs(dRpm)>15)){
       // P2 K0 clutch synchronizing slip: transfer torque smoothly until ICE and motor shafts match within 15 rpm
       H.k0Locked=false;
-      const tCap=Math.max(80,e.loadRefTq*0.8),TcSync=clamp(dRpm*0.4,-tCap,tCap);
+      const tCap=Math.max(80,e.loadRefTq*0.8);let TcSync=clamp(dRpm*0.4,-tCap,tCap);
       const Jm=m.J+0.05,Je=Math.max(0.05,e.inertia),ref=e.loadRefTq;
       const hMax=0.5*Math.min(Jm,Je)*Math.PI/(30*Math.max(1,e.brakeGain)),ns=Math.max(1,Math.ceil(dt/hMax)),h=dt/ns;
       for(let k=0;k<ns;k++){
-        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);
+        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);TcSync=tcS;
         const omM=H.n*Math.PI/30+(Tm-tcS-drag-hybBrakeAt(H.n,e.redline,e.idleRpmEff,ref))/Jm*h;
         const omE=state.rpm*Math.PI/30+(H.Te+tcS)/Je*h;
         H.n=clamp(omM*30/Math.PI,0,e.redline);state.rpm=clamp(omE*30/Math.PI,e.idleRpmEff,e.redline);
         k0SlipW=Math.abs(tcS)*Math.abs(H.n-state.rpm)*Math.PI/30;
       }
       if(Math.abs(H.n-state.rpm)<=15){H.k0Locked=true;state.rpm=clamp(H.n,e.idleRpmEff,e.redline);H.n=state.rpm;}
-      H.ne=state.rpm;H.Tshaft=Tm+TcSync;
+      H.ne=state.rpm;H.Tshaft=Tm-TcSync;   // the clutch acts on the motor's shaft as in the step above (sign fixed: build 452 added it)
     }else{
       // K0 clutch closed (or MHEV permanently coupled): engine and motor turn the shaft together
       H.k0Locked=true;
