@@ -597,7 +597,7 @@ function tyreMu(Fz,FzRef){
 // its force along the patch and only its rear part slides at the peak. The compound mu is the lateral
 // figure (skidpads); braking and traction take 1.15 of it, and combined use follows the ellipse.
 // It has no sliding-speed term (MF's LMUV): no measured mu-against-sliding-speed set for a sport tyre was found
-// (build 508, C1), so the launch gap on test305 (C4) stays named.
+// (build 509, C1), so the launch gap on test305 (C4) stays named.
 const TYRE_MU_X=1.15;
 function tyreMuX(Fz,FzRef){return TYRE_MU_X*tyreMu(Fz,FzRef);}
 // The tyre's force against its longitudinal slip (build 154), as a share of its peak: sin(C atan(B s)), the

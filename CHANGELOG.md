@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 508)
+### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 509)
 
 - C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,
   only with a measured source for a sport tyre. None was found: the rig sets in reach are touring tyres (Sensors 2018,
@@ -26,6 +26,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 - A touring-tyre speed factor would lift launch grip over braking grip by roughly 5–10%; the gap needs 12–40% (build
   503). So even borrowed it would not close C4, and it would be a fit. No number moves; test305's C4 list stands.
 - A comment beside `TYRE_MU_X` records the missing term and why.
+### Naturally aspirated power at high rpm: no missing breathing loss closes it, now checked (build 508)
+
+- E1 asked for the high-rpm breathing loss behind the NA engines over their ratings (LS3 +17%, M156 +18%, LS7 +12%,
+  190E +12%). Measured at each over's rated rpm: a loss that grows with mean piston speed and Taylor's inlet Mach
+  index cuts every engine at or above that speed and Mach index at least as much. The cut that brings the LS3 to +10%
+  pushes ten engines now inside 10% out (MX-5 NA, 911 GT3, McLaren F1, 458, Huracán LP610-4, 812, Radical, GR86,
+  MX-5 ND, 918); the M156's pushes the Huracán LP610-4 to −15%; the 190E's the S2000, Integra R and 918.
+- The unders (Atom, EK9, Huracán STO, BAC Mono) already fill at VE 1.00–1.06 with the Mach index at 0.43–0.52, about
+  Taylor's 0.5 knee, so any added loss moves them further off. A loss is the wrong sign for them.
+- Left open: the LS7 alone would close with a 1.5% loss at its rated rpm, but no source gives one; shipping it would
+  be a fit to one engine. All ten stay on test302's `C3_KNOWN`; test302 now prints this check and fails if an over's
+  reason stops holding. No physics changed; the fingerprint and the scoreboard are identical.
 
 ### Version 1.0, and a README that describes it (build 507)
 

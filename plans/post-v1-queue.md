@@ -16,14 +16,14 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## E · Engine (`src/js` engine, fuels, turbo files)
 
-- [ ] **E1 · NA power at high rpm (C3).** NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
+- [x] **E1 · NA power at high rpm (C3).** (build 508: no loss rising with piston speed and Mach closes an over; named) NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
   STO under (test301–306 lists). Derive the missing high-rpm breathing loss from a sourced relation.
 - [ ] **E2 · Rotary work factor (`typeImep`).** RX-7, RX-8. A sourced derivation, or they stay named.
 - [ ] **E3 · Diesels.** The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).
 
 ## C · Chassis (`src/js` tyres, driveline, drive model)
 
-- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 508: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
+- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 509: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
 - [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
