@@ -16,7 +16,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## E · Engine (`src/js` engine, fuels, turbo files)
 
-- [ ] **E1 · NA power at high rpm (C3).** NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
+- [x] **E1 · NA power at high rpm (C3).** (build 507: no loss rising with piston speed and Mach closes an over; named) NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
   STO under (test301–306 lists). Derive the missing high-rpm breathing loss from a sourced relation.
 - [ ] **E2 · Rotary work factor (`typeImep`).** RX-7, RX-8. A sourced derivation, or they stay named.
 - [ ] **E3 · Diesels.** The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).
