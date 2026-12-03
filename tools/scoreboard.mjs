@@ -4,7 +4,7 @@
 // real.hp / real.tq (maker's rating; PS converted to hp), the car's real.t100 (timed as quoted: less the first foot
 // where real.rollout) / real.top and body.kg. Boosted engines
 // also get their torque at the maker's torque-peak rpm (real.tqRpm), the "low-rpm torque" of plan G4. It changes
-// nothing: it only reads. Lap times and elk-test speeds are not scored in v1.0 (build 497, Q11; plans/v1-decisions.md):
+// nothing: it only reads. Lap times and elk-test speeds are not scored in v1.0 (build 498, Q11; plans/v1-decisions.md):
 // no like-for-like published figure was found for a preset (the reasons are logged there and in test173).
 //   node tools/scoreboard.mjs out.json      writes every car's numbers, and prints a summary
 import { chromium } from '../tests/pw.mjs';

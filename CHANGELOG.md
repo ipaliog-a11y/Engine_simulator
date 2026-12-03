@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 497)
+### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
 
 - **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
   Nordschleife here is a 20.26 km GPX trace (published times use 20.832 or 20.6 km); the VIR here is the 5.26 km Full
@@ -32,6 +32,24 @@ they are accurate about *what* shipped but not about the day it shipped.
   which may only shrink. Other presets: km77's 83 km/h Model 3 and Model Y are Long Range/Performance cars, not the
   presets' variants; the GR Yaris's km77 speed is only in a video. The model gives 70-71 km/h for those three.
 - No physics or preset changed; the fingerprint is identical.
+### Boosted torque off the rating (C1): the VGT diesels and the ECU-limit overs measured and named (build 497)
+
+- **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test304
+  holds both named lists, which may only shrink.
+- **VGT diesels.** The vane schedule is not the cause. At the Amarok's and Land Cruiser 200's plateau rpm the vanes are
+  already fully shut and still short of target (Amarok 0.12 of 1.50 bar at 1300 rpm), because the ring is sized from
+  the frame size class, not the maker's turbo. A smaller ring reaches target by 1300–1600 rpm (Amarok compExd 50–56 mm,
+  LC200 44–49 mm), so the fix is the makers' turbo sizes, sourced: a preset build, added as Q8b. The Ram holds its full
+  2.28 bar from 1600 rpm and is still −24%: its 1356 Nm is 25.4 bar BMEP, above the diesel IMEP ceiling (build 199).
+- **ECU-limit overs.** No `tqLimit` shipped. Build 138's rule sets one only where the maker quotes a torque plateau; all
+  eight are quoted at a single peak (the Hellcat's 650 lb-ft in FCA's 2014 press kit), and six predate torque-based
+  engine management. GNX +32%, Supra +14%, 300ZX +13%, Sierra RS +13%, Sport quattro +12%, Evo IX +11%, Hellcat +10%
+  go on test304's `OVER_KNOWN`. The ZL1 is now +5% and needs nothing. The test also found the Delta Integrale
+  (+13%, single peak, 1991) and the Land Cruiser 200 (+13% at 2500 rpm, once its ring spools); both named. The 330d
+  (−14% at 2000 rpm, 0.95 of 1.50 bar) is named with the diesels.
+- Left open: the overshoot is the boost curve's shape on these engines (their boost is mostly `unsure`); the Ram's
+  shortfall is the diesel IMEP ceiling.
+
 ### The rotaries measured: no honest type factor fits, RX-7 and RX-8 named (build 496)
 
 - Q7 tried to derive the rotary's work factor (`ENGINE_TYPE.rotary.imep` 0.70, fitted). Only one part of it has a

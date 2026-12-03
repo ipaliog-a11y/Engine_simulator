@@ -10,7 +10,7 @@
 //   · at that speed the tyres work near their grip (peak 0.6 to 1.15 of it) and the car stays under 20 degrees sideways;
 //   · 8 km/h faster on the same line, it touches a cone;
 //   · no page errors;
-//   · (build 497, Q11) each tested car carries a sourced published elk-test speed (`real.moose`, scored within 10%)
+//   · (build 498, Q11) each tested car carries a sourced published elk-test speed (`real.moose`, scored within 10%)
 //     or is on MOOSE_UNSOURCED_KNOWN with its reason. The list may only shrink.
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -23,7 +23,7 @@ page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 'networkidle' });
 await page.waitForTimeout(300);
 
-// No like-for-like published speed (Teknikens Värld, km77) was found for these presets (searched build 497).
+// No like-for-like published speed (Teknikens Värld, km77) was found for these presets (searched build 498).
 const MOOSE_UNSOURCED_KNOWN = {
   'Mazda MX-5': 'no published elk-test speed for the NA 1.6 found',
   'Honda Civic Type R (FK8': "km77's 74 km/h (2023) is the FL5, another generation",

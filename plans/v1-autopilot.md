@@ -48,14 +48,17 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q7 · F3, the rotaries (C2).** (build 496: no honest factor fits; named on test303's `ROTARY_KNOWN`) Try to derive the IMEP factor and side-port breathing in one build. If it
   can't be derived honestly, put the RX-7 and RX-8 on a named list and in `fitted-register.json` (owner's ruling:
   fall back after one attempt).
-- [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
+- [x] **Q8 · C1 remainder.** (build 497: measured; no honest fix in the boost model, all named on test304; Q8b follows) VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
   ECU-limited overs (GNX, Hellcat, Supra A80, 300ZX, Cosworth, Sport quattro, ZL1, Evo IX). Cars without a source
   go on the named list (R1).
+- [ ] **Q8b · The VGT diesels' own turbos.** Source the Amarok's, Land Cruiser 200's and 330d's turbo (compressor exducer,
+  `compExd_mm`) into their presets: with a ring the maker's size, both reach target by 1300–1600 rpm (build 497). A
+  preset build (the LC200 may also take Toyota's 650 Nm plateau as `tqLimit`). Then re-measure test304 and shrink both lists. The Ram stays named (diesel IMEP ceiling).
 - [x] **Q9 · Data D1–D3.** Governed top speeds (S660, Beat, Cappuccino, 370Z; check GR86), the R34's rating, the
   Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
 - [ ] **Q10 · Rulings R1, R2, X1** and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
-- [x] **Q11 · D4, lap times and moose figures.** (build 497: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
+- [x] **Q11 · D4, lap times and moose figures.** (build 498: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
   time out of the v1.0 scoreboard, with the reason.
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
