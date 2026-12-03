@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Diesels: the fitted IMEP ceiling gives way to the peak-pressure limit (build 512)
+### Diesels: the fitted IMEP ceiling gives way to the peak-pressure limit (build 513)
 
 - E3. A diesel's IMEP was held near 24 bar by a fitted tanh ("production diesels top out at 22-24 bar BMEP"), which
   production engines refute: Cummins 6.7 HO 25.4, Audi 4.0 TDI 28.6, BMW B57 quad-turbo 31.9 bar BMEP (makers' torque
@@ -38,6 +38,18 @@ they are accurate about *what* shipped but not about the day it shipped.
   Golf TDI's Spa lap and race.
 - test47's turbodiesel BMEP band grounded at 32 bar (was 26, the old ceiling's claim; B57 31.9 bar): the 2.0 TDI
   archetype reads 26.2.
+
+### GR Yaris and Huracán centre couplings as clutches with the maker's limit (build 512)
+
+- Neither car has a centre differential: each drives one axle and sends the other torque through an electronically
+  controlled multi-plate coupling. Build 457 had modelled them as a split with a bias band (GR Yaris 40:60 ± 35%,
+  Huracán 30:70 ± 35%; the band widths were unsourced). They are now `lock` couplings with the maker's limit, as the
+  GT-R and Focus RS: GR Yaris front-driven, rear at most 70% (Toyota: Sport 30:70); Huracán rear-driven, front at most
+  50% (Lamborghini press kit; BorgWarner GenV coupling).
+- What moved: only these two cars' Tech laps, by 0.04% or less (GR Yaris 74.62 → 74.59 s, Huracán 70.36 → 70.37 s).
+  0–100, top speed and the scoreboard are identical.
+- Left open: the coupling's torque capacity in N m is not published for either car, so the limit is the maker's share,
+  not a clutch capacity. test198 now expects the two `lock` limits.
 
 ### The rotaries' work factor: no sourced loss split, they stay named (build 511)
 

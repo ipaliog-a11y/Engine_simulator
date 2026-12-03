@@ -19,13 +19,13 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 - [x] **E1 · NA power at high rpm (C3).** (build 508: no loss rising with piston speed and Mach closes an over; named) NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
   STO under (test301–306 lists). Derive the missing high-rpm breathing loss from a sourced relation.
 - [x] **E2 · Rotary work factor (`typeImep`).** (build 511: no sourced loss split; both stay on test303's `ROTARY_KNOWN`) RX-7, RX-8. A sourced derivation, or they stay named.
-- [x] **E3 · Diesels.** (build 512: peak-pressure cap replaces the fitted IMEP ceiling; 330d closed, Ram and Duramax over, Amarok spool named) The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).
+- [x] **E3 · Diesels.** (build 513: peak-pressure cap replaces the fitted IMEP ceiling; 330d closed, Ram and Duramax over, Amarok spool named) The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).
 
 ## C · Chassis (`src/js` tyres, driveline, drive model)
 
 - [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 509: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
-- [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
+- [x] **C2 · GR Yaris and Huracán centre couplings.** (build 513: clutch-only `lock` with the maker's share; laps move ≤0.04%) Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
 
 ## L · Lap solver (`src/js` lap and track files)

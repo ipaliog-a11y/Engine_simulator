@@ -1066,7 +1066,7 @@ function ignitionHealth(rpm){
   return rpm<=lim?1:clamp(1-(rpm-lim)/(engine.dwellLimit*0.45),0.5,1);
 }
 // A diesel has no knock ceiling; what caps its fuel at full boost is the smoke limit, which curAFR already holds (the
-// lambda floor), and the peak cylinder pressure the block, head and gasket are built for. Until build 512 a fitted
+// lambda floor), and the peak cylinder pressure the block, head and gasket are built for. Until build 513 a fitted
 // tanh softly held IMEP near 24 bar ("production diesels top out at 22-24 bar BMEP"), which production engines refute:
 // the Cummins 6.7 HO makes 25.4 bar BMEP (1356 Nm from 6.7 L, Ram 2019 press kit), Audi's 4.0 TDI 28.6 (900 Nm from
 // 3.956 L), BMW's B57 quad-turbo 31.9 (760 Nm from 2.993 L). So the cap is now the peak-pressure limit itself: past
