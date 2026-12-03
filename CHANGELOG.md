@@ -34,7 +34,10 @@ they are accurate about *what* shipped but not about the day it shipped.
   wheel spools late (build 499), not open-vane back pressure. No turbo-map or paper source for open-vane back
   pressure was needed or found. Boost tapers were not re-solved.
 - Scoreboard mean |error|: power 6.9 → 6.8%, torque 6.1 → 6.2%, 0–100 8.7 → 8.5%; cars past 10%: power 17 → 18,
-  torque 20 → 19, 0–100 30 → 26. Only the seven diesels move.
+  torque 20 → 19, 0–100 30 → 26. The fingerprint moves only the seven diesel cars, the two diesel archetypes and the
+  Golf TDI's Spa lap and race.
+- test47's turbodiesel BMEP band grounded at 32 bar (was 26, the old ceiling's claim; B57 31.9 bar): the 2.0 TDI
+  archetype reads 26.2.
 
 ### The rotaries' work factor: no sourced loss split, they stay named (build 511)
 
