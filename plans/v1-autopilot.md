@@ -33,9 +33,12 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   grip (build 450). Make the driver read the same grip. No car may leave the line.
 - [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
-- [ ] **Q5 · F2, NA power at high rpm (G1).** C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
+- [x] **Q5 · F2, NA power at high rpm (G1).** (build 493: measured, named on test302's `C3_KNOWN`; Q5b follows) C3 over (LS3 +22%, C63 +20%, LS7 +16%) and under (EK9, Atom, S2000,
   STO). Review the stalled PRs #435–#438 for reusable derivations, start fresh from `main`, close them. May take two
   builds (Q5a, Q5b); add Q5b here if so.
+- [ ] **Q5b · C3 data: the listed engines' own breathing.** Source cam timing (VTEC's high cam on the Hondas; the
+  M156, M102, Huracán STO and Duratec cams) into the presets' engine fields (not `real.*`), then re-measure test302 and
+  shrink `C3_KNOWN`. A preset build, outside the engine lane. The Elise S1's collapse past 5000 rpm is a separate fault.
 - [ ] **Q6a · Rollout convention (C4, part a).** A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
