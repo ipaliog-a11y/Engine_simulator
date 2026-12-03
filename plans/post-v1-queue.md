@@ -23,7 +23,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## C · Chassis (`src/js` tyres, driveline, drive model)
 
-- [ ] **C1 · Low-slip-speed tyre mu (LMUV).** Only with a measured source for a sport tyre (see Q6b). Launch gap on
+- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 509: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
 - [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
@@ -31,7 +31,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 ## L · Lap solver (`src/js` lap and track files)
 
 - [x] **L1 · Tread heat and transient lean in the lap solver** (test170 lists). (after build 507: ruled out; the solver keeps the warm-tyre hot lap, a named driver gap on test170)
-- [x] **L2 · Laguna Seca laps ~7–8% slow.** (build 509: measured; the line's 25 m nodes cost ~3 s on every circuit, named on test307; L3 follows) Find the cause after L1; fix or name it.
+- [x] **L2 · Laguna Seca laps ~7–8% slow.** (build 510: measured; the line's 25 m nodes cost ~3 s on every circuit, named on test307; L3 follows) Find the cause after L1; fix or name it.
 - [ ] **L3 · The racing line's resolution.** A coarse-to-fine refinement of `optimiseLine` (25 m nodes, then finer, each
   kept only if quicker), so the line can shape a hairpin. Moves every lap on every circuit (0–3%); needs the owner's
   go-ahead. Then re-measure test307.

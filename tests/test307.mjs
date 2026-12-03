@@ -1,7 +1,7 @@
-// L2: Laguna Seca laps ~8% slow, measured and named (build 509).
+// L2: Laguna Seca laps ~8% slow, measured and named (build 510).
 //
 // WHY THIS EXISTS. Build 498 found the model 7-8% slow at Laguna Seca against Motor Trend's laps (secondhand copies:
-// 720S 89.78 s, 2018; 458 Italia 96.22 s, 2011). Build 509 measured where the time goes (720S, of +7.4 s):
+// 720S 89.78 s, 2018; 458 Italia 96.22 s, 2011). Build 510 measured where the time goes (720S, of +7.4 s):
 //   · the racing line, solved on nodes 25 m apart (optimiseLine), cannot shape a hairpin and keeps the centreline's
 //     ~0.5 m point scatter: denoising the midline to 1 m and nodes 15 m apart give back 3.4 s (93.8 s). A finer line is
 //     quicker on every circuit (tech -3%, Lime Rock -2%, Brands -1.2%), so it is a solver resolution gap, not the data;
