@@ -18,6 +18,22 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Laguna Seca laps measured: the line's resolution, named (build 510)
+
+- **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test307
+  holds the two Motor Trend laps on `LAGUNA_KNOWN` (caps at today's error, which may only shrink): 720S 97.15 s
+  against 89.78 s (+8.2%), 458 Italia 103.73 s against 96.22 s (+7.8%).
+- Where the 720S's 7.4 s goes. The racing line is solved on nodes 25 m apart, which cannot shape a hairpin (T11's
+  apex runs at a 14 m radius, tighter than its 17 m centreline) and keeps the midline's ~0.5 m point scatter. Midline
+  denoised to 1 m and nodes 15 m apart give back 3.4 s (93.8 s, +4.4%; 458 99.9 s, +3.9%). Smoothing within
+  track-atlas's stated 0.25 m relative accuracy gives back only 0.45 s, so the midline stays as it is.
+- The line's resolution is not Laguna's: 15 m nodes are quicker on every circuit tried (tech −3%, Lime Rock −2%,
+  Brands −1.2%, Silverstone −0.6%, Spa 0). But 10 m nodes are slower than 15 m, so the optimiser does not converge
+  there, and picking a spacing would be a fit. Left open: a monotone coarse-to-fine refinement would move every lap
+  on every circuit, so it waits for the owner (post-v1 queue).
+- Not the cause: the T1 crest (0.1 s), drag (−20%: nothing, because T1's 45° over 400 m caps the straight at
+  229 km/h), power raised to the rating (under 0.4 s). About 4 s stays unexplained in the lap lane (the test cars'
+  tyres, the driver, a secondhand figure).
 ### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 509)
 
 - C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,

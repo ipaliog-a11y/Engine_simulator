@@ -31,4 +31,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 ## L · Lap solver (`src/js` lap and track files)
 
 - [x] **L1 · Tread heat and transient lean in the lap solver** (test170 lists). (after build 507: ruled out; the solver keeps the warm-tyre hot lap, a named driver gap on test170)
-- [ ] **L2 · Laguna Seca laps ~7–8% slow.** Find the cause after L1; fix or name it.
+- [x] **L2 · Laguna Seca laps ~7–8% slow.** (build 510: measured; the line's 25 m nodes cost ~3 s on every circuit, named on test307; L3 follows) Find the cause after L1; fix or name it.
+- [ ] **L3 · The racing line's resolution.** A coarse-to-fine refinement of `optimiseLine` (25 m nodes, then finer, each
+  kept only if quicker), so the line can shape a hairpin. Moves every lap on every circuit (0–3%); needs the owner's
+  go-ahead. Then re-measure test307.
