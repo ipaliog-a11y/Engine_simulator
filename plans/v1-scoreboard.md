@@ -5,15 +5,16 @@ Measured on `main` at build 503, then checked on build 505: the fingerprint move
 
 ## Finish line: does `main` meet it?
 
-**Pending Q12b.** The owner ruled (2026-12-03) that build 502's two named gaps, the plug-in's race heat (test113,
-Q12b) and the Model 3's ESP on wet grass (test238, Q12c), are fixed before v1.0. Q12c merged as build 504; Q12b is
-still running, and the verdict is confirmed after it merges. On everything else this build measured, `main` meets the
-owner's wording, subject to the rulings made under the delegation. The four conditions (`plans/v1-finish.md`, owner build 474):
+**Met (confirmed on build 506).** The owner ruled (2026-12-03) that build 502's two named gaps, the plug-in's race heat
+(test113) and the Model 3's ESP on wet grass (test238), are fixed before v1.0. Q12c fixed the ESP (build 504); Q12b
+derived the race heat from each lap point's power and gave the 918 a sourced, probable HEV pack cooling class (build
+506, owner's ruling (a)); `LONG_RACE_KNOWN` is retired. On `main` at build 506, tests 113, 166, 170, 174, 175, 238,
+274 and 306 pass, and the scoreboard means are unchanged from build 505. The four conditions (`plans/v1-finish.md`, owner build 474):
 
 | Condition | State at build 505 |
 |---|---|
 | Every car under 10% on each published figure, or on a named list with its reason | **Met.** 94 figures on 64 cars are past 10%; each is on `SCORE_KNOWN` (test306), which names the list holding it (test301–305) or its measured reason, with a cap. No figure is past 10% unnamed, and test306 fails if one appears. |
-| Fitted register empty or signed off | **Met, with 6 entries signed off under the delegation**: 0 open, 39 rules. 33 rules carry the owner's own sign-off; `EV_RATIO`, `AERO_FRONT/REAR`, `AERO_FLOOR` (build 501) and `WET_SUMP`, `TIP_LIMIT`, `E_TURBO.baseFrac` (this build) were ruled by the autopilot. The owner may overturn any of them. The race heat duty factors (build 446) are left to Q12b, which derives or sources them. |
+| Fitted register empty or signed off | **Met, with 6 entries signed off under the delegation**: 0 open, 39 rules. 33 rules carry the owner's own sign-off; `EV_RATIO`, `AERO_FRONT/REAR`, `AERO_FLOOR` (build 501) and `WET_SUMP`, `TIP_LIMIT`, `E_TURBO.baseFrac` (this build) were ruled by the autopilot. The owner may overturn any of them. Build 446's race heat duty factors are gone (derived in build 506); its `PACK_COOLING.liquid_hev` is a rule, marked probable. |
 | Full suite green | **Met on this build.** On `main` (build 503) 23 of 279 failed; 2 passed alone (machine load), 21 are fixed, re-locked to the build that moved them, or named (CHANGELOG, `v1-decisions.md`). Before merging Q12c, all 280 passed locally on this branch (`node tests/run.mjs`, three shards), test113 included as it stands before Q12b; after the merge the tests either side touched pass again (64, 174, 175, 214, 222, 231, 238, 243 and this build's). test64, test222 and test243, which Q12c found red on `main`, are among the 21 fixed here (build 436's setup screens). |
 | Sweep clean | **Met.** test300 (build 487's sweep: 24 random and extreme designs through every simulator) passes on `main`: nothing NaN, negative or impossible. |
 
