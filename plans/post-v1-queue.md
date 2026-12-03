@@ -1,0 +1,34 @@
+# After v1.0: the queue
+
+`main` met the v1.0 finish line at build 506 (`plans/v1-scoreboard.md`). This queue takes the named gaps left open
+then. Same rules as `plans/v1-autopilot.md` (rules 1–6: the orchestrator merges, derive or name, the sim must not get
+worse, stop for the owner on rule 5). Rulings go in `plans/v1-decisions.md`, under build N. Each item is one build
+unless it says otherwise; an item that can't be closed honestly stays a named gap, logged, and the lane moves on.
+
+Lanes keep parallel sessions off each other's files. Items in a lane run in order.
+
+## R · Release (first; merges before any other build)
+
+- [ ] **R1 · v1.0.** `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
+  page or the service worker shows). Clean up `README.md`: its opening describes the app as it is at v1.0 (engine,
+  car, lap and race, every number derived), stale "new in v0.x" headings and superseded text go, the facts match the
+  code. No physics change; the fingerprint must be identical.
+
+## E · Engine (`src/js` engine, fuels, turbo files)
+
+- [ ] **E1 · NA power at high rpm (C3).** NA BMEP spread: LS3 +22%, C63 +20%, LS7 +16% over; EK9, Atom, S2000,
+  STO under (test301–306 lists). Derive the missing high-rpm breathing loss from a sourced relation.
+- [ ] **E2 · Rotary work factor (`typeImep`).** RX-7, RX-8. A sourced derivation, or they stay named.
+- [ ] **E3 · Diesels.** The Ram's IMEP ceiling; VGT open-vane back pressure (Amarok, 330d).
+
+## C · Chassis (`src/js` tyres, driveline, drive model)
+
+- [ ] **C1 · Low-slip-speed tyre mu (LMUV).** Only with a measured source for a sport tyre (see Q6b). Launch gap on
+  test305.
+- [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
+- [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
+
+## L · Lap solver (`src/js` lap and track files)
+
+- [ ] **L1 · Tread heat and transient lean in the lap solver** (test170 lists).
+- [ ] **L2 · Laguna Seca laps ~7–8% slow.** Find the cause after L1; fix or name it.
