@@ -9,7 +9,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## R · Release (first; merges before any other build)
 
-- [ ] **R1 · v1.0.** `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
+- [x] **R1 · v1.0.** (build 507) `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
   page or the service worker shows). Clean up `README.md`: its opening describes the app as it is at v1.0 (engine,
   car, lap and race, every number derived), stale "new in v0.x" headings and superseded text go, the facts match the
   code. No physics change; the fingerprint must be identical.
