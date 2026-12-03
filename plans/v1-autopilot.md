@@ -39,7 +39,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q5b · C3 data: the listed engines' own breathing.** (build 494: measured, cam timing is not the cause; closed as a named gap) Source cam timing (VTEC's high cam on the Hondas; the
   M156, M102, Huracán STO and Duratec cams) into the presets' engine fields (not `real.*`), then re-measure test302 and
   shrink `C3_KNOWN`. A preset build, outside the engine lane. The Elise S1's collapse past 5000 rpm is a separate fault.
-- [ ] **Q6a · Rollout convention (C4, part a).** A sourced `real.rollout` flag on the presets whose maker figure
+- [x] **Q6a · Rollout convention (C4, part a).** (build 495) A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
 - [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
