@@ -41,7 +41,8 @@ const r = await page.evaluate(() => {
   }
   setTab('challenges');
   const sel = document.getElementById('chalSel');
-  const show = id => { sel.value = id; sel.dispatchEvent(new Event('change')); drawChallenge();
+  const show = id => { sel.value = id; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();   // build 436: the run is on START CHALLENGE
+ drawChallenge();
     return document.getElementById('chalHead').textContent; };
   out.sHead = show('spiral');
   out.fHead = show('fig8');

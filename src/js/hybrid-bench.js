@@ -207,18 +207,18 @@ function stepHybridBench(dt){
     if(!hy.noEv&&(!H.k0Locked||Math.abs(dRpm)>15)){
       // P2 K0 clutch synchronizing slip: transfer torque smoothly until ICE and motor shafts match within 15 rpm
       H.k0Locked=false;
-      const tCap=Math.max(80,e.loadRefTq*0.8),TcSync=clamp(dRpm*0.4,-tCap,tCap);
+      const tCap=Math.max(80,e.loadRefTq*0.8);let TcSync=clamp(dRpm*0.4,-tCap,tCap);
       const Jm=m.J+0.05,Je=Math.max(0.05,e.inertia),ref=e.loadRefTq;
       const hMax=0.5*Math.min(Jm,Je)*Math.PI/(30*Math.max(1,e.brakeGain)),ns=Math.max(1,Math.ceil(dt/hMax)),h=dt/ns;
       for(let k=0;k<ns;k++){
-        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);
+        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);TcSync=tcS;
         const omM=H.n*Math.PI/30+(Tm-tcS-drag-hybBrakeAt(H.n,e.redline,e.idleRpmEff,ref))/Jm*h;
         const omE=state.rpm*Math.PI/30+(H.Te+tcS)/Je*h;
         H.n=clamp(omM*30/Math.PI,0,e.redline);state.rpm=clamp(omE*30/Math.PI,e.idleRpmEff,e.redline);
         k0SlipW=Math.abs(tcS)*Math.abs(H.n-state.rpm)*Math.PI/30;
       }
       if(Math.abs(H.n-state.rpm)<=15){H.k0Locked=true;state.rpm=clamp(H.n,e.idleRpmEff,e.redline);H.n=state.rpm;}
-      H.ne=state.rpm;H.Tshaft=Tm+TcSync;
+      H.ne=state.rpm;H.Tshaft=Tm-TcSync;   // the clutch acts on the motor's shaft as in the step above (sign fixed: build 452 added it)
     }else{
       // K0 clutch closed (or MHEV permanently coupled): engine and motor turn the shaft together
       H.k0Locked=true;

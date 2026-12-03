@@ -142,7 +142,8 @@ await page.evaluate(() => {
   Object.defineProperty(P, 'fillStyle', { get() { return d.get.call(this); }, set(v) { if (typeof v === 'string') window.__fills.add(v.toLowerCase()); d.set.call(this, v); }, configurable: true });
   window.carLivery = () => '#123457';
 });
-await page.evaluate(() => document.getElementById('tabTrack').click()); await page.waitForTimeout(800);
+// build 436: the TRACK tab opens on its setup screen; the lap and its view come on GO
+await page.evaluate(() => { document.getElementById('tabTrack').click(); document.getElementById('btnTrackStart').click(); }); await page.waitForTimeout(800);
 const onMap = await page.evaluate(() => ({ drawn: window.__fills.has('#123457') }));
 console.log(`== track: car drawn in its livery ${onMap.drawn} ==`);
 if (!onMap.drawn) fails.push('the track view never drew the car');

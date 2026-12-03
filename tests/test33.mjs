@@ -2,6 +2,7 @@ import { chromium } from './pw.mjs';
 import { readFileSync, statSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
+import { tmpdir } from 'os';
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, acceptDownloads: true });
@@ -71,9 +72,10 @@ if (vr.length < 12) fails.push('vehicle table too short');
 if (/undefined|NaN|\[object/.test(vr.join(' | '))) fails.push('vehicle rows contain undefined/NaN');
 
 // 4. PDF + PNG exports
-await page.evaluate(() => document.getElementById('tabTrack').click()); await page.waitForTimeout(300);
+// build 436: the TRACK tab opens on its setup screen; the lap and its exports come on GO
+await page.evaluate(() => { document.getElementById('tabTrack').click(); document.getElementById('btnTrackStart').click(); }); await page.waitForTimeout(300);
 const d1 = page.waitForEvent('download'); await page.click('#btnLapPdf'); const dl1 = await d1;
-const pdfPath = '/tmp/claude-0/-home-user-Engine-simulator/367f578e-6004-580f-ae9f-7158e9c4f5ba/scratchpad/lap.pdf';
+const pdfPath = path.join(tmpdir(), 'lap.pdf');
 await dl1.saveAs(pdfPath);
 const buf = readFileSync(pdfPath), txt = buf.toString('latin1');
 console.log(`\nPDF: ${dl1.suggestedFilename()}  ${Math.round(buf.length / 1024)} KB`);

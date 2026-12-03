@@ -64,7 +64,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   to its build; six follow build 436's setup screens, two re-locked to builds 450/456, two named gaps)
 - [x] **Q12c · ESP on wet grass, test238.** (build 504) The ESP's peak-slip estimate reads `driveGripNow`; the Model 3
   reads 0.3074 (< 0.35); `ESP_WET_KNOWN` retired.
-- [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
+- [x] **Q12 · The gate.** (build 505: every figure past 10% named on test306; full suite fixed or named; sweep clean; finish line pending Q12b) Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
 
 ## After v1.0

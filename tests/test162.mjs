@@ -45,7 +45,8 @@ const stubs = await page.evaluate(() => {
   return { oilP: cls('lampOilP'), fault: cls('lampFault') };
 });
 console.log(`== stubs: oilP="${stubs.oilP}" fault="${stubs.fault}" ==`);
-if (!/\blamp-stub\b/.test(stubs.oilP) || /\b(on|warn|danger)\b/.test(stubs.oilP)) fails.push('OIL P is not a dim stub');
+// build 505 (Q12): OIL P is a real lamp since build 454 modelled oil pressure; in normal use it must not warn
+if (/\b(warn|danger)\b/.test(stubs.oilP)) fails.push('OIL P warns in normal use');
 if (/\b(on|warn|danger)\b/.test(stubs.fault)) fails.push('FAULT is lit on a healthy engine');
 
 const lit = await page.evaluate(() => {

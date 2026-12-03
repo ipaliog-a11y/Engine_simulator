@@ -55,7 +55,7 @@ const r = await page.evaluate(() => {
   state.rpm = 0; state.throttle = 1; state.load = 0.5; const soc0 = state.soc, w0 = state.mT.w;
   run(3); const tail = run(1);
   { const L = state.evLoss, parts = (L.cu || 0) + (L.rcu || 0) + L.fe + L.mech + L.inv; drawMotorView(0);
-    o.read = { parts, total: L.total, pack: state.battKW * 1000, shaft: state.torque * state.rpm * Math.PI / 30, heat: state.battHeat, sag: state.battSag, I2R: state.battI ** 2 * engine.pack.R }; }
+    o.read = { parts, total: L.total, pack: state.battKW * 1000, shaft: state.torque * state.rpm * Math.PI / 30, heat: state.battHeat, sag: state.battSag, I2R: state.battI ** 2 * state.battR }; }   // battR: build 446 draws at the cells' temperature (packR)
   o.bench = { rpm: state.rpm, spread: Math.max(...tail) - Math.min(...tail), kW: state.powerKW, eff: state.thermalEff, soc0, soc: state.soc,
     V: state.systemVoltage, w0, w: state.mT.w, afrSame: state.afr };
   // held at peak torque: high load holds it low, where the current is all torque

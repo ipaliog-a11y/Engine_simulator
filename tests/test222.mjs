@@ -27,7 +27,7 @@ const r = await page.evaluate(() => {
   }
   setTab('challenges');
   const sel = document.getElementById('chalSel');
-  sel.value = 'skidpad'; sel.dispatchEvent(new Event('change'));
+  sel.value = 'skidpad'; sel.dispatchEvent(new Event('change')); document.getElementById('btnChalSolve').click();   // build 436: the run is on START CHALLENGE
   out.head = document.getElementById('chalHead').textContent;
   const el = document.getElementById('chalMooseRate');
   out.rate = el && el.closest('.field').style.display !== 'none';
