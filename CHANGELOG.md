@@ -18,6 +18,24 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 500)
+
+- Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
+  the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
+- **The driver** (`driveGripNow`, `src/js/drive-model.js`) reads each axle's grip now against what the solver planned
+  on, takes each planned speed by its root (v² = μgR; a stop's v² = 2μgd), puts its peak slip angles on that grip,
+  and keeps slowing while the rear is past its peak.
+- **The lap solver** (`latCamberIn`, `src/js/tyres-brakes-driveline.js`) now counts the inside tyre's camber as
+  `stepCar` does: the roll leans it with the body, which against the turn is its static camber reversed, so negative
+  static camber costs it twice (Milliken & Milliken RCVD ch. 2, the same 1.5%/deg law). Laps across the fingerprint
+  move −0.01 to +0.88% (213 laps; S2000 +0.6%); race and qualifying figures under 0.6%. No scoreboard figure reads it.
+- test170: no car leaves the line; the slide is still caught. Left open, on named lists with the measured figures:
+  the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
+  32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
+  solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
+- test116: the Radical's cornering at 180 km/h falls 1.933 → 1.896 g (Radical claims 2 g) with the inside tyre's camber;
+  its known gap is re-locked 0.068 → 0.105, traced to this build. Ten other lap tests (30, 32, 38, 62, 70, 85, 113,
+  178, 238, 244) fail on `main` too, with the same failures; they are left to their own items.
 ### The VGT diesels' own turbos: Land Cruiser 200 on its rating, Amarok and 330d named (build 499)
 
 - **Sourced compressor wheels** (`compExd_mm`, all marked `unsure`): Amarok 3.0 V6 TDI 60 mm (Garrett GTD2060V spec
@@ -138,7 +156,7 @@ they are accurate about *what* shipped but not about the day it shipped.
   (10,500 → 9,500 rpm) and the Trabant (4,500 → 5,500), so their radiator ratings no longer match. Out of this build's
   lane; named in `RAD_KNOWN` in test130.
 
-### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 491)
+### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 495)
 
 - **Five top speeds marked governed** (queue Q9, scoreboard D1): the S660, Beat and Cappuccino (Japan's voluntary
   140 km/h kei limit), the 370Z (Europe's 250 km/h limit) and the GR86 (225 km/h; governed by derivation: the 200 PS

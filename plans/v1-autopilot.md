@@ -29,7 +29,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q2 · B2, test145.** The 25 m/s `PISTON_SPEED_LIMIT` sits below published redlines (Huracán 26.3 m/s,
   Murciélago, BAC Mono). Derive the limit (material and stroke, sourced) or set it from the fastest production
   engines' published mean piston speed, cited. No preset change.
-- [ ] **Q3 · B1, test170.** The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
+- [x] **Q3 · B1, test170.** (build 500) The driver plans on full-grip solver speeds while `stepCar` applies tyre-temperature
   grip (build 450). Make the driver read the same grip. No car may leave the line.
 - [x] **Q4 · Guide and README pass** (supersedes PR #449, whose work it may reuse; close #449). Bring them to the
   code at the time of this build.
