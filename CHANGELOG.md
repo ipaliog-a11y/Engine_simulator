@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The piston-speed limit is the fastest production engine's published figure (build 491)
+### The piston-speed limit is the fastest production engine's published figure (build 492)
 
 - `PISTON_SPEED_LIMIT` goes from 25 m/s (the owner's choice in build 219) to **26.9 m/s**, the figure Audi publishes
   for its 5.2 FSI V10 at its 8,700 rpm limit (Audi MediaCenter, "The fastest production Audi ever – the new Audi R8:
@@ -32,6 +32,19 @@ they are accurate about *what* shipped but not about the day it shipped.
   (10,500 → 9,500 rpm) and the Trabant (4,500 → 5,500), so their radiator ratings no longer match. Out of this build's
   lane; named in `RAD_KNOWN` in test130.
 
+### Governed top speeds, the R34's rating and the Aygo's 0–100, sourced (build 491)
+
+- **Five top speeds marked governed** (queue Q9, scoreboard D1): the S660, Beat and Cappuccino (Japan's voluntary
+  140 km/h kei limit), the 370Z (Europe's 250 km/h limit) and the GR86 (225 km/h; governed by derivation: the 200 PS
+  GT86 was quoted at the same 140 mph, where drag alone would give the GR86 ~5% more). They now load with their
+  governor and are not scored as drag-limited. The Cappuccino's top goes 150 → 140 km/h (encycarpedia: 87 mph).
+  Scoreboard top speed: mean |error| 4.8% → 3.8%, cars over 10% 9 → 4. Nothing else moved; lap times are identical.
+- **R34 GT-R rating** (D2): Nissan only ever quoted the 280 PS agreement figure, and no sourced crank dyno exists, so
+  276 hp stays, marked unsure, and the model's +42% is a named gap in test301.
+- **Aygo 0–100** (D3): 14.2 s is Toyota UK's 2014 launch figure for the manual (the x-shift is 15.5 s), so the data
+  stands; the model's −22% is C5's gap, named in test301.
+- Left open: no JAMA document for the kei limit (Wikipedia's summary only), and Toyota does not say "limited" for the
+  GR86, so both tops stay in `unsure`.
 ### The guide and README brought up to the code at build 489 (build 490)
 
 `plans/v1-scope.md` item 10, autopilot Q4 (supersedes PR #449). Docs only: no physics or preset changed, so the fingerprint is identical.
