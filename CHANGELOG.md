@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 496)
+### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 497)
 
 - **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
   Nordschleife here is a 20.26 km GPX trace (published times use 20.832 or 20.6 km); the VIR here is the 5.26 km Full
@@ -32,6 +32,18 @@ they are accurate about *what* shipped but not about the day it shipped.
   which may only shrink. Other presets: km77's 83 km/h Model 3 and Model Y are Long Range/Performance cars, not the
   presets' variants; the GR Yaris's km77 speed is only in a video. The model gives 70-71 km/h for those three.
 - No physics or preset changed; the fingerprint is identical.
+### The rotaries measured: no honest type factor fits, RX-7 and RX-8 named (build 496)
+
+- Q7 tried to derive the rotary's work factor (`ENGINE_TYPE.rotary.imep` 0.70, fitted). Only one part of it has a
+  source: the slow burn (Vorraro et al., SAE 2022-01-0591), which the model already computes as `rotaryLost` (~0.10),
+  giving 0.90. That leaves out the Wankel chamber's wall heat and apex-seal leakage, so 0.90 is an upper bound.
+- No single factor fits the curve. At 0.90 the RX-7 FD reads 260 hp (+2%) and 320 Nm (+9%), the RX-8 188 hp (−19%)
+  and 205 Nm (−3%). At 1.0 (no rotary loss at all) the RX-8 is still −7% on power while +10% on torque: its power
+  peaks at 7400–7800 rpm against the rated 8200, because a fitted VE bell, not the side ports, sets its breathing.
+- So nothing in the physics changed (fingerprint identical). The RX-7 FD (−25% power, −18% torque) and RX-8 (−41%,
+  −27%) go on `ROTARY_KNOWN` in the new test303, which prints the sweep and may only shrink. The register's `typeImep`
+  entry now names what retiring it needs: chamber wall heat, seal leakage, side-port timing and area in place of
+  `veBell`, and a rotary friction model (friction.js's old curve gives 1.67 bar at 8000 rpm, unsourced).
 
 ### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 495)
 

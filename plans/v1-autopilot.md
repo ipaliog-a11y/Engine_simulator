@@ -45,7 +45,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
   (`TYRE_MU_X` and the compound peaks) to sourced measured values. Owner allowed this to move more than 20 cars
   (2026-12-03); the braking, skid-pad and lap tests must stay green, and the report names every figure that moved.
-- [ ] **Q7 · F3, the rotaries (C2).** Try to derive the IMEP factor and side-port breathing in one build. If it
+- [x] **Q7 · F3, the rotaries (C2).** (build 496: no honest factor fits; named on test303's `ROTARY_KNOWN`) Try to derive the IMEP factor and side-port breathing in one build. If it
   can't be derived honestly, put the RX-7 and RX-8 on a named list and in `fitted-register.json` (owner's ruling:
   fall back after one attempt).
 - [ ] **Q8 · C1 remainder.** VGT schedule on the diesels (Amarok, LC200, Ram) and sourced `tqLimit` on the
@@ -55,7 +55,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   Aygo's 0–100 source. Sourced values ship with their gaps named (owner, build 413).
 - [ ] **Q10 · Rulings R1, R2, X1** and the register's three open entries (`EV_RATIO`, `AERO_FRONT/REAR`,
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
-- [x] **Q11 · D4, lap times and moose figures.** (build 496: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
+- [x] **Q11 · D4, lap times and moose figures.** (build 497: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
   time out of the v1.0 scoreboard, with the reason.
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
