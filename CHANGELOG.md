@@ -18,6 +18,20 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
+
+- **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
+  Nordschleife here is a 20.26 km GPX trace (published times use 20.832 or 20.6 km); the VIR here is the 5.26 km Full
+  Course (Car and Driver's Lightning Lap uses the 6.6 km Grand Course). Laguna Seca matches (3.60 km) and Motor Trend
+  publishes Best Driver's Car laps there, but its pages are paywalled and the aggregators refuse automated reads, so
+  only secondhand copies were found.
+- What those copies show, for whoever picks this up: the model is 7-8% slow at Laguna Seca. McLaren 720S 97.0 s
+  against 89.78 s (MT, 2018); Ferrari 458 103.4 s against 96.22 s (MT, 2011, a forum copy).
+- **Elk-test speeds are not scored in v1.0.** The four cars test173 runs have no published speed for their variant
+  (the one km77 found, 74 km/h, is the FL5 Civic, not the FK8). They go on test173's new `MOOSE_UNSOURCED_KNOWN`,
+  which may only shrink. Other presets: km77's 83 km/h Model 3 and Model Y are Long Range/Performance cars, not the
+  presets' variants; the GR Yaris's km77 speed is only in a video. The model gives 70-71 km/h for those three.
+- No physics or preset changed; the fingerprint is identical.
 ### Boosted torque off the rating (C1): the VGT diesels and the ECU-limit overs measured and named (build 497)
 
 - **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test304
