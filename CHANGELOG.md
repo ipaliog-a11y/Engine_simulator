@@ -25,8 +25,9 @@ they are accurate about *what* shipped but not about the day it shipped.
   among them the five 0–100 cars build 503 left: Golf GTI Mk7 +11% (front-drive, grip-limited 3.7 s), 992 Turbo S +12%
   (0.98 of 1.30 bar at 2500 rpm), GT-R +18% (not traced), Amarok +17% (its engine), Plaid +11% (launch grip); and 11
   petrol turbos' low-rpm torque, boost built late (RS3 0.10 of 1.40 bar at 1700 rpm, Urus 0.15 of 1.30, ...).
-- **Register.** The race heat duty factors (build 446), the wet-sump pan (468), `TIP_LIMIT` (467) and the electric
-  turbo's corner speed (471) are unsourced; kept as rules until after v1.0, each with what retires it (40 rules, 0 open).
+- **Register.** The wet-sump pan (468), `TIP_LIMIT` (467) and the electric turbo's corner speed (471) are
+  unsourced; kept as rules until after v1.0, each with what retires it (39 rules, 0 open). The race heat duty factors
+  (446) go to Q12b, which derives or sources them.
 - **Load-order leak (build 491).** A lap's result carried the circuit's cache of up to 13 earlier cars' racing lines,
   so its hash depended on what ran before. It no longer does; lap times are unchanged.
 - **Full suite.** 23 of 279 tests failed on `main`. Two passed alone (machine load). Fixed: a P2 hybrid's slipping K0
@@ -40,8 +41,8 @@ they are accurate about *what* shipped but not about the day it shipped.
 - **Sweep.** test300 passes: nothing NaN, negative or impossible.
 - **Scoreboard** (`plans/v1-scoreboard.md`, rewritten): against build 474, power 6.5 → 6.9% mean |error| (17 over),
   torque 6.4 → 6.1% (20), low-rpm torque 16.5 → 14.9% (24), 0–100 9.1 → 8.7% (30), top speed 5.1 → 3.7% (3). Its
-  finish-line report: met on the owner's wording, subject to the seven register rules and other rulings made under
-  the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
+  finish-line report: pending Q12b (race heat) and Q12c (ESP), which the owner ruled are fixed before v1.0; on
+  everything else met, subject to the rulings made under the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
 
 ### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
 

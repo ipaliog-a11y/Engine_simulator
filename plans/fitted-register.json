@@ -326,15 +326,6 @@
    "state": "rule"
   },
   {
-   "id": "HYB_RACE.duty",
-   "file": "hybrid-race.js",
-   "match": "Pdep/0.4",
-   "standsFor": "a plug-in's pack and motor heat in a race: deploy on 40% of the lap at 2.5x its mean power, regen on 25% (build 446, unsourced); held by test113 LONG_RACE_KNOWN (the 918 derates to 0 by lap 24)",
-   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: the race steps the pack with the lap's own deploy and regen trace (the lap solver already has it) instead of duty factors",
-   "phase": "C",
-   "state": "rule"
-  },
-  {
    "id": "WET_SUMP",
    "file": "engine-physics.js",
    "match": "const WET_SUMP_G_THRESH",

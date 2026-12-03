@@ -5,21 +5,24 @@ Measured on `main` at build 503, then checked on build 504: the fingerprint move
 
 ## Finish line: does `main` meet it?
 
-**Yes, on the owner's wording, once this build merges, and subject to the owner accepting the rulings made under the
-delegation.** The four conditions (`plans/v1-finish.md`, owner build 474):
+**Pending Q12b and Q12c.** The owner ruled (2026-12-03) that build 502's two named gaps, the plug-in's race heat
+(test113, Q12b) and the Model 3's ESP on wet grass (test238, Q12c), are fixed before v1.0; they run in parallel with
+this build, and the verdict is confirmed after they merge. On everything else this build measured, `main` meets the
+owner's wording, subject to the rulings made under the delegation. The four conditions (`plans/v1-finish.md`, owner build 474):
 
 | Condition | State at build 504 |
 |---|---|
 | Every car under 10% on each published figure, or on a named list with its reason | **Met.** 94 figures on 64 cars are past 10%; each is on `SCORE_KNOWN` (test306), which names the list holding it (test301–305) or its measured reason, with a cap. No figure is past 10% unnamed, and test306 fails if one appears. |
-| Fitted register empty or signed off | **Met, with 7 entries signed off under the delegation**: 0 open, 40 rules. 33 rules carry the owner's own sign-off; `EV_RATIO`, `AERO_FRONT/REAR`, `AERO_FLOOR` (build 501) and `HYB_RACE.duty`, `WET_SUMP`, `TIP_LIMIT`, `E_TURBO.baseFrac` (this build) were ruled by the autopilot. The owner may overturn any of them. |
+| Fitted register empty or signed off | **Met, with 6 entries signed off under the delegation**: 0 open, 39 rules. 33 rules carry the owner's own sign-off; `EV_RATIO`, `AERO_FRONT/REAR`, `AERO_FLOOR` (build 501) and `WET_SUMP`, `TIP_LIMIT`, `E_TURBO.baseFrac` (this build) were ruled by the autopilot. The owner may overturn any of them. The race heat duty factors (build 446) are left to Q12b, which derives or sources them. |
 | Full suite green | SUITE_RESULT |
 | Sweep clean | **Met.** test300 (build 487's sweep: 24 random and extreme designs through every simulator) passes on `main`: nothing NaN, negative or impossible. |
 
 What the owner should look at before tagging:
 
-- **The Model 3's ESP (test174, test175, test238).** Since build 450 added camber grip loss and tread heat to the
-  stepped car, the Model 3 with ESP on misses FMVSS 126's 0.35 yaw ratio at 1 s (0.46 and 0.36 on dry, 0.356 on wet
-  grass). The ESP thresholds predate that tyre. Named with caps; retuning the ESP would move many tests.
+- **The Model 3's ESP (test174, test175; test238 is Q12c's).** Since build 450 added camber grip loss and tread heat
+  to the stepped car, the Model 3 with ESP on misses FMVSS 126's 0.35 yaw ratio at 1 s on dry (0.46 and 0.36), as
+  on wet grass (0.356, test238). This build names the dry runs with caps (and the Model Y's powerslide, test231, the
+  same cause); Q12c's ESP fix should shrink or retire them.
 - **Three bugs found by the full suite and fixed here**: a P2 hybrid's shaft torque had its K0 clutch with the wrong
   sign while slipping (build 452; SPORT gave −11 kW, the Starter −65 Nm); live nitrous was read mid-build and made the
   exhaust pipe sizing NaN (build 451); and the lap result carried the circuit's shared cache of other cars' lines, so
@@ -99,7 +102,7 @@ Collected from `plans/v1-autopilot.md` and the decision log:
 - **Clutch-only AWD couplings** as a limited `lock` (build 501, test198).
 - **The compound turbo's speed** and **a car that can't climb crawling at 1 m/s** (build 487).
 - **The register's rules**: each entry's `retiredBy` in `plans/fitted-register.json` names what retires it; among them
-  the race duty factors (a plug-in's own lap trace), the exhaust valve ratio, the aero lifts, phase B, C and E rules.
+  the exhaust valve ratio, the aero lifts, phase B, C and E rules.
 - The owner's open questions in `plans/v1-finish.md` (the finish line's wording, `catRampTop`, valves without a source).
 
 ## Fingerprint, build 503 → 504
