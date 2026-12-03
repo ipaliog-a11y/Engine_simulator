@@ -37,3 +37,8 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 495 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.
 - build 496 · Q7 · C2 closed as a named gap: RX-7 FD and RX-8 on test303's `ROTARY_KNOWN`; `typeImep` stays 0.70 · only the slow burn is sourced (0.90, without wall heat and seal leakage); no single factor fits the RX-8's curve (at 1.0: power −7%, torque +10%); the shape is the fitted `veBell`
 - build 496 · Q7 · 0.90 (1 − rotaryLost) not shipped, though it brings the RX-7 within 10% · it drops two known losses unsourced, a fit by omission; offered to the owner as a choice
+- build 497 · Q8 · VGT schedule unchanged · at the Amarok's and LC200's plateau rpm the vanes are fully shut and short of target: the ring is the size class's, not the maker's; Q8b sources the turbos
+- build 497 · Q8 · Ram on test304's `VGT_KNOWN` · full 2.28 bar from 1600 rpm; 1356 Nm is 25.4 bar BMEP, above the diesel IMEP ceiling (build 199)
+- build 497 · Q8 · No `tqLimit` on the overs; GNX, Hellcat, Supra A80, 300ZX, Sierra RS, Sport quattro, Evo IX on test304's `OVER_KNOWN` (R1) · build 138 sets one only on a maker-quoted plateau; all are quoted at a single peak, six predate torque-based ECUs
+- build 497 · Q8 · ZL1 needs nothing · now +5% at its peak
+- build 497 · Q8 · Delta Integrale on `OVER_KNOWN`, LC200 on both lists, 330d on `VGT_KNOWN` · found by test304's sweep of every boosted engine; LC200's quoted plateau (probable) goes with Q8b
