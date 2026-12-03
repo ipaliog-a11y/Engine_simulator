@@ -18,6 +18,27 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The racing line refined to the circuit's own samples (build 513)
+
+- **What changed.** `optimiseLine`'s minimum-time moves ran on a 25 m grid, whose narrowest bump spans 100 m: too wide
+  to shape a hairpin (build 510, L2). After the existing moves, the settling moves now run again on a grid halved each
+  time (10 m, then 5 m, the circuits' own sample spacing). Each move is still kept only if the solved lap is quicker,
+  so the refinement can only gain; no node spacing or constant is chosen. A finer bump keeps the coarse moves' slope
+  (amplitude in proportion to its width) and is tried only where the car is on its cornering limit, since elsewhere a
+  narrow move only changes the distance, which the wide moves have already settled.
+- **What moved.** Only laps and races (fingerprint: 213 laps, 4 race models; accel, power, top speed, cycles and the
+  scoreboard identical). Every lap is quicker, by circuit (five cars: 720S, 458, MX-5, FK8, Model 3): indy −0.1%,
+  fast −0.3%, spa −0.7 to −0.9%, nord −0.9 to −1.1%, most F1 circuits −1 to −3%, tech −3.0 to −4.7%, Daytona and
+  Melbourne −2.8 to −4.4%, Le Mans −2.9 to −7.0% (its chicanes). Fingerprint range −0.75 to −6.8% (tech's 500cc twin
+  archetype). Race models: lapNom −0.7 to −0.9%, fuel per lap −0.2 to −1.6%.
+- **Laguna Seca (test307).** 720S 97.15 → 94.85 s against Motor Trend's 89.78 s (+8.2 → +5.7%), 458 Italia
+  103.73 → 101.08 s against 96.22 s (+7.8 → +5.0%). `LAGUNA_KNOWN` re-locked to this build.
+- **Cost.** Solving a line takes ~37% longer (180 solves on 36 circuits: 318 → 435 s; tech 0.7 → 1.0 s, nord
+  6.6 → 9.3 s). Every amplitude at every level would be 0.1–0.6% quicker still, at about twice the old solve time;
+  not taken.
+- **Left open.** The refined line is still not fully converged: how far the moves get depends on their schedule by
+  up to ~1% of a lap. The warm-tyre hot lap is unchanged (L1). ~5% at Laguna stays named on test307.
+
 ### GR Yaris and Huracán centre couplings as clutches with the maker's limit (build 512)
 
 - Neither car has a centre differential: each drives one axle and sends the other torque through an electronically

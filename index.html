@@ -18113,17 +18113,25 @@ function optimiseLine(T,margin,lapOf){
   }
   // Move centres every K points, shifted by half a step on alternate sweeps. A centre is tried again
   // only once a move nearby has changed the speeds around it (dirty), and the way it last paid first.
-  const H2=K>>1,dirty=new Uint8Array(n),pref=new Int8Array(n).fill(1);
-  // wide, large moves first to reshape whole corners, then finer ones to settle
-  for(const [bw,d] of [[4,1.2],[2,0.6],[2,0.25],[2,0.1]]){
-    B=bw*K;EDGE=B+4;
+  const dirty=new Uint8Array(n),pref=new Int8Array(n).fill(1);
+  // wide, large moves first to reshape whole corners, then finer ones to settle. Then the settling moves again on a grid
+  // halved each time down to the circuit's own samples (L3): a 25 m grid's narrowest bump spans 100 m, too wide to shape
+  // a hairpin. Each move is still kept only if the lap is quicker, so a finer level can only gain, and the finest is the
+  // data's own spacing, not a chosen one. A finer bump keeps the coarse moves' slope (amplitude in proportion to its
+  // width), and is tried only where the car is on its cornering limit: elsewhere a narrow move changes only the distance,
+  // which the wide moves have settled. (Every amplitude at every level: 0.1-0.6% quicker still, at twice the solve time.)
+  const stages=[[K,4,1.2],[K,2,0.6],[K,2,0.25],[K,2,0.1]];
+  for(let g=K>>1;g>=1;g>>=1)for(const d of [0.6,0.25,0.1])stages.push([g,2,d*g/K]);
+  for(const [G,bw,d] of stages){
+    B=bw*G;EDGE=B+4;const H2=G>>1;
     dirty.fill(1);
     for(let sweep=0;sweep<4;sweep++){
       let gain=0,tried=0;
-      for(let ctr=(sweep&1)*H2;ctr<n;ctr+=K){
+      for(let ctr=(sweep&1)*H2;ctr<n;ctr+=G){
         if(!dirty[ctr])continue;
         // a move only pays where the car is cornering: skip straights
         let bendy=false;for(let k=-B;k<=B&&!bendy;k+=2)if(L[(ctr+k+n)%n].r<1500)bendy=true;
+        if(bendy&&G<K){bendy=false;for(let k=-B;k<=B&&!bendy;k++){const i=(ctr+k+n)%n;if(v[i]>=vC[i]*(1-1e-6))bendy=true;}}
         dirty[ctr]=0;
         if(!bendy)continue;
         tried++;

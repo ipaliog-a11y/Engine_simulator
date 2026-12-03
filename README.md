@@ -826,7 +826,9 @@ Curve** tab remains a wide-open-throttle steady-state sweep for reading the full
   minimum-curvature line is only the start: it is then refined for the car, a local search that moves the line
   around one point at a time and keeps each move the car's own lap solver says is quicker. Late apexes emerge
   where they pay, and each car drives its own line (cached per car): a 90 hp hatchback and an 800 hp aero car no
-  longer share one. The fitted late-apex bias it replaced (3 x how open the next 90 m were) is gone.
+  longer share one. The fitted late-apex bias it replaced (3 x how open the next 90 m were) is gone. Since build
+  513 the search ends on a grid halved down to the circuit's own 5 m samples, where the car is on its cornering
+  limit, so a hairpin can be shaped (laps 0–7% quicker than on the 25 m grid alone).
 - **Variable track width (new)**: a circuit is not a constant ribbon — it narrows through the tight
   sections and opens on the fast ones, and a 7 m corner cannot be straightened as much as a 13 m
   one no matter who is driving. Each circuit carries a width profile normalised to **mean 1**, so
