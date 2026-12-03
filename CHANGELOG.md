@@ -18,13 +18,40 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 505)
+### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 506)
 
 - The race's hybrid heat step (build 446) assumed deploy on 40% of the lap at 2.5× its mean, and regen on 25%, with no source. It now takes the depleting lap's own power at the car's point on the line, and works out the pack's I²R and the motor's losses there, as the single lap's heat does. At a share x the deploy is cut in proportion, as the charge balance cuts it.
 - That made the 918 hotter, not cooler: 9.0 kW of pack heat at full deploy on 'tech' against 13.6 W/K of cooling (Pesaran's EV figure, 2 W/K/kWh). Owner's ruling (2026-12-03): a separate cooling class, HYBRID LIQUID CIRCUIT, 132 W/K/kWh. It is derived from Porsche's statement that the 918's own liquid circuit holds the pack near 30 °C (best 20–40 °C), held at 40 °C under the model's racing heat. Marked probable, and listed as a rule in `plans/fitted-register.json` until a measured figure is found. Only the 918 takes it; the EV liquid figure is unchanged.
 - 918, 30 laps: 'tech' 2033.40 → 2032.05 s, charge left 7.4 MJ → 21 kJ (pack peak 66 → 36 °C); Spa 5003.35 → 4996.75 s, 12.7 MJ → 21 kJ, qualifying 160.07 → 157.28 s (its pack no longer derates on the lap). test113's `LONG_RACE_KNOWN` is retired.
 - 330e, 30 laps on 'tech': 2403.85 → 2408.65 s, 0.9 → 5.5 MJ left (pack peak 54 → 56 °C), from the derivation alone; BMW states no dedicated liquid circuit, so it keeps the EV figure. Spa unchanged. No EV moves.
 - Left open: the hybrid cells' resistance (liHEV, ~4.3 mΩ per 5.8 Ah cell) stays; the sources found (an AC 1 kHz figure, a forum FAQ) do not justify a change.
+
+### The v1.0 gate: every figure past 10% named, the full suite brought back, the finish line reported (build 505)
+
+- **Named lists.** New test306 runs the scoreboard and holds `SCORE_KNOWN`: all 94 figures past 10% (on 64
+  cars), each with a cap and either the list that holds it (test301–305) or its measured reason. 32 were on no list,
+  among them the five 0–100 cars build 503 left: Golf GTI Mk7 +11% (front-drive, grip-limited 3.7 s), 992 Turbo S +12%
+  (0.98 of 1.30 bar at 2500 rpm), GT-R +18% (not traced), Amarok +17% (its engine), Plaid +11% (launch grip); and 11
+  petrol turbos' low-rpm torque, boost built late (RS3 0.10 of 1.40 bar at 1700 rpm, Urus 0.15 of 1.30, ...).
+- **Register.** The wet-sump pan (468), `TIP_LIMIT` (467) and the electric turbo's corner speed (471) are
+  unsourced; kept as rules until after v1.0, each with what retires it (39 rules, 0 open). The race heat duty factors
+  (446) go to Q12b, which derives or sources them.
+- **Load-order leak (build 491).** A lap's result carried the circuit's cache of up to 13 earlier cars' racing lines,
+  so its hash depended on what ran before. It no longer does; lap times are unchanged.
+- **Full suite.** 23 of 279 tests failed on `main`. Two passed alone (machine load). Fixed: a P2 hybrid's slipping K0
+  clutch pulled the shaft the wrong way (build 452; SPORT read −11 kW, a restart −65 Nm); live nitrous read during an
+  engine build made the exhaust sizing NaN (build 451); seven tests now press GO / START CHALLENGE (build 436).
+  Re-locked, each traced to its build: the 2ZR 90 → 89 hp and S14 218 → 211 Nm floors (441, 476), the MX-5's elk best
+  68 → 66 km/h (450), three hybrids' eco runs (500), the Trabant's low-end step (501), the LIVE fold, the head card's
+  advanced fields, the OIL P lamp, the car prices. Named with a cap: the Model Y slides off the powerslide course
+  since build 450's tyre (the drift run has ESP off). The Model 3's dry FMVSS 126 runs (test174, test175), red on
+  `main` for the same reason, pass after Q12c's ESP fix (build 504). The raised-CG Land Cruiser test now uses 1.3 m,
+  because at 1.1 m the car slides before it tips.
+- **Sweep.** test300 passes: nothing NaN, negative or impossible.
+- **Scoreboard** (`plans/v1-scoreboard.md`, rewritten): against build 474, power 6.5 → 6.9% mean |error| (17 over),
+  torque 6.4 → 6.1% (20), low-rpm torque 16.5 → 14.9% (24), 0–100 9.1 → 8.7% (30), top speed 5.1 → 3.7% (3). Its
+  finish-line report: pending Q12b (race heat) and Q12c (ESP), which the owner ruled are fixed before v1.0; on
+  everything else met, subject to the rulings made under the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
 ### The stability control reads the grip the tyres have now (build 504)
 
 - The ESP judged whether a tyre was past its peak slip on the surface's grip alone. Since build 450 the stepped car's

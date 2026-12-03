@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 505</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 506</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -6333,7 +6333,8 @@ function deriveGasDynamics(){
   e.runnerLShort=(IP&&IP.variable?IP.shortL_mm:RUNNER.short.mm)/1000+port;   // the flap's other position
   // The header is cut for the gas that flows at its target speed, so take the temperature there.
   const tgtRpm=P?e.redline*0.90:(ex.targetRpm||e.redline*0.90);
-  const T=exhaustGasT(1.0,tgtRpm);
+  // the pipes are sized on the engine, not the live bench: nitrous off (build 451's EGT term read it mid-build; build 505)
+  const nA=state.nitrousActive;state.nitrousActive=false;const T=exhaustGasT(1.0,tgtRpm);state.nitrousActive=nA;
   e.exhSigma=P?EXHAUST_BUILD[P.build].sigma:ex.sigma; e.sysL=P?P.sysL_m:ex.sysL;
   // Turbine throat, from the housing A/R and the turbine wheel it is wrapped around. Twin frames
   // split the exhaust between two turbines, so each sees half the flow.
@@ -11445,7 +11446,7 @@ function boostHalfRpm(){
   return engine.redline;
 }
 // Extra IMEP (bar) from an active nitrous shot (WOT only, while the bottle has charge).
-function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar:0;}
+function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar||0:0;}   // ||0: unset mid-build (build 505)
 // Wide-open-throttle manifold pressure at an RPM (used for the dyno sweep).
 function wotMapAt(rpm){return 1.0+boostAvail(rpm);}
 // Live manifold pressure is now an integrated state variable (see stepEngine).
@@ -18166,7 +18167,7 @@ function simulateLapCore(key,opts){
   // fromRest (build 137): the lap of a standing start. The car leaves point 0 from rest and the forward pass
   // does not wrap round to it, so the profile is the launch, joining the flying lap at the first braking zone.
   const fromRest=!!(opts&&opts.fromRest);
-  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key)}),p=T.line,n=p.length;   // this car's racing line
+  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key),lines:undefined}),p=T.line,n=p.length;   // this car's racing line; the circuit's cache of other cars' lines stays off the result (a lap's record depended on load order, build 491)
   if(!quick){if(p._corners==null)p._corners=detectCorners(p).length;T.corners=p._corners;}   // counted on the line it drives
   const curve=pt.torqueCurve();
   const tqAt=rpm=>{if(rpm<=curve[0].rpm)return curve[0].tq;for(let i=1;i<curve.length;i++){if(rpm<=curve[i].rpm){const a=curve[i-1],b=curve[i];return a.tq+(b.tq-a.tq)*(rpm-a.rpm)/(b.rpm-a.rpm);}}return curve[curve.length-1].tq;};
@@ -36107,7 +36108,7 @@ function stepMotorBench(dt){
   const d=packDrawClamped(b,st.soc,T<0?Pb:Math.max(0,Pb),tB);
   st.soc=clamp(st.soc-d.I*dt/(b.Ah*3600),0,1);
   st.battI=d.I;st.battKW=d.V*d.I/1000;st.systemVoltage=d.V;
-  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
+  st.evLoss=L;st.battHeat=d.heat;st.battSag=Voc-d.V;st.battR=packR(b,tB);   // for the bench's readouts (build 285): the losses as the model splits them, and the pack's
   motorHeatStep(m,st.mT,L,dt);packHeatStep(b,st.tB,d.heat,dt);
   // A rotor has a third of an engine's inertia against the same stiff brake law, so a whole frame in one step overshoots
   // and rings; the speed is stepped in pieces short enough for the brake (a half of its own time constant).
@@ -37846,18 +37847,18 @@ function stepHybridBench(dt){
     if(!hy.noEv&&(!H.k0Locked||Math.abs(dRpm)>15)){
       // P2 K0 clutch synchronizing slip: transfer torque smoothly until ICE and motor shafts match within 15 rpm
       H.k0Locked=false;
-      const tCap=Math.max(80,e.loadRefTq*0.8),TcSync=clamp(dRpm*0.4,-tCap,tCap);
+      const tCap=Math.max(80,e.loadRefTq*0.8);let TcSync=clamp(dRpm*0.4,-tCap,tCap);
       const Jm=m.J+0.05,Je=Math.max(0.05,e.inertia),ref=e.loadRefTq;
       const hMax=0.5*Math.min(Jm,Je)*Math.PI/(30*Math.max(1,e.brakeGain)),ns=Math.max(1,Math.ceil(dt/hMax)),h=dt/ns;
       for(let k=0;k<ns;k++){
-        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);
+        const dW=(H.n-state.rpm)*Math.PI/30,tcS=clamp(dW*30/Math.PI*0.4,-tCap,tCap);TcSync=tcS;
         const omM=H.n*Math.PI/30+(Tm-tcS-drag-hybBrakeAt(H.n,e.redline,e.idleRpmEff,ref))/Jm*h;
         const omE=state.rpm*Math.PI/30+(H.Te+tcS)/Je*h;
         H.n=clamp(omM*30/Math.PI,0,e.redline);state.rpm=clamp(omE*30/Math.PI,e.idleRpmEff,e.redline);
         k0SlipW=Math.abs(tcS)*Math.abs(H.n-state.rpm)*Math.PI/30;
       }
       if(Math.abs(H.n-state.rpm)<=15){H.k0Locked=true;state.rpm=clamp(H.n,e.idleRpmEff,e.redline);H.n=state.rpm;}
-      H.ne=state.rpm;H.Tshaft=Tm+TcSync;
+      H.ne=state.rpm;H.Tshaft=Tm-TcSync;   // the clutch acts on the motor's shaft as in the step above (sign fixed: build 452 added it)
     }else{
       // K0 clutch closed (or MHEV permanently coupled): engine and motor turn the shaft together
       H.k0Locked=true;
@@ -42940,14 +42941,14 @@ const CAR_PRICE={
   "Chevrolet Corvette (C6, LS3, 2008)":36050,
   "Chevrolet Corvette Z06 (C6, 2006)":39400,
   "Ford Mustang GT (2018)":42050,
-  "Dodge Challenger SRT Hellcat (2015)":48700,
+  "Dodge Challenger SRT Hellcat (2015)":49300,
   "Ferrari F355 Berlinetta (1994)":56500,
   "Lamborghini Diablo VT (1993)":60250,
   "McLaren F1 (1994)":95550,
   "Porsche 911 Turbo (993, 1995)":59500,
   "Ferrari Enzo (2002)":105600,
   "Porsche Carrera GT (2004)":98600,
-  "Ford GT (2005)":61900,
+  "Ford GT (2005)":63000,
   "Lamborghini Murciélago LP640 (2006)":70650,
   "Ferrari 458 Italia (2010)":74100,
   "Lamborghini Huracán LP610-4 (2014)":77400,
@@ -42959,21 +42960,21 @@ const CAR_PRICE={
   "McLaren 750S (2023)":76850,
   "Mazda RX-7 (FD, 1993)":32550,
   "Mazda RX-8 (2004)":29850,
-  "VW Golf 2.0 TDI 150 (Mk7, 2013)":29300,
+  "VW Golf 2.0 TDI 150 (Mk7, 2013)":29900,
   "BMW 330d (F30, 2012)":41800,
   "Chevrolet Silverado 2500HD Duramax (2020)":46100,
-  "BMW X5 M (F85, 2015)":55150,
+  "BMW X5 M (F85, 2015)":55750,
   "Porsche Cayenne Turbo (958.2, 2014)":53200,
   "Lamborghini Urus (2018)":59250,
   "Jeep Grand Cherokee SRT (WK2, 2014)":49500,
   "Toyota Land Cruiser 200 VX 4.5 D-4D (2015)":54450,
-  "Radical SR3 RSX 1500 (2015)":87900,
+  "Radical SR3 RSX 1500 (2015)":88800,
   "BAC Mono 2.3 (2011)":77300,
   "Nissan 370Z (Z34, 2009)":32950,
   "Honda NSX (NA1, 1991)":54550,
   "Ford F-150 Raptor (2017)":44550,
   "Nissan GT-R (R35, 2017)":52000,
-  "Alfa Romeo Giulia Quadrifoglio (2017)":44500,
+  "Alfa Romeo Giulia Quadrifoglio (2017)":45100,
   "Nissan 300ZX Twin Turbo (Z32, 1990)":36500,
   "Buick GNX (1987)":39050,
   "Ferrari Dino 246 GT (1969)":50050,
@@ -43003,7 +43004,7 @@ const CAR_PRICE={
   "Honda Civic Type R (EK9, 1997)":28950,
   "Toyota GR86 (2022)":33800,
   "Porsche 718 Cayman GT4 (2020)":63150,
-  "BMW M2 Competition (F87, 2018)":42800,
+  "BMW M2 Competition (F87, 2018)":43400,
   "Ariel Atom 3.5 (2013)":34300,
   "Mazda MX-5 2.0 (ND, 2015)":27200,
   "Dodge Viper SRT-10 (2008)":45500,
@@ -43011,14 +43012,14 @@ const CAR_PRICE={
   "Ram 2500 HO Cummins (2019)":42450,
   "Toyota Hilux 2.8 D-4D (2016)":36450,
   "Volkswagen Amarok 3.0 V6 TDI (2018)":45200,
-  "Chevrolet Camaro ZL1 (2017)":47150,
+  "Chevrolet Camaro ZL1 (2017)":47750,
   "Tesla Model 3 RWD (2021)":33547,
   "Tesla Model Y Long Range (2022)":47070,
   "Tesla Model S Plaid (2021)":76604,
   "Hyundai Ioniq Hybrid (2016)":35321,
-  "Toyota Prius (2016)":24811,
-  "Nissan Qashqai e-POWER (2022)":32313,
-  "BMW 330e (2020)":37774,
+  "Toyota Prius (2016)":24809,
+  "Nissan Qashqai e-POWER (2022)":32802,
+  "BMW 330e (2020)":38374,
   "Porsche 918 Spyder (2013)":129133
 };
 // ====== GUIDED BUILD (build 308, phase G) ======

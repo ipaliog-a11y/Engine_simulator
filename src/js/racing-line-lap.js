@@ -327,7 +327,7 @@ function simulateLapCore(key,opts){
   // fromRest (build 137): the lap of a standing start. The car leaves point 0 from rest and the forward pass
   // does not wrap round to it, so the profile is the launch, joining the flying lap at the first braking zone.
   const fromRest=!!(opts&&opts.fromRest);
-  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key)}),p=T.line,n=p.length;   // this car's racing line
+  const T0=buildTrack(key),T=Object.assign({},T0,{line:opts&&opts.line||lineFor(T0,key),lines:undefined}),p=T.line,n=p.length;   // this car's racing line; the circuit's cache of other cars' lines stays off the result (a lap's record depended on load order, build 491)
   if(!quick){if(p._corners==null)p._corners=detectCorners(p).length;T.corners=p._corners;}   // counted on the line it drives
   const curve=pt.torqueCurve();
   const tqAt=rpm=>{if(rpm<=curve[0].rpm)return curve[0].tq;for(let i=1;i<curve.length;i++){if(rpm<=curve[i].rpm){const a=curve[i-1],b=curve[i];return a.tq+(b.tq-a.tq)*(rpm-a.rpm)/(b.rpm-a.rpm);}}return curve[curve.length-1].tq;};

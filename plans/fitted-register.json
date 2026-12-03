@@ -333,6 +333,33 @@
    "retiredBy": "kept: a driver's manner, not the car's physics (owner's sign-off, build 278)",
    "phase": "E",
    "state": "rule"
+  },
+  {
+   "id": "WET_SUMP",
+   "file": "engine-physics.js",
+   "match": "const WET_SUMP_G_THRESH",
+   "standsFor": "a \"typical\" street wet-sump pan: pickup submergence 95 mm over a 90 mm baffle half-span (1.05 g), a 0.35 g ramp to full starvation, drain 1.2 s and refill 0.4 s (build 468, unsourced)",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: a pan's measured geometry, or a maker's rated lateral-g limit for its sump",
+   "phase": "E",
+   "state": "rule"
+  },
+  {
+   "id": "TIP_LIMIT",
+   "file": "gas-dynamics.js",
+   "match": "const TIP_LIMIT",
+   "standsFor": "520 m/s compressor tip speed at which a cast aluminium wheel is taken to fail (build 467, unsourced); sets the turbo's overspeed damage and its maximum shaft speed",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: a wheel maker's burst or rated tip speed (Garrett, BorgWarner, IHI data)",
+   "phase": "B",
+   "state": "rule"
+  },
+  {
+   "id": "E_TURBO.baseFrac",
+   "file": "engine-constants-boost.js",
+   "match": "baseFrac:0.35",
+   "standsFor": "the electric turbo's motor corner speed, 0.35 of the shaft's top speed (build 471, unsourced; an opt-in part, off on every preset)",
+   "retiredBy": "kept: a rule until after v1.0 (build 504, Q12, under the owner's delegation; the owner may overturn it); after v1.0: the motor's torque-speed curve from Garrett's E-Turbo data",
+   "phase": "E",
+   "state": "rule"
   }
  ],
  "audit": [

@@ -37,7 +37,7 @@ function boostHalfRpm(){
   return engine.redline;
 }
 // Extra IMEP (bar) from an active nitrous shot (WOT only, while the bottle has charge).
-function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar:0;}
+function nitrousImep(){return state.nitrousActive&&state.nitrousCharge>0&&state.throttle>0.5?engine.nitrousBar||0:0;}   // ||0: unset mid-build (build 505)
 // Wide-open-throttle manifold pressure at an RPM (used for the dyno sweep).
 function wotMapAt(rpm){return 1.0+boostAvail(rpm);}
 // Live manifold pressure is now an integrated state variable (see stepEngine).
