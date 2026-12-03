@@ -20,7 +20,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { execSync } from 'child_process';
 
-const VERSION = '0.8';
+const VERSION = '1.0';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const check = process.argv.includes('--check');
 const STAMP_RE = /PIXEL (?:ENGINE SIM|POWERTRAIN) v[\d.]+ build (\d+)/;

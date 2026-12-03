@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 507)
+### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 508)
 
 - C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,
   only with a measured source for a sport tyre. None was found: the rig sets in reach are touring tyres (Sensors 2018,
@@ -26,6 +26,16 @@ they are accurate about *what* shipped but not about the day it shipped.
 - A touring-tyre speed factor would lift launch grip over braking grip by roughly 5–10%; the gap needs 12–40% (build
   503). So even borrowed it would not close C4, and it would be a fit. No number moves; test305's C4 list stands.
 - A comment beside `TYRE_MU_X` records the missing term and why.
+
+### Version 1.0, and a README that describes it (build 507)
+
+- The version goes from 0.8 to 1.0 (`tools/stamp.mjs`, the page's header, `README.md`); `package.json` and its lock
+  carry 1.0.0. `main` met the v1.0 finish line at build 506 (`plans/v1-scoreboard.md`). The owner tags the release.
+- README: the opening now says what the app is at v1.0 (piston, rotary, electric and hybrid powertrains; car, 0–100,
+  36 circuits and a race; 100 factory cars, each within 10% of its published figures or named). The stale "new in
+  v0.3" and "in progress" headings went, and "Next: v1.0" became the v1.0 section, pointing at the scoreboard, the
+  rulings log and the post-v1.0 queue.
+- No physics change: the fingerprint is identical to `main`'s.
 
 ### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 506)
 

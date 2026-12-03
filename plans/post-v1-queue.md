@@ -9,7 +9,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## R · Release (first; merges before any other build)
 
-- [ ] **R1 · v1.0.** `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
+- [x] **R1 · v1.0.** (build 507) `tools/stamp.mjs` `VERSION` 0.8 → 1.0 (and `package.json`, and any other version string the
   page or the service worker shows). Clean up `README.md`: its opening describes the app as it is at v1.0 (engine,
   car, lap and race, every number derived), stale "new in v0.x" headings and superseded text go, the facts match the
   code. No physics change; the fingerprint must be identical.
@@ -23,7 +23,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## C · Chassis (`src/js` tyres, driveline, drive model)
 
-- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 507: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
+- [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 508: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
 - [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.

@@ -1,18 +1,21 @@
-# PIXEL POWERTRAIN v0.8 build 507
+# PIXEL POWERTRAIN v1.0 build 508
 
-**A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
+**An 8-bit engine, car, lap and race simulator in which every number is derived from physics.**
 
 **▶ Play it live: [ipaliog-a11y.github.io/Engine_simulator](https://ipaliog-a11y.github.io/Engine_simulator/)** — redeployed automatically on every merge to `main`.
 
-Design an engine from the ground up — cylinders, bore & stroke, compression, forced
-induction, exhaust, fuel octane, injection and ignition — then run it on the dyno and
-watch the physics respond. Web-based, fully offline-capable, installable as a PWA.
+Design a powertrain — piston (petrol, diesel, two-stroke), rotary, electric or hybrid — from bore, stroke, cams, boost,
+motor, inverter and cells; run it on the dyno; put it in a car; time it to 100 km/h, round 36 circuits (four test
+tracks and 32 real ones) and in a race. Torque, losses, heat, grip and lap times come from geometry, a physical law and
+a sourced input, not from fitted curves. Each of the 100 factory cars is checked against its maker's published power,
+torque, 0–100 km/h and top speed: within 10%, or on a named list in the tests with the reason it is not
+([`plans/v1-scoreboard.md`](plans/v1-scoreboard.md)). One HTML page, offline-capable, installable as a PWA.
 
 ![Preview](docs/preview.png)
 
 ## Features
 
-### Engine Designer (new in v0.3)
+### Engine Designer
 Since build 239 the ENGINE tab shows the engine as six cards, picked from a menu (stacked and folding on a phone):
 **BLOCK**, **HEAD & VALVES**, **AIR & BOOST**, **INTAKE & EXHAUST**, **FUEL & SPARK** and **COOLING & ELECTRICS**. Each
 number has a slider whose ticks are the factory engines, a **?** explains every input (what it is, what it trades, the
@@ -21,9 +24,8 @@ and computed), each change shows its effect beside it, and a side panel shows wh
 torque, grade, reliability, cost, the curve) and what holds it back (valve float against the redline, knock against its
 limit), worked out by BUILD's own code before you press it. **BASIC** hides the finer settings that **ADVANCED** shows.
 
-Load one of **16 preset builds** from the dropdown — petrol, diesel, rotary and 2-stroke
-(1.6 sport, kei turbo, hot-hatch, ITB
-screamer, 2JZ six, muscle V8, blown V8, V12 supercar…), or configure your own on the
+Load a preset from the dropdown, by family (archetypes, kei, compact turbo, NA sports, American V8, supercar,
+rotary, diesel, two-stroke, electric, hybrid…), or configure your own on the
 **ENGINE** tab and press **BUILD & DYNO**. Every parameter feeds the physics:
 
 - **Engine type / cycle** — **petrol 4-stroke**, **diesel (compression-ignition)**,
@@ -112,7 +114,7 @@ saps power; a large radiator, electric fan and oil cooler keep it cool.
 
 ![Design tab](docs/design.png)
 
-### Electric drive (in progress — the plan is in `plans/hybrid-electric/`)
+### Electric drive
 Pick **ELECTRIC (BATTERY)** as the engine type and the ENGINE tab trades the combustion sections for **MOTOR**
 (rotor diameter and stack, poles, turns per phase, magnet grade, size and retention, cooling, top speed), **INVERTER**
 (silicon IGBT or SiC, current rating) and **BATTERY** (chemistry, cells in series, capacity, technology year). Since
@@ -619,7 +621,7 @@ Source: GitHub Actions**, and it deploys to
 RPM and MAP are now **outputs** (shown live under the sliders), not inputs. The **Dyno
 Curve** tab remains a wide-open-throttle steady-state sweep for reading the full curve.
 
-## Physics Notes (simplified educational model)
+## Physics Notes
 
 - Engine cycle: the torque equation uses a power-stroke divisor per type — 4π for 4-stroke
   (one power stroke every two revs) and 2π for a 2-stroke and a rotary (a power event every
@@ -948,7 +950,7 @@ context small, which is most of what a pull request costs to make.
 ├── tools/split-i18n.mjs          # One translation per line in src/js/i18n.js (keeps diffs small)
 ├── tools/fingerprint.mjs          # Every car's 0-100, laps and a race, exactly; --compare proves a refactor moved nothing
 ├── tools/scoreboard.mjs           # Every factory car against its published power, torque, 0-100, top speed (read-only)
-├── plans/                         # Proposals not yet built — plans/hybrid-electric/
+├── plans/                         # Design notes, the queue after v1.0 and the rulings log
 ├── .gitattributes / .ignore       # Keep the generated index.html out of git diffs and out of searches
 └── .github/workflows/             # pages.yml: auto-deploy to GitHub Pages · check.yml: index.html is src/ joined
 ```
@@ -1101,19 +1103,19 @@ documented in the GUIDE at the point where it matters:
   out, so a car with the power spins in second where a tester would ease off. The driver's feel past the launch
   is not modelled.
 
-### Next: v1.0 — every number derived, not fitted
+### v1.0 — every number derived, not fitted
 
 v1.0 is every powertrain (piston, rotary, two-stroke, diesel, electric, hybrid) and the car running on numbers that
 come from geometry, a physical law and a sourced input, each real car within 10% of its published figures or named
-with the reason it is not. It is also the base a driving game can be built on: the car stepped in time from a
-driver's inputs, on four wheels.
+with the reason it is not. The car is stepped in time from a driver's inputs, on four wheels, so it is also the base a
+driving game can be built on. `main` met that finish line at build 506.
 
-- **The route:** [`plans/road-to-v1.md`](plans/road-to-v1.md), phases A to H, with the owner's decisions.
+- **Where it stands:** [`plans/v1-scoreboard.md`](plans/v1-scoreboard.md), every car against its published figures,
+  and [`plans/v1-decisions.md`](plans/v1-decisions.md), each ruling behind it.
 - **What is still fitted:** [`plans/fitted-register.json`](plans/fitted-register.json), every fitted number left, what
-  it stands in for and the part that retires it. `tests/test166.mjs` lets the list only shrink.
-- **How a part is built:** [`plans/parts-design-space.md`](plans/parts-design-space.md).
-- **What was converted already** (builds 70 to 258, and the inertia investigation):
-  [`plans/v1-history.md`](plans/v1-history.md).
+  it stands in for and why it stays. `tests/test166.mjs` lets the list only shrink.
+- **What comes next:** [`plans/post-v1-queue.md`](plans/post-v1-queue.md), the named gaps left open at v1.0.
+- **How it got here:** [`plans/road-to-v1.md`](plans/road-to-v1.md) and [`plans/v1-history.md`](plans/v1-history.md).
 
 ## License
 
