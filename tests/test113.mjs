@@ -62,16 +62,11 @@ if (!(M.D > 0 && M.usable > 0 && M.qual < M.qualCS) || M.csHy) fails.push('the p
 console.log(`== 5 laps: share ${f(r.short.x0, 2)}, ${f(r.short.eEnd, 0)} kJ left; 30 laps: share ${f(r.long.x0, 2)} (up to ${f(r.long.xmax, 2)}), ${f(r.long.eEnd, 0)} kJ left (pack ${f(r.long.soc, 1)}%), ` +
   `${f(r.long.t, 2)} s against ${f(r.cs.t, 2)} charge-sustaining ==`);
 if (!(r.short.x0 === 1 && r.short.xs.every(x => x === 1) && r.short.eEnd > 0)) fails.push('a short race does not spend the plug-in\'s charge flat out');
-// Named gap (build Q12a): build 446's race heat step (hybRaceHeatStep) puts the deploy on 40% of the lap at 2.5x its mean
-// and the regen on 25%, unsourced duty factors; the 918's 6.8 kWh pack then passes 50 C by lap 15 and packDerate cuts
-// the share to 0 by lap 24, so the charge is left in the pack. Allowed only while the derate is what leaves it.
-const LONG_RACE_KNOWN = ['918'];
+// Build Q12b: the race heat comes from the lap's own power trace (hybRaceHeatStep), and the 918's pack is on its own
+// chilled circuit (PACK_COOLING.liquid_hev); LONG_RACE_KNOWN, which held the 918's unspent charge, is retired.
 console.log(`   end of the 30 laps: derate ${f(r.long.derate, 2)}, pack peak ${f(r.long.tB, 0)} C`);
 if (!(r.long.x0 > 0.1 && r.long.x0 < 1 && r.long.eEnd >= 0)) fails.push('a long race does not spread the plug-in\'s charge over the distance');
-else if (!(r.long.eEnd < M.usable * 0.05)) {
-  if (LONG_RACE_KNOWN.includes('918') && r.long.derate < 0.5) console.log('   KNOWN (LONG_RACE_KNOWN): the hot pack leaves the charge unspent');
-  else fails.push('a long race leaves the plug-in\'s charge unspent, and the pack is not hot');
-}
+else if (!(r.long.eEnd < M.usable * 0.05)) fails.push('a long race leaves the plug-in\'s charge unspent');
 if (!(r.long.t < r.cs.t)) fails.push('the plug-in is not quicker than the same car charge-sustaining');
 console.log(`== RACE tab: "${r.tele.match(/PACK[^•]*•[^%]*%/) || ''}" ==`);
 if (!/PACK \d+%/.test(r.tele) || !/PLUG-IN DEPLOY \d+%/.test(r.tele)) fails.push('the RACE tab does not show a plug-in\'s pack and share');

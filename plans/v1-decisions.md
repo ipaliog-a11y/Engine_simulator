@@ -11,6 +11,8 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - C4 (owner, 2026-12-03): the 0–100 gap is launch grip, not the launch logic (812 and C8 Z06 trap speeds match
   MT and C&D within 1–3 mph). A sourced raise of the longitudinal peak mu may move more than 20 cars (Q6b).
 - Rollout (owner, 2026-12-03): a sourced per-car `real.rollout` preset flag, not a named list (Q6a).
+- Q12a's two named gaps (owner, 2026-12-03): fixed before v1.0, not left named: test113's 918 race heat (Q12b) and
+  test238's Model 3 wet ESP (Q12c).
 
 ## Rulings
 
@@ -79,3 +81,7 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 505 · Q12 · tests that pressed nothing on the setup screens (test33, 64, 214, 222, 224, 225, 243) press GO / START CHALLENGE · build 436, as build 502 ruled
 - build 505 · Q12 · the race heat duty factors left off the register · the owner ruled (2026-12-03) that test113's and test238's gaps are fixed before v1.0, in Q12b and Q12c (Q12c merged as build 504)
 - build 505 · Q12 · finish line: pending Q12b; on everything else, met on the owner's wording, subject to the delegated rulings · see `plans/v1-scoreboard.md`
+- build 506 · Q12b · `hybRaceHeatStep` integrates pack I²R and motor losses from the depleting lap's per-point power (as `hybLapHeat`); build 446's 40%/2.5×/25% duty factors removed · derived; it showed the 918's pack heat (9.0 kW at full deploy) beyond its 13.6 W/K cooling, not the duty, as the cause.
+- build 506 · Q12b · owner's ruling (2026-12-03), option (a): `PACK_COOLING.liquid_hev` 132 W/K/kWh, on the 918 only · derived from a qualitative claim (Porsche: its own liquid circuit holds the pack near 30 °C, best 20–40 °C) held at 40 °C under the model's racing heat (8.97 kW / 10 K / 6.8 kWh); probable; a rule in the fitted register until a measured W/K is sourced. No other hybrid's maker states a dedicated circuit (Ioniq, Prius, Qashqai, 330e keep theirs).
+- build 506 · Q12b · liHEV cell resistance kept (4.3 mΩ per 5.8 Ah cell) · only an AC 1 kHz module figure (<2.4 mΩ) and a forum FAQ (1.1 mΩ) found; not a DC pulse source.
+- build 506 · Q12b · 330e's 30-lap 'tech' race +4.8 s, 5.5 MJ left (was 0.9) · traced to the derivation; not re-locked (no test holds it).

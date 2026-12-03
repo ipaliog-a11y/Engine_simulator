@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v0.8 build 505
+# PIXEL POWERTRAIN v0.8 build 506
 
 **A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
 
@@ -161,7 +161,7 @@ In a race (build 196) a plug-in starts on a full pack and spreads its own charge
 TUNE's DEPLOY LIMIT and HARVEST LIMIT set a racing class's energy a lap.
 Build 452 adds a **48 V MHEV** (P0/P1, no electric-only drive), **P3** (after the gearbox) and **P4** (an electric rear
 or front axle) hybrids, a power-split whose planetary and bus voltage can be set, **pack cooling** (liquid, forced or
-passive air) with a starting pack temperature, an inverter that heats and derates, and a **two-speed EV gearbox**.
+passive air, or a hybrid's own chilled circuit) with a starting pack temperature, an inverter that heats and derates, and a **two-speed EV gearbox**.
 Build 199 adds 50 real combustion cars from a research pack (`research/vehicles-batch-1/`): performance SUVs, track
 cars, pickups, the first V6s, classics from the 1960s to the 1980s and more kei cars and hot hatches.
 The VEHICLE tab's G-G DIAGRAM (build 200) draws how hard the car can corner, brake and accelerate at 60, 120 and
