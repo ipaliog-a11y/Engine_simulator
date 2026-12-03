@@ -30,5 +30,5 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 ## L · Lap solver (`src/js` lap and track files)
 
-- [ ] **L1 · Tread heat and transient lean in the lap solver** (test170 lists).
+- [x] **L1 · Tread heat and transient lean in the lap solver** (test170 lists). (after build 507: ruled out; the solver keeps the warm-tyre hot lap, a named driver gap on test170)
 - [ ] **L2 · Laguna Seca laps ~7–8% slow.** Find the cause after L1; fix or name it.
