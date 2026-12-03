@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 499)
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 500)
 
 - Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
   the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
@@ -33,6 +33,22 @@ they are accurate about *what* shipped but not about the day it shipped.
   the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
   32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
   solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
+### The VGT diesels' own turbos: Land Cruiser 200 on its rating, Amarok and 330d named (build 499)
+
+- **Sourced compressor wheels** (`compExd_mm`, all marked `unsure`): Amarok 3.0 V6 TDI 60 mm (Garrett GTD2060V spec
+  sheet, 47/60 mm), 330d N57 60 mm (Garrett GTB2260VK, rebuilders' OE-pattern wheels 44.5/60.4 mm), Land Cruiser 200
+  48 mm (IHI VB22/VB23, a VB23 listing gives 37.2/48.0 mm). The LC200 also takes Toyota's quoted plateau as
+  `tqLimit` 650 Nm (1600–2800 rpm, GoAuto 2007; aggregators say 1600–2600).
+- **Land Cruiser 200**: peak 726 → 650 Nm (real 650), power 295 → 260 hp (272), torque at 1600 rpm 421 → 654 Nm,
+  0–100 7.8 → 8.6 s (8.7). It leaves both of test304's lists.
+- **Amarok and 330d stay on `VGT_KNOWN`, and get worse.** The smaller ring spools much earlier (1500 rpm: 292 → 435 Nm),
+  but at equal boost it makes ~11% less torque (Amarok 2500 rpm, 1.36 bar: 517 → 459 Nm): the model's vane ring scaled
+  to the 60 mm wheel holds too much exhaust back pressure fully open. Amarok 215 → 193 hp (−14%), 518 → 464 Nm (−16%);
+  330d 244 → 230 hp, 521 → 481 Nm (−14%), 0–100 6.15 → 6.34 s (5.6). The Amarok's real turbine wheel (47 mm) is
+  smaller still, so it is not the wheel: the open vane throat is a physics gap, left for a boost-model build.
+- Scoreboard: mean |err| hp 6.9 → 7.0%, torque 6.1 → 6.1%, low-rpm torque 16.1 → 14.9%, 0–100 8.8 → 8.8%. Only these
+  three cars move in the fingerprint.
+
 ### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
 
 - **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The

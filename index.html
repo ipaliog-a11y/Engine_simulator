@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 499</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 500</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -3053,7 +3053,7 @@ The anti-roll bar adds 55% of that at STANDARD, about a third of the total. The 
 So a tall car on a narrow track rolls more on the same kit, and high roll centres roll it less. The "typical car" column is a roll arm of 0.40 m on a 1.55 m track. A spring step is 1.3× the rate, a bar step 1.5× the bar. In a steady corner springs and bars do the same job, adding roll stiffness; the springs also set the ride frequency that dampers will work against.<br>
 A tyre makes its most side force leaning about −1.5° into the turn and loses about 1.5% per degree either side. The loaded outside tyre's angle is the static camber plus the share of the body roll its axle's geometry does not claw back (the recovery r):
 <span class="geq">camber<sub>loaded</sub> = camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g</span>
-The inside tyre leans the same way with the body, which against the turn is its static camber reversed: camber<sub>inside</sub> = −camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g, so negative static camber costs it twice; each tyre loses its own share, by its own load (build 499). That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
+The inside tyre leans the same way with the body, which against the turn is its static camber reversed: camber<sub>inside</sub> = −camber<sub>static</sub> + (1 − r) · roll<sub>per g</sub> · a<sub>y</sub>/g, so negative static camber costs it twice; each tyre loses its own share, by its own load (build 500). That replaced a fitted suspension grip multiplier: the grip difference between setups now comes from camber and load transfer.<br>
 <b>Geometry (build 173).</b> An independent wheel swings about its instant centre, seen from the front, so when the body rolls the outside wheel rises into bump and turns back by its travel over the swing-arm length: r = (t/2) / swing arm, from the axle's own track t.
 <div class="gtab-wrap"><table class="gtab"><tr><th>geometry</th><th>swing arm</th><th>recovery r</th><th>roll centre</th></tr>
 <tr><td>MacPherson strut</td><td>~3.0 m</td><td>~0.25</td><td>80 mm</td></tr>
@@ -6624,8 +6624,9 @@ const PRESETS=[
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:10.0,redline:9000,injector:'port',octane:98,exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
   {cat:'Diesel',name:'VW EA288 2.0 TDI (Golf 150)',real:{hp:148,hpRpm:3500,tq:320,tqRpm:1750},unsure:['runner'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:4,bore_mm:81.0,stroke_mm:95.5,compression:16.2,redline:4800,intake:'turbo',boost_bar:1.3,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:44,tqLimit:320,govRpm:4000}},
-  {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['boost_bar','runner'],
-   engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:84.0,stroke_mm:90.0,compression:16.5,redline:5000,intake:'turbo',boost_bar:1.5,turboSize:'medium',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:54,tqLimit:560,govRpm:4000}},
+  // compExd_mm 60 (build 499): Garrett GTB2260VK (777853 family) on the N57D30; rebuilders' OE-pattern wheels list 44.5 / 60.4 mm (probable: parts listings, not a BMW or Garrett sheet).
+  {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['boost_bar','runner','compExd_mm'],
+   engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:84.0,stroke_mm:90.0,compression:16.5,redline:5000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:54,tqLimit:560,govRpm:4000}},
   // GM: rated 2800 rpm, maximum powered speed 3450 (the governed maximum; it was 3800 here, unsure)
   {cat:'Diesel',name:'GM Duramax L5P 6.6 (Silverado HD)',real:{hp:445,hpRpm:2800,tq:1234,tqRpm:1600},unsure:['boost_bar','runner'],
    engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:103.0,stroke_mm:99.0,compression:16.0,redline:3450,intake:'turbo',boost_bar:1.9,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:51,govRpm:2800}},
@@ -6638,7 +6639,9 @@ const PRESETS=[
   {cat:'Performance SUV',name:'Porsche 4.8 TT V8 (Cayenne Turbo 958)',real:{hp:520,hpRpm:6000,tq:750,tqRpm:2250},unsure:['boost_bar','turboSize'],engine:{cylinders:8,layout:'v',bore_mm:96,stroke_mm:83,compression:10.5,redline:6700,intake:'turbo',boost_bar:0.9,turboSize:'medium',turboConfig:'twin',intercooler:'large',injector:'direct',vvt:true,cam:'sport',exhaust:'sport',airFilter:'stock',octane:98,radiator:'large',oilCooler:true,tqLimit:750,taperRpm:2500,taperPct:26}},
   {cat:'Performance SUV',name:'Lamborghini 4.0 TT V8 (Urus)',real:{hp:650,hpRpm:6000,tq:850,tqRpm:2250},unsure:['boost_bar','compression','turboSize'],engine:{cylinders:8,layout:'v',bore_mm:86,stroke_mm:86,compression:9.7,redline:6800,intake:'turbo',boost_bar:1.3,turboSize:'medium',turboConfig:'twin',intercooler:'large',injector:'direct',vvt:true,cam:'sport',exhaust:'sport',airFilter:'perf',octane:98,radiator:'large',oilCooler:true,tqLimit:850,taperRpm:2500,taperPct:65}},
   {cat:'Performance SUV',name:'Chrysler 6.4 Hemi (Grand Cherokee SRT)',real:{hp:470,hpRpm:6000,tq:630,tqRpm:4300},unsure:['stroke_mm'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.9,stroke_mm:94.6,compression:10.9,redline:6400,vvt:true,cam:'sport',injector:'port',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
-  {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['boost_bar','redline','vgt'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,taperRpm:1600,taperPct:20}},
+  // compExd_mm 48 (build 499): IHI VB22/VB23 (RHV4 cartridge) pair, 37.2 / 48.0 mm compressor wheel per a VB23 parts listing (probable).
+  // tqLimit 650 (build 499): Toyota quoted 650 Nm as a plateau, 1600-2800 rpm (GoAuto, 2007-09-21); spec aggregators give 1600-2600 (probable).
+  {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['boost_bar','redline','vgt','compExd_mm','tqLimit'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',compExd_mm:48,turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:650,taperRpm:1600,taperPct:20}},
   {cat:'Track',name:'Radical RPE 1500 Suzuki-based I4 (SR3 RSX)',real:{hp:210,hpRpm:10000,tq:179,tqRpm:7000},unsure:['silencer','bore_mm','stroke_mm','compression','redline','hp','hpRpm','tq','tqRpm'],engine:{cylinders:4,bore_mm:81,stroke_mm:72.8,compression:12.5,redline:10500,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',valveMat:'titanium',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'Track',name:'Ford Duratec 2.3 Cosworth (BAC Mono)',real:{hp:280,hpRpm:7700,tq:280,tqRpm:6000},unsure:['silencer','compression','redline','hpRpm','tq','tqRpm','intakeSys'],engine:{cylinders:4,bore_mm:87.5,stroke_mm:94,compression:12,redline:8000,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Nissan VQ37VHR (370Z)',real:{hp:332,hpRpm:7000,tq:366,tqRpm:5200},engine:{cylinders:6,layout:'v',bore_mm:95.5,stroke_mm:86,compression:11,redline:7500,cam:'sport',vvt:true,injector:'port',octane:98,exhaust:'sport',airFilter:'perf',runner:'variable'}},
@@ -6687,7 +6690,9 @@ const PRESETS=[
   {cat:'Supercar',era:'2000s',name:'Dodge Viper 8.4 V10 (SRT-10)',real:{hp:600,hpRpm:6100,tq:760,tqRpm:5000},unsure:['silencer','bore_mm','stroke_mm','compression'],engine:{valvetrain:'ohv-roller',cylinders:10,layout:'v',valves:2,bore_mm:103,stroke_mm:100.6,compression:10.2,redline:6400,vvt:false,cam:'race',valveSpring:'perf',injector:'port',octane:91,exhaust:'race',silencer:'absorptive',airFilter:'perf',radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Mercedes-AMG M156 6.2 V8 (C63 W204)',real:{hp:457,hpRpm:6800,tq:600,tqRpm:5000},unsure:['bore_mm','stroke_mm','compression'],engine:{cylinders:8,layout:'v',bore_mm:102.2,stroke_mm:94.6,compression:11.3,redline:7200,cam:'sport',vvt:true,valveSpring:'perf',injector:'port',octane:98,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
   {cat:'Diesel',name:'Toyota 1GD-FTV 2.8 diesel (Hilux)',real:{hp:177,hpRpm:3400,tq:450,tqRpm:1600},unsure:['boost_bar','redline'],engine:{type:'diesel',vvt:false,cylinders:4,bore_mm:92,stroke_mm:103.6,compression:15.6,redline:4500,govRpm:3400,intake:'turbo',boost_bar:1.4,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:450,taperRpm:1600,taperPct:23}},
-  {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67}},
+  // compExd_mm 60 (build 499): Garrett GTD2060V for the Amarok 3.0 V6; Garrett's spec sheet (930592-5001S) gives a 47 / 60 mm compressor wheel. That is
+  // the PowerMax replacement; the OE wheel's exducer is taken as the same 60 mm by Garrett's frame-and-exducer naming (probable).
+  {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm','compExd_mm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67}},
   {cat:'American V8',name:'GM LT4 6.2 supercharged (Camaro ZL1)',real:{hp:650,hpRpm:6400,tq:881,tqRpm:3600},unsure:['boost_bar','compression'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.25,stroke_mm:92,compression:10,redline:6600,intake:'supercharger',boost_bar:0.65,scType:'roots',intercooler:'large',vvt:true,cam:'sport',injector:'direct',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true,taperRpm:4000,taperPct:27}},
 ];
 // A real engine's own valve head diameters, mm (build 287), in place of the packing rule (VALVE_PACK) and of 0.83 of
@@ -10338,7 +10343,7 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // (oversteer). Until build 157 the four tyres' grip was pooled, so no car could be out of balance.
 // Build 173: per axle, its own static camber and the share of the roll its geometry recovers (SUSP_GEO).
 // The outside tyre's grip by its camber against the turn: its static camber plus the roll less what is recovered.
-// Build 499 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
+// Build 500 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
 // against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
 // floored at 0.7, as driveTyre is.
 function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
@@ -10347,7 +10352,7 @@ function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
-// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 499), 1 each without.
+// cf: [outside, inside] camber factors (latCamberF, latCamberIn; build 500), 1 each without.
 function axleLatCap(Nax,d,FzRef,sg,cf){
   const N=Math.max(0,Nax),F=N/2,o=clamp(F+d,0,N),inr=clamp(F-d,0,N),co=cf?cf[0]:1,ci=cf?cf[1]:1;
   if(!(sg>0))return co*(o>0?tyreMu(o,FzRef)*o:0)+ci*(inr>0?tyreMu(inr,FzRef)*inr:0);
@@ -17042,7 +17047,7 @@ function driveRoadAt(S,car,s,m){const n=S.x.length,z=[0,0,0,0],grip=[1,1,1,1],so
 //            error, and what the air, the tyres and the slope take. Throttle is that force over what the engine has in
 //            this gear; brake is the rest over what the brakes have. So a steady corner is held on part throttle, not
 //            coasted on the engine's drag. With the rear past its peak the plan is dropped for a neutral pedal.
-// The grip each axle has now, as a share of what the lap solver planned on (build 499, Q3). The plan had warm, new
+// The grip each axle has now, as a share of what the lap solver planned on (build 500, Q3). The plan had warm, new
 // tyres and the lean of a steady turn (latCamberF, latCamberIn: the static camber and the steady roll, rollFull here,
 // less what the linkage recovers). The stepped car has the tread's heat and wear (driveTyreTempGrip,
 // driveTyreWearGrip) and each wheel's own lean, in transients and heave too (THE CAMBER, driveTyre's law). Each axle's
