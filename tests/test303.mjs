@@ -1,8 +1,8 @@
-// Q7 (F3, C2): the rotaries, measured and named (build 495).
+// Q7 (F3, C2): the rotaries, measured and named (build 496).
 //
 // WHY THIS EXISTS. The scoreboard (build 474) found the RX-7 FD and RX-8 far under their ratings with no test holding
 // them. Their work per charge is a fitted type factor (ENGINE_TYPE.rotary.imep 0.70, register `typeImep`) and their
-// breathing a fitted bell (register `veBell`). Build 495 tried to derive the factor and found that no single factor fits
+// breathing a fitted bell (register `veBell`). Build 496 tried to derive the factor and found that no single factor fits
 // a rotary's whole curve: the sweep printed below runs it from 0.70 through 1 - rotaryLost (the only part derived from a
 // source, the slow burn, ~0.90, an upper bound because it leaves out the chamber's wall heat and apex-seal leakage)
 // to 1.0 (no rotary loss at all). At 0.90 the RX-7 reads +2% power but +9% torque, and the RX-8 −19% power with −3%
@@ -23,7 +23,7 @@ await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 
 await page.waitForTimeout(400);
 const fails = [];
 
-const WHY = 'fitted type factor (typeImep 0.70) and VE bell (veBell); no single factor fits the curve (build 495)';
+const WHY = 'fitted type factor (typeImep 0.70) and VE bell (veBell); no single factor fits the curve (build 496)';
 const ROTARY_KNOWN = {
   'Mazda 13B-REW (RX-7 FD)': WHY + '; at 0.90 power fits but torque is +9%',
   'Mazda 13B-MSP Renesis (RX-8)': WHY + '; power peaks at 7400-7800 rpm (real 8200) at any factor: side-port breathing is not modelled',

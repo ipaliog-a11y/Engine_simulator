@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v0.8 build 495</h1>
+<h1>PIXEL POWERTRAIN v0.8 build 496</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -4543,7 +4543,7 @@ const ENGINE_TYPE={
   // four-stroke's): with the rate right it is 1, since a side-ported rotor has almost no overlap
   // to lose fresh charge through, and its thirst comes from what its charge does (imep), not from
   // charge it never burns.
-  // imep 0.70 is fitted (register typeImep). Q7 (build 495): only its slow burn has a source (1 - rotaryLost, ~0.90,
+  // imep 0.70 is fitted (register typeImep). Q7 (build 496): only its slow burn has a source (1 - rotaryLost, ~0.90,
   // without the chamber's wall heat or seal leakage), and no single factor fits the RX-8's curve; see tests/test303.mjs.
   rotary:   {label:'ROTARY (WANKEL)',strokeDiv:2*Math.PI,ci:false,ports:true, imep:0.70,eff:0.74,bsfc:1.00,
              crDef:9.4,crMin:8.5,crMax:11,redlineDef:9000,redMin:6500,redMax:11000,fuel:null,maxCyl:4}
@@ -9499,11 +9499,12 @@ const VEHICLE_PRESETS=[
      wingR:{span_mm:1600,chord_mm:350,angle_deg:8,camber_pct:6,plate_mm:200}},
    real:{t100:3.0,top:310},unsure:['h','kg','cd','area','fWt','wing']},
   // GM quotes 0-60 mph in 2.6 s
-  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do. The one
-  // rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road (build 153 tyre review); the model reads ~3.5.
+  // t100 2.8 is unsure: it reads as GM's 0-60 mph claim, timed with a 1 ft rollout as US magazines do (Car and Driver
+  // measured 0-60 2.6 s with a 0.2 s rollout). The one rollout-free 0-100 km/h found is AutoTopNL's 3.54 s on the road
+  // (build 153 tyre review). rollout:true: the comparison takes the model's first foot off (build 495).
   {cat:'Supercar',era:'2020s',name:'Chevrolet Corvette Z06 (C8, 2023)',engine:'GM LT6 flat-plane V8 (Corvette Z06 C8)',chassis:'super',
    body:{kg:1561,cd:0.37,area:2.05,wb:2.72,fWt:0.40,h:1.234},fit:{drive:'rwd',tire:'sport',tw:345,twF:275,ta:25,wheel:21,brake:'big',rotor:370,susp:'sport',gears:8,gearbox:'dct',diff:'clsd'},
-   real:{t100:2.8,top:312},unsure:['h','cd','area','t100','top']},
+   real:{t100:2.8,top:312,rollout:true},unsure:['h','cd','area','t100','top']},
   {cat:'Supercar',era:'2020s',name:'McLaren 750S (2023)',engine:'McLaren M840T twin-turbo V8 (750S)',chassis:'super',
    body:{kg:1389,cd:0.38,area:1.95,wb:2.67,fWt:0.42,h:1.196},fit:{drive:'rwd',tire:'semi',tw:305,twF:245,ta:30,wheel:20,brake:'carbon',rotor:390,susp:'sport',gears:7,gearbox:'dct',diff:'clsd'},
    real:{t100:2.8,top:332},unsure:['cd','area','fWt']},
@@ -16355,6 +16356,11 @@ function simulateAccelRun(){
     gripT:M.gripT,lagT:M.lagT,spinT:M.spinT,launchRpm:M.launchRpm,shifts:M.shifts.map(x=>({g:x.g,v:x.v,rpm:x.rpm,rpmTo:x.rpmTo})),
     t200:M.v200?M.v200.t:null,x200:M.v200?M.v200.x:null,t60:M.t60,rollout:M.roll,aeroBottomed};
 }
+// The model's 0-100 timed the way a car's published figure was (build 495). The run starts from standstill, as a maker's
+// 0-100 km/h does; a figure flagged real.rollout (Tesla's, GM's 0-60 claims) starts the clock after the first foot, as
+// US drag-strip timing does (1 ft = 0.3048 m), so the model's own time to cover that foot comes off. The model's foot
+// takes 0.23-0.37 s; Car and Driver measured 0.2-0.3 s on the C8 Z06.
+function t100AsQuoted(r,real){return r&&r.t100!=null?r.t100-(real&&real.rollout?r.rollout||0:0):null;}
 // ================================================================================================
 // THE CAR STEPPED IN TIME (build 263): four wheels, a driver's inputs, one step. The base of a driving game.
 //
@@ -41099,9 +41105,10 @@ const EV_VEHICLE_PRESETS=[
   {cat:'Electric',name:'Tesla Model Y Long Range (2022)',engine:'Tesla Model Y Long Range drive (2022, dual motor)',chassis:'suv',
    body:{kg:1979,cd:0.23,area:2.56,wb:2.89,fWt:0.49},fit:{drive:'awd',tire:'premium',tw:255,ta:45,wheel:19,brake:'steel',rotor:335,susp:'comfort',diff:'open',fd:9.03},
    real:{t100:5.0,top:217,limited:true},unsure:['area','fWt']},
+  // rollout: Tesla's 2.1 s 0-100 km/h has the 1 ft rollout subtracted (EV Database, ev-database.org/car/1405; InsideEVs.de 505650)
   {cat:'Electric',name:'Tesla Model S Plaid (2021)',engine:'Tesla Model S Plaid drive (2021, three motors)',chassis:'sedan',
    body:{kg:2162,cd:0.208,area:2.34,wb:2.96,fWt:0.48},fit:{drive:'awd',tire:'sport',tw:295,twF:265,ta:30,wheel:21,brake:'big',rotor:380,susp:'sport',diff:'clsd',fd:7.56},
-   real:{t100:2.1,top:322,limited:true},note:'0-100 is Tesla\'s figure, which takes a one-foot rollout off the start',unsure:['area','fWt']}
+   real:{t100:2.1,top:322,limited:true,rollout:true},note:'0-100 is Tesla\'s figure, which takes a one-foot rollout off the start',unsure:['area','fWt']}
 ];
 // Hybrids (build 186, step 3 of the plan; decision 14). The Hyundai Ioniq Hybrid (2016): a 1.6 GDi Atkinson-cycle four
 // (Kappa, 72 x 97 mm, 13:1, 105 PS at 5700 rpm, 147 Nm) with a 32 kW / 170 Nm P2 motor between its clutch and its

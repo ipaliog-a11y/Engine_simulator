@@ -96,7 +96,7 @@
    "file": "engine-build.js",
    "match": "engine.typeImep",
    "standsFor": "work per charge of a rotary and a two-stroke as a factor (0.70 / 0.60)",
-   "retiredBy": "kept: a rule until after v1.0 (owner's decision, build 319: phase B simplified); after v1.0: the ported engines' own cycle (trapping, short-circuiting, the slow rotary burn). Q7 (build 495) tried to derive the rotary's 0.70: only the slow burn has a source (1 - rotaryLost, ~0.90), which leaves out the chamber's wall heat and apex-seal leakage, and no single factor fits the RX-8's curve (at 1.0 power is still -7%, torque +10%), so the RX-7 FD and RX-8 are named on tests/test303.mjs ROTARY_KNOWN. Needs: the Wankel chamber's wall heat (Woschni on its surface), seal leakage, side-port timing and area in place of veBell, and a rotary friction model (friction.js's old curve, 1.67 bar at 8000 rpm)",
+   "retiredBy": "kept: a rule until after v1.0 (owner's decision, build 319: phase B simplified); after v1.0: the ported engines' own cycle (trapping, short-circuiting, the slow rotary burn). Q7 (build 496) tried to derive the rotary's 0.70: only the slow burn has a source (1 - rotaryLost, ~0.90), which leaves out the chamber's wall heat and apex-seal leakage, and no single factor fits the RX-8's curve (at 1.0 power is still -7%, torque +10%), so the RX-7 FD and RX-8 are named on tests/test303.mjs ROTARY_KNOWN. Needs: the Wankel chamber's wall heat (Woschni on its surface), seal leakage, side-port timing and area in place of veBell, and a rotary friction model (friction.js's old curve, 1.67 bar at 8000 rpm)",
    "phase": "B7",
    "state": "rule"
   },
