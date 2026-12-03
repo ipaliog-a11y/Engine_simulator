@@ -22,7 +22,14 @@ const r = await page.evaluate(() => {
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; pts.push({ x: 400 + R * Math.cos(a), y: 400 + R * Math.sin(a), z: 0 }); }
   TRACKS.__c = { label: 'CIRCLE', width: 12, names: [], blurb: '', pts }; delete trackCache.__c;
   const C = simulateLap('__c'), cs = C.replay.steer.map(x => x * 180 / Math.PI);
-  out.circle = { min: Math.min(...cs), max: Math.max(...cs), expect: Math.atan(vehicle.wb / R) * 180 / Math.PI };
+  // build 450 adds the bicycle model's understeer term, delta = wb/R + Kus*ay (Gillespie ch. 6), with Kus from the
+  // axles' cornering stiffness as the lap computes it; ay is v^2/R at the circle's mean speed
+  const m = vehicle.mass, fWt = vehicle.fWt || 0.55, cc = vehicle.tyreCC || tyreCC(vehicle.tireType);
+  const cAx = (W, ref) => 2 * cc * (W / 2) * (TYRE_CC_P2 + 1) / (TYRE_CC_P2 + Math.pow(W / 2 / Math.max(1, ref), 2));
+  const Kus = m * (fWt / cAx(m * 9.81 * fWt, vehicle.FzRefF || vehicle.FzRef) - (1 - fWt) / cAx(m * 9.81 * (1 - fWt), vehicle.FzRef));
+  const vM = C.v.reduce((a, b) => a + b, 0) / C.v.length;
+  out.circle = { min: Math.min(...cs), max: Math.max(...cs), kin: Math.atan(vehicle.wb / R) * 180 / Math.PI,
+    expect: (Math.atan(vehicle.wb / R) + Kus * vM * vM / R) * 180 / Math.PI };
   delete TRACKS.__c; delete trackCache.__c;
   // Spa with the GT3: signs, straights, power bounds.
   const L = simulateLap('spa'), Rp = L.replay, n = Rp.steer.length;
@@ -59,7 +66,7 @@ const r = await page.evaluate(() => {
 });
 
 console.log('== steering ==');
-console.log(`  circle R150 (clockwise): road wheels ${r.circle.min.toFixed(2)}..${r.circle.max.toFixed(2)}°, atan(wb/R) = ${r.circle.expect.toFixed(2)}°`);
+console.log(`  circle R150 (clockwise): road wheels ${r.circle.min.toFixed(2)}..${r.circle.max.toFixed(2)}°, atan(wb/R) ${r.circle.kin.toFixed(2)}° + Kus*ay = ${r.circle.expect.toFixed(2)}°`);
 console.log(`  Spa: sign agrees with lateral g at ${r.signN - r.signBad}/${r.signN} cornering points; straights at most ${r.straightMax.toFixed(2)}°`);
 console.log(`  biggest corner: road ${r.ratio.road.toFixed(1)}° -> wheel ${r.ratio.w11.toFixed(0)}° at 11:1, ${r.ratio.w15.toFixed(0)}° at 15:1, ${r.ratio.w30.toFixed(0)}° asked 30:1 (clamped 22)`);
 console.log('== power ==');
@@ -68,7 +75,7 @@ console.log(`  steering ratio save round-trip ${r.roundTrip}, old save ${r.oldSa
 
 if (!(r.circle.min > 0)) fails.push('a clockwise circle (a right-hander) should steer right (positive) all the way round');
 if (Math.abs(r.circle.max / r.circle.expect - 1) > 0.08 || Math.abs(r.circle.min / r.circle.expect - 1) > 0.08)
-  fails.push(`circle steering ${r.circle.min.toFixed(2)}..${r.circle.max.toFixed(2)}° is not atan(wb/R) = ${r.circle.expect.toFixed(2)}°`);
+  fails.push(`circle steering ${r.circle.min.toFixed(2)}..${r.circle.max.toFixed(2)}° is not atan(wb/R) + Kus*ay = ${r.circle.expect.toFixed(2)}°`);
 if (r.signBad > r.signN * 0.02) fails.push(`steering points the wrong way at ${r.signBad} of ${r.signN} cornering points`);
 if (r.straightMax > 1) fails.push(`straights read ${r.straightMax.toFixed(2)}° of steering`);
 if (Math.abs(r.ratio.w15 / r.ratio.road - 15) > 1e-6) fails.push('wheel angle is not road angle x 15 at 15:1');

@@ -60,6 +60,8 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   `AERO_FLOOR`): named lists with reasons; remove the closed entries; shrink the caps.
 - [x] **Q11 · D4, lap times and moose figures.** (build 498: both ruled out of v1.0, reasons logged) Source a scored subset. If no like-for-like figures exist, rule lap
   time out of the v1.0 scoreboard, with the reason.
+- [x] **Q12a · Ten tests red on `main`** (test30, 32, 38, 62, 70, 85, 113, 178, 238, 244). (build 501: each traced
+  to its build; six follow build 436's setup screens, two re-locked to builds 450/456, two named gaps)
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
 

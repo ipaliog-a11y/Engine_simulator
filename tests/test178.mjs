@@ -5,7 +5,7 @@
 //   · the theory's own numbers: a flat wing of aspect ratio 6 has a lift slope of 2 pi / (1 + 2/6) per radian, and its
 //     induced drag is CL^2 / (pi AR);
 //   · the physics: more angle, span or camber gives more downforce; end plates give more lift for less induced drag;
-//     past the stall the lift is held and the wing is flagged;
+//     past the stall the lift falls below CLmax toward the post-stall plateau (build 456), drag rises, and it is flagged;
 //   · the preview moves nothing; SAVE & FIT puts exactly the wing's ClA and CdA on the car, on the rear axle; a kit
 //     car is as it was once the wing is deleted;
 //   · it works on an electric car, and travels with a build.
@@ -38,7 +38,7 @@ const r = await page.evaluate(() => {
   o.span = [1200, 1500, 1800].map(s => W({ span_mm: s }).clA);
   o.camber = [0, 4, 8].map(c => W({ camber_pct: c }).clA);
   o.plate = [0, 200].map(h => { const q = W({ plate_mm: h }); return { cl: q.CL, cdi: q.cdi / (q.CL * q.CL) }; });
-  const st = W({ angle_deg: 25, camber_pct: 12 }); o.stall = { CL: st.CL, flag: st.stalled, max: WING_CLMAX };
+  const st = W({ angle_deg: 25, camber_pct: 12 }); o.stall = { CL: st.CL, flag: st.stalled, max: WING_CLMAX, cdStall: st.cdStall };
   // 3. the preview moves nothing; the fit is the wing
   load('BMW M3 (E46');
   const snap = () => JSON.stringify([vehicle.clA, vehicle.cdA, vehicle.aeroBal, vehicle.cost, perf.t100, perf.topSpeed, simulateLap('mixed').time]);
@@ -95,7 +95,8 @@ if (!up(r.span)) fails.push('more span does not give more downforce');
 if (!up(r.camber)) fails.push('more camber does not give more downforce');
 console.log(`== end plates 0 / 200 mm: CL ${r.plate.map(p => p.cl.toFixed(3)).join(' / ')}, induced drag per CL² ${r.plate.map(p => p.cdi.toFixed(4)).join(' / ')} ==`);
 if (!(r.plate[1].cl > r.plate[0].cl && r.plate[1].cdi < r.plate[0].cdi)) fails.push('end plates do not help');
-if (r.stall.CL !== r.stall.max || !r.stall.flag) fails.push('a wing past its stall is not held and flagged');
+// build 456: past the stall CL falls toward 0.55 CLmax (Abbott & von Doenhoff, NACA 4412) and wake drag rises (Hoerner)
+if (!(r.stall.CL < r.stall.max && r.stall.CL >= 0.55 * r.stall.max && r.stall.cdStall > 0 && r.stall.flag)) fails.push('a wing past its stall does not lose lift, gain drag and get flagged');
 console.log(`== starts from ${r.start.span_mm} mm on a ${r.track} m track; the preview moves nothing: ${r.still} ==`);
 if (!r.still) fails.push('opening the wing designer and previewing changed the car');
 if (r.start.span_mm !== Math.round(r.track * 100) * 10) fails.push("the starting wing is not as wide as the car's track");

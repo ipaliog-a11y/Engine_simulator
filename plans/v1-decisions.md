@@ -50,3 +50,8 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 500 · Q3 · the lap solver counts the inside tyre's camber (`latCamberIn`), as `stepCar` does · solver and stepped car disagreed (derivation fix; orchestrator); laps −0.01 to +0.88%, no scoreboard figure.
 - build 500 · Q3 · test170 named lists: OFF_KNOWN FK8 6.7, STI 6.4, GT3 8.4, Model 3 7.3 m; LAP_KNOWN STI 5.8, GT3 12.1, Model 3 11.4%; BETA_KNOWN GT3 33, Model 3 30° · tread heat in slides and transient lean, which the solver's steady plan omits (orchestrator); general limits unchanged.
 - build 500 · Q3 · test116 Radical re-locked: AERO_KNOWN gap 0.068 → 0.105 (1.933 → 1.896 g at 180 km/h, −1.9%) · traced to this build's `latCamberIn` (derived); ruling rule 3.
+- build 501 · Q12a · test30, 32, 38, 62, 85, 244 press GO / START CHALLENGE · build 436 made TRACK and CHALLENGES open on a setup screen (a UI change, on purpose); no figure moved.
+- build 501 · Q12a · test70 circle re-locked to atan(wb/R) + Kus·ay (0.94° → 0.80°) · traced to build 450's bicycle-model understeer term (derived, Gillespie).
+- build 501 · Q12a · test178 stall: lift falls below CLmax, drag rises · traced to build 456's post-stall law (derived, Abbott & von Doenhoff; Hoerner).
+- build 501 · Q12a · test113 918 on `LONG_RACE_KNOWN` · build 446's race heat duty factors (40% at 2.5×, 25%) are unsourced; the pack derates to 0 by lap 24 and leaves 7.4 MJ; held only while the derate is the cause.
+- build 501 · Q12a · test238 Model 3 on `ESP_WET_KNOWN` at 0.356 (FMVSS 126: 0.35; measured 0.3550) · build 450's camber and tread heat in `stepCar`; a fix to the stepped car or the ESP thresholds would move many tests, left for a later build.
