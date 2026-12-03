@@ -40,7 +40,7 @@ const r = await page.evaluate(() => {
 });
 await browser.close();
 console.log('Model Y', r.modelY); console.log('993 Turbo', r.p993); console.log('STI', r.sti, 'sport', r.stiSport); console.log('Evo IX', r.evo); console.log('MX-5', r.mx5);
-// Named gap (build 504, Q12): since build 450 put tread heat and camber into stepCar the Model Y slides OFF the course
+// Named gap (build 505, Q12): since build 450 put tread heat and camber into stepCar the Model Y slides OFF the course
 // (CLEAR at build 449); the challenge driver's plans predate that tyre, as test170's OFF_KNOWN. It must still not STALL.
 const MODEL_Y_KNOWN = ['OFF'];
 if (r.modelY.outcome !== 'CLEAR' && !MODEL_Y_KNOWN.includes(r.modelY.outcome)) fails.push('Model Y expected CLEAR, got ' + r.modelY.outcome);

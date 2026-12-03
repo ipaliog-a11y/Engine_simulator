@@ -26,7 +26,7 @@ const r = await page.evaluate(() => {
   return { e: pr.engine, real: pr.real, hp: engine.score.peakHP, hpRpm: engine.score.peakHPrpm, tq: engine.score.peakTQ, cat: engine.cat };
 });
 const ep = r.hp / r.real.hp - 1, et = r.tq / r.real.tq - 1;
-const KNOWN_TQ_244 = 211;   // Nm, a floor: see the header. Build 504 (Q12): 218 -> 211, traced to build 441's crevice loss
+const KNOWN_TQ_244 = 211;   // Nm, a floor: see the header. Build 505 (Q12): 218 -> 211, traced to build 441's crevice loss
                             // (218 -> 217) and build 476's valve pumping work (217 -> 211), both derived
 console.log(`== S14B23: cam ${r.e.cam}, catalyst ${r.cat}, filter ${r.e.airFilter}; ${r.hp} hp at ${r.hpRpm} (rated ${r.real.hp}, ${(ep * 100).toFixed(1)}%), ` +
   `${r.tq} Nm (rated ${r.real.tq}, ${(et * 100).toFixed(1)}%) ==`);

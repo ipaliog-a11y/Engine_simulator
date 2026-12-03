@@ -153,7 +153,7 @@ const lv = await page.evaluate(() => {
   return { basic, adv };
 });
 console.log(`== BASIC: valve material ${lv.basic.mat ? 'shown' : 'hidden'}, "${lv.basic.more}" | ADVANCED: ${lv.adv ? 'shown' : 'hidden'} ==`);
-// 3 -> 5 (build 504): cylinder deactivation (build 464) and VC-T (build 484) joined the head card as ADVANCED fields
+// 3 -> 5 (build 505): cylinder deactivation (build 464) and VC-T (build 484) joined the head card as ADVANCED fields
 if (lv.basic.mat || !lv.basic.cam || !/\b5\b/.test(lv.basic.more)) fails.push('BASIC should hide 5 head fields and keep the cam');
 if (!lv.adv) fails.push('ADVANCED should show VALVE MATERIAL');
 await load(page, 'LS3');

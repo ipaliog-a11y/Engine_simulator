@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The v1.0 gate: every figure past 10% named, the full suite brought back, the finish line reported (build 504)
+### The v1.0 gate: every figure past 10% named, the full suite brought back, the finish line reported (build 505)
 
 - **Named lists.** New test306 runs the scoreboard and holds `SCORE_KNOWN`: all 94 figures past 10% (on 64
   cars), each with a cap and either the list that holds it (test301–305) or its measured reason. 32 were on no list,
@@ -35,14 +35,23 @@ they are accurate about *what* shipped but not about the day it shipped.
   engine build made the exhaust sizing NaN (build 451); seven tests now press GO / START CHALLENGE (build 436).
   Re-locked, each traced to its build: the 2ZR 90 → 89 hp and S14 218 → 211 Nm floors (441, 476), the MX-5's elk best
   68 → 66 km/h (450), three hybrids' eco runs (500), the Trabant's low-end step (501), the LIVE fold, the head card's
-  advanced fields, the OIL P lamp, the car prices. Named with caps: the Model 3 misses FMVSS 126 with ESP on (yaw 0.46
-  and 0.36 at 1 s) and the Model Y slides off the powerslide course, both since build 450's tyre; the raised-CG Land
-  Cruiser test now uses 1.3 m, because at 1.1 m the car slides before it tips.
+  advanced fields, the OIL P lamp, the car prices. Named with a cap: the Model Y slides off the powerslide course
+  since build 450's tyre (the drift run has ESP off). The Model 3's dry FMVSS 126 runs (test174, test175), red on
+  `main` for the same reason, pass after Q12c's ESP fix (build 504). The raised-CG Land Cruiser test now uses 1.3 m,
+  because at 1.1 m the car slides before it tips.
 - **Sweep.** test300 passes: nothing NaN, negative or impossible.
 - **Scoreboard** (`plans/v1-scoreboard.md`, rewritten): against build 474, power 6.5 → 6.9% mean |error| (17 over),
   torque 6.4 → 6.1% (20), low-rpm torque 16.5 → 14.9% (24), 0–100 9.1 → 8.7% (30), top speed 5.1 → 3.7% (3). Its
   finish-line report: pending Q12b (race heat) and Q12c (ESP), which the owner ruled are fixed before v1.0; on
   everything else met, subject to the rulings made under the delegation. The fingerprint moves only 205 lap-record hashes; no figure.
+### The stability control reads the grip the tyres have now (build 504)
+
+- The ESP judged whether a tyre was past its peak slip on the surface's grip alone. Since build 450 the stepped car's
+  tyres also lose grip to tread heat, wear and camber, so the ESP's peak angle sat too high and it braked late. It now
+  takes the same grip the driver reads (`driveGripNow`, build 500).
+- FMVSS 126 sine-with-dwell on wet grass (test238), Model 3: 0.3550 → 0.3074 of the peak yaw 1 s after (limit < 0.35).
+  `ESP_WET_KNOWN` retired.
+- Fingerprint and scoreboard identical: no preset figure moved.
 
 ### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
 

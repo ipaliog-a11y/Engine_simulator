@@ -1,39 +1,38 @@
-# v1.0 scoreboard (build 504, the gate: queue Q12)
+# v1.0 scoreboard (build 505, the gate: queue Q12)
 
-Measured on `main` at build 503, then checked on build 504: the fingerprint moves no figure (below). It replaces build
+Measured on `main` at build 503, then checked on build 505: the fingerprint moves no figure (below). It replaces build
 474's scoreboard; the per-cause analysis that one held (C1–C6) is now in the named lists and `plans/v1-decisions.md`.
 
 ## Finish line: does `main` meet it?
 
-**Pending Q12b and Q12c.** The owner ruled (2026-12-03) that build 502's two named gaps, the plug-in's race heat
-(test113, Q12b) and the Model 3's ESP on wet grass (test238, Q12c), are fixed before v1.0; they run in parallel with
-this build, and the verdict is confirmed after they merge. On everything else this build measured, `main` meets the
+**Pending Q12b.** The owner ruled (2026-12-03) that build 502's two named gaps, the plug-in's race heat (test113,
+Q12b) and the Model 3's ESP on wet grass (test238, Q12c), are fixed before v1.0. Q12c merged as build 504; Q12b is
+still running, and the verdict is confirmed after it merges. On everything else this build measured, `main` meets the
 owner's wording, subject to the rulings made under the delegation. The four conditions (`plans/v1-finish.md`, owner build 474):
 
-| Condition | State at build 504 |
+| Condition | State at build 505 |
 |---|---|
 | Every car under 10% on each published figure, or on a named list with its reason | **Met.** 94 figures on 64 cars are past 10%; each is on `SCORE_KNOWN` (test306), which names the list holding it (test301–305) or its measured reason, with a cap. No figure is past 10% unnamed, and test306 fails if one appears. |
 | Fitted register empty or signed off | **Met, with 6 entries signed off under the delegation**: 0 open, 39 rules. 33 rules carry the owner's own sign-off; `EV_RATIO`, `AERO_FRONT/REAR`, `AERO_FLOOR` (build 501) and `WET_SUMP`, `TIP_LIMIT`, `E_TURBO.baseFrac` (this build) were ruled by the autopilot. The owner may overturn any of them. The race heat duty factors (build 446) are left to Q12b, which derives or sources them. |
-| Full suite green | **Met on this build.** On `main` (build 503) 23 of 279 failed; 2 passed alone (machine load), 21 are fixed, re-locked to the build that moved them, or named (CHANGELOG, `v1-decisions.md`). On build 504 all 280 pass locally (`node tests/run.mjs`, three shards), test113 and test238 included as they stand before Q12b and Q12c. |
+| Full suite green | **Met on this build.** On `main` (build 503) 23 of 279 failed; 2 passed alone (machine load), 21 are fixed, re-locked to the build that moved them, or named (CHANGELOG, `v1-decisions.md`). Before merging Q12c, all 280 passed locally on this branch (`node tests/run.mjs`, three shards), test113 included as it stands before Q12b; after the merge the tests either side touched pass again (64, 174, 175, 214, 222, 231, 238, 243 and this build's). test64, test222 and test243, which Q12c found red on `main`, are among the 21 fixed here (build 436's setup screens). |
 | Sweep clean | **Met.** test300 (build 487's sweep: 24 random and extreme designs through every simulator) passes on `main`: nothing NaN, negative or impossible. |
 
 What the owner should look at before tagging:
 
-- **The Model 3's ESP (test174, test175; test238 is Q12c's).** Since build 450 added camber grip loss and tread heat
-  to the stepped car, the Model 3 with ESP on misses FMVSS 126's 0.35 yaw ratio at 1 s on dry (0.46 and 0.36), as
-  on wet grass (0.356, test238). This build names the dry runs with caps (and the Model Y's powerslide, test231, the
-  same cause); Q12c's ESP fix should shrink or retire them.
+- **The Model Y's powerslide (test231).** Since build 450's tyre it slides off the course; the drift run has ESP off,
+  so Q12c's fix (which brought the Model 3's FMVSS 126 runs, test174, test175 and test238, back under 0.35) cannot
+  reach it. Named.
 - **Three bugs found by the full suite and fixed here**: a P2 hybrid's shaft torque had its K0 clutch with the wrong
   sign while slipping (build 452; SPORT gave −11 kW, the Starter −65 Nm); live nitrous was read mid-build and made the
   exhaust pipe sizing NaN (build 451); and the lap result carried the circuit's shared cache of other cars' lines, so
   its hash depended on load order (found in build 491). None moves a figure.
-- **The delegated rulings** in `plans/v1-decisions.md` (builds 489–504).
+- **The delegated rulings** in `plans/v1-decisions.md` (builds 489–505).
 
 ## Summary, against build 474
 
 `node tools/scoreboard.mjs` (100 factory cars as a player loads them; the method is unchanged from build 474).
 
-| Figure | Cars | Mean \|error\| (474 → 504) | Over 10% (474 → 504) |
+| Figure | Cars | Mean \|error\| (474 → 505) | Over 10% (474 → 505) |
 |---|---|---|---|
 | Peak power | 97 | 6.5% → **6.9%** | 16 → **17** |
 | Peak torque | 97 | 6.4% → **6.1%** | 19 → **20** |
@@ -78,13 +77,12 @@ Other named gaps, held by their tests:
 | `T100_KNOWN` | test103 | 1 | | `LONG_RACE_KNOWN` | test113 | 1 |
 | `AERO_KNOWN` | test116 | 2 | | `KNOWN_GAP_243` (floors) | test117, test119 | 3, 2 |
 | `WEAR_KNOWN` | test143 | 4 | | `OFF_KNOWN`, `LAP_KNOWN`, `BETA_KNOWN` | test170 | 4, 3, 2 |
-| `MOOSE_UNSOURCED_KNOWN` | test173 | 4 | | `SWD_ON_KNOWN_R1` (Model 3) | test174 | 1 |
-| `SWD_KNOWN_BETA` (Model 3) | test175 | 1 | | `LIFT_KNOWN` | test204 | 1 |
-| `MODEL_Y_KNOWN` | test231 | 1 | | `ESP_WET_KNOWN` | test238 | 1 |
+| `MOOSE_UNSOURCED_KNOWN` | test173 | 4 | | `LIFT_KNOWN` | test204 | 1 |
+| `MODEL_Y_KNOWN` | test231 | 1 | | | | |
 | `PMAX_KNOWN` | test263, test268 | 1, 1 | | `SLOW_KNOWN` (compound turbo) | test300 | 1 |
 
 Empty and held at zero: test47 `BRAKE_FLOOR_KNOWN`, test48 `POWER_KNOWN`/`T100_KNOWN`, test63 `BRAKE_KNOWN`, test115
-`RATING_KNOWN`, test130 `RAD_KNOWN`, test171 `NO_WIDTH_KNOWN`.
+`RATING_KNOWN`, test130 `RAD_KNOWN`, test171 `NO_WIDTH_KNOWN`; test238 `ESP_WET_KNOWN` retired by Q12c (build 504).
 
 ## After v1.0
 
@@ -96,8 +94,7 @@ Collected from `plans/v1-autopilot.md` and the decision log:
 - **The rotaries** (build 496): `typeImep` and the fitted `veBell`; the 0.90 factor is offered to the owner as a choice.
 - **The boost model**: late boost on fixed-frame turbos (G2 a rule since build 486); the VGT vane throat that holds
   the Amarok and 330d back (build 499); the 13B's spool (`SPOOL_KNOWN`).
-- **The ESP thresholds** against build 450's tyre (Model 3, test174/175/238), and the challenge drivers' plans (Model Y
-  powerslide, test231; test170's off-line runs).
+- **The challenge drivers' plans** against build 450's tyre (Model Y powerslide, test231; test170's off-line runs).
 - **Lap time on the scoreboard** (build 498): like-for-like circuits; the model was 7–8% slow at Laguna Seca.
 - **Clutch-only AWD couplings** as a limited `lock` (build 501, test198).
 - **The compound turbo's speed** and **a car that can't climb crawling at 1 m/s** (build 487).
@@ -105,7 +102,7 @@ Collected from `plans/v1-autopilot.md` and the decision log:
   the exhaust valve ratio, the aero lifts, phase B, C and E rules.
 - The owner's open questions in `plans/v1-finish.md` (the finish line's wording, `catRampTop`, valves without a source).
 
-## Fingerprint, build 503 → 504
+## Fingerprint, build 503 → 505
 
 205 of 5323 values differ, all lap-record hashes (92 cars' `tech` and `techRest`, 15 archetypes, 6 Spa laps): the
 results no longer carry the circuit's line cache. Every lap time, race, 0–100, top speed, engine figure and electric

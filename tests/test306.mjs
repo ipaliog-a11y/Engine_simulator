@@ -5,7 +5,7 @@
 // holds every figure past 10% in one place, so a figure no list names cannot slip through. What must hold:
 //   · every car's power, torque, boosted low-rpm torque, 0-100 and (ungoverned) top speed, as tools/scoreboard.mjs
 //     measures them, is within 10% or on SCORE_KNOWN, which names the list that holds it or its measured reason;
-//   · each entry's |error| stays within its cap (the error at build 504, rounded up; caps only shrink);
+//   · each entry's |error| stays within its cap (the error at build 505, rounded up; caps only shrink);
 //   · an entry back within 10% fails until it is taken off: the list only shrinks;
 //   · the scoreboard runs without page errors.
 import { execFileSync } from 'child_process';
@@ -19,7 +19,7 @@ const fails = [];
 try { execFileSync('node', [path.join(repo, 'tools/scoreboard.mjs'), out], { stdio: 'inherit' }); }
 catch (e) { console.log('FAIL: the scoreboard did not run'); process.exit(1); }
 const rows = JSON.parse(readFileSync(out, 'utf8'));
-// Each entry: "<car> <figure>": [cap in %, why]. Measured at build 504.
+// Each entry: "<car> <figure>": [cap in %, why]. Measured at build 505.
 const SCORE_KNOWN = {
   "Suzuki Alto Works (HA36S, 2015) t100": [12, "test305 C5_KNOWN"],
   "Toyota Aygo 1.0 (2014) t100": [23, "test301 GAP_KNOWN (C5)"],
