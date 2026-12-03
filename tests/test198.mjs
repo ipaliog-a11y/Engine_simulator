@@ -4,7 +4,8 @@
 // car's own (centreCoupling, CENTRE_DIFF): an electronically controlled clutch closed on slip ('lock'), an open
 // centre with its split, a Torsen ('fric', lock x input torque) or a viscous coupling. What must hold:
 //   · the sourced presets get their type (Torsen: Land Cruiser 200, Amarok, Urus; viscous: Delta Integrale, 993 Turbo,
-//     Diablo VT, Murciélago; open: Sport quattro), every other all-wheel-drive preset 'lock';
+//     Diablo VT, Murciélago; open: Sport quattro; since build 457 a split with a clutch, 'fric': STI DCCD, Evo IX ACD,
+//     GR Yaris GR-FOUR, Huracán Haldex V), every other all-wheel-drive preset 'lock';
 //   · build 404: the clutches with a published limit carry it (GT-R R35 and R34: front at most 50%; Focus RS: rear at
 //     most 70%), and a limit the launch exceeds lets the axles part;
 //   · on a full-throttle launch of one car (GR Yaris, aids off), the axles' mean speeds part by nothing locked, most
@@ -38,7 +39,10 @@ await browser.close();
 const WANT = { 'Toyota Land Cruiser 200 VX 4.5 D-4D (2015)': 'fric', 'Volkswagen Amarok 3.0 V6 TDI (2018)': 'fric', 'Lamborghini Urus (2018)': 'fric',
   'Lancia Delta HF Integrale Evoluzione (1992)': 'visc', 'Porsche 911 Turbo (993, 1995)': 'visc', 'Lamborghini Diablo VT (1993)': 'visc',
   'Lamborghini Murciélago LP640 (2006)': 'visc', 'Audi Sport quattro (1984)': 'open',
-  'Nissan GT-R (R35, 2017)': 'lock f0 L0.5', 'Nissan Skyline GT-R V-spec (R34, 1999)': 'lock f0 L0.5', 'Ford Focus RS (Mk3, 2016)': 'lock f1 L0.7' };
+  'Nissan GT-R (R35, 2017)': 'lock f0 L0.5', 'Nissan Skyline GT-R V-spec (R34, 1999)': 'lock f0 L0.5', 'Ford Focus RS (Mk3, 2016)': 'lock f1 L0.7',
+  // build 457 (ruled in Q10, build 500): sourced splits with a clutch, as a bias band; the bands' widths are PROBABLE
+  'Subaru Impreza WRX STI (GD, 2004)': 'fric', 'Mitsubishi Lancer Evolution IX (2006)': 'fric', 'Toyota GR Yaris (2020)': 'fric',
+  'Lamborghini Huracán LP610-4 (2014)': 'fric' };
 for (const [n, t] of Object.entries(R.table)) { const w = WANT[n] || 'lock'; if (t !== w) fails.push(`${n}: centre ${t}, want ${w}`); }
 for (const n in WANT) if (!(n in R.table)) fails.push(`${n}: not an all-wheel-drive preset any more`);
 console.log(`${Object.keys(R.table).length} all-wheel-drive presets checked`);
