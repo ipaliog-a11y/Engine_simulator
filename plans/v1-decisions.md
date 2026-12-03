@@ -30,3 +30,5 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 493 · Q5 · C3 closed as a named gap: ten NA engines past 10% on test302's `C3_KNOWN` · at their rated rpm the model's BMEP is 11.1–12.6 bar for overs and unders alike, real 9.7–14.4; the spread is per-engine cams and ports the presets do not carry (LP610-4 and STO share inputs, rated 602/631 hp)
 - build 493 · Q5 · #438's compressible intake valve and runner compliance not shipped · derived, but they move overs and unders alike (BAC Mono to −18%, Aygo, MX-5 ND, GR86 newly past −10%); #435–#437 are exhaust-side and closed with them
 - build 493 · Q5 · Q5b added: sourced cam timing for the listed engines · a preset data build, outside the engine lane
+- build 494 · Q5b · No cam card shipped; all ten stay on `C3_KNOWN` · swept 230–320° the unders stay 10–21% under; the M156's forum card (no separation) moves it +18% → +28%; no factory card found for the others
+- build 494 · Q5b · The gap is not cam timing; left open for ports, runners or combustion · a later physics build, not a preset one
