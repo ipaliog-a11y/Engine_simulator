@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 508</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 509</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -4545,6 +4545,9 @@ const ENGINE_TYPE={
   // charge it never burns.
   // imep 0.70 is fitted (register typeImep). Q7 (build 496): only its slow burn has a source (1 - rotaryLost, ~0.90,
   // without the chamber's wall heat or seal leakage), and no single factor fits the RX-8's curve; see tests/test303.mjs.
+  // E2 (build 509): no measured split of the wall heat and seal leakage was found (Roberts, Norman, Ekchian &
+  // Heywood, SAE 860613, and Norman's MIT thesis, 1983, model both but give no figure reachable here), and both are
+  // losses: below 0.90 the RX-8, already -19% power at 0.90, only moves further off. The factor is not the lever.
   rotary:   {label:'ROTARY (WANKEL)',strokeDiv:2*Math.PI,ci:false,ports:true, imep:0.70,eff:0.74,bsfc:1.00,
              crDef:9.4,crMin:8.5,crMax:11,redlineDef:9000,redMin:6500,redMax:11000,fuel:null,maxCyl:4}
 };
