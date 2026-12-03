@@ -27,6 +27,11 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 
 - build 492 · Q2 · `PISTON_SPEED_LIMIT` = 26.9 m/s, Audi's published mean piston speed for the 5.2 V10 at 8,700 rpm · the fastest production figure a maker publishes; no preset exceeds it at its redline
 - build 492 · Q2 · test130's radiator check (red on `main`): Radical and Trabant on `RAD_KNOWN` · the editor's type redline range clamps their redlines; a fix is outside Q2's lane
-- build 493 · Q6a · `real.rollout:true` on the Plaid (EV Database: Tesla's 2.1 s subtracts the 1 ft rollout) and the C8 Z06 (its 2.8 s is GM's 0–60 claim; C&D rollout 0.2 s) only · makers' 0–100 km/h figures are from standstill, so no other car is flagged without a source.
-- build 493 · Q6a · the model's own time over the first 0.3048 m is subtracted, not a fixed 0.3 s · it is derived per car (0.23–0.37 s), and agrees with C&D's measured 0.2–0.3 s.
-- build 493 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.
+- build 493 · Q5 · C3 closed as a named gap: ten NA engines past 10% on test302's `C3_KNOWN` · at their rated rpm the model's BMEP is 11.1–12.6 bar for overs and unders alike, real 9.7–14.4; the spread is per-engine cams and ports the presets do not carry (LP610-4 and STO share inputs, rated 602/631 hp)
+- build 493 · Q5 · #438's compressible intake valve and runner compliance not shipped · derived, but they move overs and unders alike (BAC Mono to −18%, Aygo, MX-5 ND, GR86 newly past −10%); #435–#437 are exhaust-side and closed with them
+- build 493 · Q5 · Q5b added: sourced cam timing for the listed engines · a preset data build, outside the engine lane
+- build 494 · Q5b · No cam card shipped; all ten stay on `C3_KNOWN` · swept 230–320° the unders stay 10–21% under; the M156's forum card (no separation) moves it +18% → +28%; no factory card found for the others
+- build 494 · Q5b · The gap is not cam timing; left open for ports, runners or combustion · a later physics build, not a preset one
+- build 495 · Q6a · `real.rollout:true` on the Plaid (EV Database: Tesla's 2.1 s subtracts the 1 ft rollout) and the C8 Z06 (its 2.8 s is GM's 0–60 claim; C&D rollout 0.2 s) only · makers' 0–100 km/h figures are from standstill, so no other car is flagged without a source.
+- build 495 · Q6a · the model's own time over the first 0.3048 m is subtracted, not a fixed 0.3 s · it is derived per car (0.23–0.37 s), and agrees with C&D's measured 0.2–0.3 s.
+- build 495 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.

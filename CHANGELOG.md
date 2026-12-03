@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 493)
+### 0-100 timed the way each car's figure was: a rollout flag for the Plaid and the C8 Z06 (build 495)
 
 - A car's published 0-100 is now met by the model's run timed the same way. Makers' 0-100 km/h figures start from
   standstill, as the model does. Tesla's and GM's US-style figures start the clock after the first foot (the drag-strip
@@ -32,6 +32,37 @@ they are accurate about *what* shipped but not about the day it shipped.
 - Left open: the rest of the 0-100 gap on powerful rear-drive cars is launch grip (0.67-0.90 g against about 1 g
   measured; trap speeds match MT and C&D), queued as Q6b. Other cars whose figure may be a US 0-60 claim (ZL1,
   Hellcat, C6 Z06, Mustang GT) are not flagged until a source says so.
+### Engines off their NA rating: cam timing measured, not the cause (build 494)
+
+- Q5b set out to source cam cards (`ENGINE_CAMS`) for the ten engines on test302's `C3_KNOWN`. First it measured how far
+  a card can move them: swept from 230 to 320 degrees seat to seat, the under-rated engines stay 10–21% under (B16B
+  −11 to −17%, Atom's K20A −13 to −18%, Huracán STO −11 to −16%, BAC Mono −10 to −21%). Their gap is not cam timing.
+- The only card found for an over-rated engine, the M156's (215° at 0.050 in, 11.9 mm, from Web Cams via an MBWorld post;
+  forum figures, no lobe separation), takes the C63 from +18% to +28%. Not shipped. The LS3 and LS7 already carry GM's cards.
+- No factory card was found for the B16B or K20A high cams, the M102, the Huracán or the Cosworth Duratec. The model has
+  one cam profile, so a VTEC high cam could only go in as the whole cam anyway.
+- No preset changed, so the fingerprint and scoreboard are unchanged. `C3_KNOWN` keeps all ten, with the reasons updated.
+  Left open: the spread in BMEP at rated rpm (build 493) is somewhere other than the cam (ports, runners, combustion).
+
+### Naturally aspirated power off the rating: measured, and named until the engines' breathing is sourced (build 493)
+
+- Q5 (C3, G1) looked for the high-rpm loss behind the NA engines over their ratings (LS3 +17%, C63 +18%, LS7 +12%,
+  190E +12%) and under them (Atom −14%, Huracán STO −13%, BAC Mono −13%, EK9 −12%). The measurement says there is no
+  single missing term: at their rated rpm the model gives both groups a BMEP of 11.1–12.6 bar, while their real figures
+  span 9.7 (C63) to 14.4 bar (BAC Mono), at similar inlet Mach index and piston speed. Across the 47 NA engines the
+  model's BMEP moves ~0.56 bar per bar of the real one. The spread is each engine's own cams, ports and runners, which
+  the presets carry only as a cam class: the Huracán LP610-4 and STO share their inputs and make the same 552 hp against
+  ratings of 602 and 631, and the C63's 6.2 makes 571 PS in the SLS (M159) at the same 6800 rpm.
+- Tried from the stalled PRs: #438's compressible intake valve (Heywood C.8–C.9) takes 1–3% off every NA engine's
+  top end, the unders as much as the overs (C63 −2.9 points, BAC Mono −2.0, Atom −0.9). Its runner compliance
+  (x·tan x = AL/V) brings the C63 to +12% but drops the BAC Mono to −18% and the Aygo, MX-5 ND and GR86 to −10 to
+  −12%. Neither is shipped.
+  #435–#437 (exhaust back pressure, scavenging) are exhaust-side and do not touch the spread.
+- New test302 names the ten engines past 10% on `C3_KNOWN`, each with its reason; it may only shrink. The S2000 sits
+  at −10.0% and is off the list. No physics changed: the fingerprint is identical. Left for Q5b (a preset data build,
+  outside the engine lane): sourced cam timing (and VTEC's high cam) for the listed engines, then re-measure. The
+  Trabant (+15%, ported two-stroke) and the rotaries (Q7) are outside test302.
+
 ### The piston-speed limit is the fastest production engine's published figure (build 492)
 
 - `PISTON_SPEED_LIMIT` goes from 25 m/s (the owner's choice in build 219) to **26.9 m/s**, the figure Audi publishes
