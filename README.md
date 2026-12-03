@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v1.0 build 512
+# PIXEL POWERTRAIN v1.0 build 513
 
 **An 8-bit engine, car, lap and race simulator in which every number is derived from physics.**
 
@@ -346,7 +346,7 @@ assist map over speed and pedal), regeneration, load-point shifting, electric-dr
     km/h, about 10 km/h below the magazines' typical 68–84, so at 72 and 77 they all fail by a cone (a known gap).
   - **S-Route Powerslide** — straight, left 90°, short straight, right 90°, straight on a 24 m pad (TC and ESP default
     off, and are toggleable before every Track, Race and Challenge run). The driver anticipates each bend, holds body
-    slip with active countersteer and throttle, and accelerates across the mid-straight into the second bend. **METHOD**
+    slip with active countersteer and throttle (easing off past the bend's grip speed, v²/R = μg), and accelerates across the mid-straight into the second bend. **METHOD**
     picks how the slide starts: power-over, clutch kick, a **flick** (lift and steer away, then sharply in, each phase
     half the body's natural period) or the **handbrake** (rear wheels only, outside the ABS; RWD, FWD and electronic-clutch
     AWD cars whose centre clutch opens on handbrake); AUTO tries the dynamic methods first, the handbrake last. **AWD DIFF**
