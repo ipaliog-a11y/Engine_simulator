@@ -42,7 +42,7 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
 - [x] **Q6a · Rollout convention (C4, part a).** (build 495) A sourced `real.rollout` flag on the presets whose maker figure
   subtracts the 1-ft rollout (Plaid, C8 Z06 found so far), read by `simulateAccel`'s comparison, test61 and
   `tools/scoreboard.mjs`. No other car changes.
-- [ ] **Q6b · Launch grip (C4, part b), after Q8.** Raise the sport and semi compounds' longitudinal peak mu
+- [x] **Q6b · Launch grip (C4, part b), after Q8.** (build 503: not the tyres' peak; closed as a named gap on test305, C4) Raise the sport and semi compounds' longitudinal peak mu
   (`TYRE_MU_X` and the compound peaks) to sourced measured values. Owner allowed this to move more than 20 cars
   (2026-12-03); the braking, skid-pad and lap tests must stay green, and the report names every figure that moved.
 - [x] **Q7 · F3, the rotaries (C2).** (build 496: no honest factor fits; named on test303's `ROTARY_KNOWN`) Try to derive the IMEP factor and side-port breathing in one build. If it
@@ -64,5 +64,11 @@ Source of the items: `plans/v1-scoreboard.md` (build 474) and `plans/v1-finish.m
   to its build; six follow build 436's setup screens, two re-locked to builds 450/456, two named gaps)
 - [ ] **Q12 · The gate.** Full suite green, scoreboard rerun (`plans/v1-scoreboard.md` refreshed), sweep clean.
   Report the finish line to the owner. The owner tags v1.0; no session does.
+
+## After v1.0
+
+- **Low-slip-speed tyre mu (from Q6b).** A launch runs near zero speed, a braking test averages over speed. A sourced
+  speed term for the peak (Magic Formula's LMUV, or measured mu against sliding speed) may close C4's launch gap on
+  test305. Only with a measured source for a sport tyre.
 
 Not in the queue: PR #447 (Cursor's zoom fix) is the owner's; the orchestrator leaves it alone.

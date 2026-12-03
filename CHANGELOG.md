@@ -18,6 +18,13 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Launch grip measured: not the tyres' peak, closed as a named gap (build 503)
+
+- Queue item Q6b asked for a sourced raise of the sport and semi-slick tyres' longitudinal peak mu, to bring the rear-drive cars' launch (0.67–0.90 g) up to the ~0.95 g their 0–100 times need. No tyre figure changed.
+- The model's sport-tyre stops are 1.06–1.11 g, within ~5% of Car and Driver's (Hellcat: 70–0 in 159 ft, 1.03 g). A 0.95 g launch would need a rear-tyre mu of 1.24 (C8 Z06) to 1.55 (Hellcat), which would put those stops near 1.4 g. That would be a fit.
+- The measured Magic Formula sets found are for touring tyres. They put longitudinal grip 18–22% above lateral, against the model's 15%, and would close only about a sixth of the gap.
+- Left open: the rear-drive cars past 10% on 0–100 are named on test305 with caps (ZL1 +30%, 812 +29%, Hellcat +18% and eleven more). A sourced low-speed mu term is listed as a post-v1.0 item. The front- and four-wheel-drive cars past 10% (Golf GTI, 992 Turbo S, GT-R, Amarok, Plaid) are still unlisted.
+
 ### Ten tests red on `main` traced to their builds and brought back (build 502)
 
 - No code changed: each test was traced (by bisection) to the build that broke it. The fingerprint is identical to `main`'s.
