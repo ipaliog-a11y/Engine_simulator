@@ -49,3 +49,4 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 499 · Q8b · No `turboPart` turbine size on the presets · probed: a 47 mm turbine does not close either car, and a designed part changes how the editor shows a factory engine
 - build 500 · Q3 · the lap solver counts the inside tyre's camber (`latCamberIn`), as `stepCar` does · solver and stepped car disagreed (derivation fix; orchestrator); laps −0.01 to +0.88%, no scoreboard figure.
 - build 500 · Q3 · test170 named lists: OFF_KNOWN FK8 6.7, STI 6.4, GT3 8.4, Model 3 7.3 m; LAP_KNOWN STI 5.8, GT3 12.1, Model 3 11.4%; BETA_KNOWN GT3 33, Model 3 30° · tread heat in slides and transient lean, which the solver's steady plan omits (orchestrator); general limits unchanged.
+- build 500 · Q3 · test116 Radical re-locked: AERO_KNOWN gap 0.068 → 0.105 (1.933 → 1.896 g at 180 km/h, −1.9%) · traced to this build's `latCamberIn` (derived); ruling rule 3.

@@ -33,6 +33,9 @@ they are accurate about *what* shipped but not about the day it shipped.
   the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
   32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
   solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
+- test116: the Radical's cornering at 180 km/h falls 1.933 → 1.896 g (Radical claims 2 g) with the inside tyre's camber;
+  its known gap is re-locked 0.068 → 0.105, traced to this build. Ten other lap tests (30, 32, 38, 62, 70, 85, 113,
+  178, 238, 244) fail on `main` too, with the same failures; they are left to their own items.
 ### The VGT diesels' own turbos: Land Cruiser 200 on its rating, Amarok and 330d named (build 499)
 
 - **Sourced compressor wheels** (`compExd_mm`, all marked `unsure`): Amarok 3.0 V6 TDI 60 mm (Garrett GTD2060V spec
