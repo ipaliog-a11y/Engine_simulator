@@ -25,19 +25,22 @@ const fails = [];
 
 // Each entry: the reason it is off. Over: low specific output for its size (ratings 70-81 hp/L), the model's uniform
 // BMEP lands above them. Under: high specific output (116-123 hp/L), from breathing the presets do not describe.
-const OVER = 'over: the rating rests on breathing hardware the preset carries only as a cam class (build 493, Q5b)';
-const UNDER = 'under: a high-output head and cam the preset carries only as a cam class (build 493, Q5b)';
+// Q5b (build 494) measured whether a cam card (ENGINE_CAMS) closes them: swept 230-320 deg seat to seat, the unders stay
+// 10-21% under (B16B, K20A, STO, Mono), so their gap is not cam timing; the only card found for the overs (M156, forum
+// figures, no separation) moves it from +18% to +28%; the LS3 and LS7 already carry their GM cards. None was shipped.
+const OVER = 'over: the uniform BMEP lands above a low-output rating; a cam card does not close it (builds 493, 494)';
+const UNDER = 'under: no cam card from 230 to 320 deg brings it within 10%; the gap is not cam timing (builds 493, 494)';
 const C3_KNOWN = {
   'GM LS3 (Corvette C6)': OVER,
   'GM LS7 (Corvette Z06 C6)': OVER,
   'Mercedes-AMG M156 6.2 V8 (C63 W204)': OVER + '; the same 6.2 makes 571 PS at 6800 rpm in the SLS (M159)',
-  'Mercedes M102 2.3-16 (190E)': OVER,
-  'Honda K20A tuned (Ariel Atom 3.5)': UNDER + '; VTEC high cam',
-  'Honda B16B (Civic Type R EK9)': UNDER + '; VTEC high cam',
+  'Mercedes M102 2.3-16 (190E)': OVER + '; no factory cam card found (only a forum 109 deg separation)',
+  'Honda K20A tuned (Ariel Atom 3.5)': UNDER + '; no factory high-cam card found, and the model has one cam',
+  'Honda B16B (Civic Type R EK9)': UNDER + '; no factory high-cam card found, and the model has one cam',
   'Lamborghini 5.2 V10 (Huracán STO)': UNDER + '; same inputs as the LP610-4, rated 5% higher',
   'Ford Duratec 2.3 Cosworth (BAC Mono)': UNDER + '; Cosworth race head and cams',
   'VW EA827 1.6 K-Jetronic (Golf GTI Mk1)': 'under: K-Jetronic and its intake are not modelled; the curve peaks 500 rpm early',
-  'Rover K-series 1.8 (Elise S1)': 'under: the curve collapses past 5000 rpm (51 hp at its 7000 limiter); a separate fault, Q5b',
+  'Rover K-series 1.8 (Elise S1)': 'under: the curve collapses past 5000 rpm (51 hp at its 7000 limiter); a separate fault, not cam timing (left open by Q5b)',
 };
 
 const r = await page.evaluate(() => {

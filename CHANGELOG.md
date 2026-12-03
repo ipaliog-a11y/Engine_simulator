@@ -18,6 +18,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Engines off their NA rating: cam timing measured, not the cause (build 494)
+
+- Q5b set out to source cam cards (`ENGINE_CAMS`) for the ten engines on test302's `C3_KNOWN`. First it measured how far
+  a card can move them: swept from 230 to 320 degrees seat to seat, the under-rated engines stay 10–21% under (B16B
+  −11 to −17%, Atom's K20A −13 to −18%, Huracán STO −11 to −16%, BAC Mono −10 to −21%). Their gap is not cam timing.
+- The only card found for an over-rated engine, the M156's (215° at 0.050 in, 11.9 mm, from Web Cams via an MBWorld post;
+  forum figures, no lobe separation), takes the C63 from +18% to +28%. Not shipped. The LS3 and LS7 already carry GM's cards.
+- No factory card was found for the B16B or K20A high cams, the M102, the Huracán or the Cosworth Duratec. The model has
+  one cam profile, so a VTEC high cam could only go in as the whole cam anyway.
+- No preset changed, so the fingerprint and scoreboard are unchanged. `C3_KNOWN` keeps all ten, with the reasons updated.
+  Left open: the spread in BMEP at rated rpm (build 493) is somewhere other than the cam (ports, runners, combustion).
+
 ### Naturally aspirated power off the rating: measured, and named until the engines' breathing is sourced (build 493)
 
 - Q5 (C3, G1) looked for the high-rpm loss behind the NA engines over their ratings (LS3 +17%, C63 +18%, LS7 +12%,
