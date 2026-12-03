@@ -35,3 +35,5 @@ of them; a later build then reverses it. Format: `build N · item · ruling · w
 - build 495 · Q6a · `real.rollout:true` on the Plaid (EV Database: Tesla's 2.1 s subtracts the 1 ft rollout) and the C8 Z06 (its 2.8 s is GM's 0–60 claim; C&D rollout 0.2 s) only · makers' 0–100 km/h figures are from standstill, so no other car is flagged without a source.
 - build 495 · Q6a · the model's own time over the first 0.3048 m is subtracted, not a fixed 0.3 s · it is derived per car (0.23–0.37 s), and agrees with C&D's measured 0.2–0.3 s.
 - build 495 · Q6a · test61 KNOWN: the C8 Z06's `slow-car` retired (+27% → +17%) · shrinks a list.
+- build 496 · Q7 · C2 closed as a named gap: RX-7 FD and RX-8 on test303's `ROTARY_KNOWN`; `typeImep` stays 0.70 · only the slow burn is sourced (0.90, without wall heat and seal leakage); no single factor fits the RX-8's curve (at 1.0: power −7%, torque +10%); the shape is the fitted `veBell`
+- build 496 · Q7 · 0.90 (1 − rotaryLost) not shipped, though it brings the RX-7 within 10% · it drops two known losses unsourced, a fit by omission; offered to the owner as a choice
