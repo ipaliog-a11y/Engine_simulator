@@ -18,6 +18,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The rotaries' work factor: no sourced loss split, they stay named (build 511)
+
+- E2 asked for a sourced derivation of the rotary's type factor (`typeImep` 0.70, fitted). Only its slow burn is
+  sourced (1 − rotaryLost, about 0.90, build 496). The rest would be the chamber's wall heat and apex/side-seal
+  leakage. Searched: Roberts, Norman, Ekchian & Heywood (SAE 860613), Norman's MIT thesis (1983), Danieli et al.
+  (SAE 780416), recent surface-to-volume papers (SAE 2025-01-8357, 2025-24-0011). They model these losses, but none
+  gave a measured split we could read, and no Mazda figure for the 13B or Renesis turned up.
+- Even with a source, the factor is not the lever. Both losses lower it below 0.90, and at 0.90 the RX-8 is already at
+  −19% power (−2.8% torque). Its curve shape, side-port breathing in the fitted `veBell`, is the gap.
+- No change in physics. The RX-7 FD and RX-8 stay on test303's `ROTARY_KNOWN`. Fingerprint and scoreboard are identical
+  to `main`.
+
 ### Laguna Seca laps measured: the line's resolution, named (build 510)
 
 - **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test307
