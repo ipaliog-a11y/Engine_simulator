@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 497)
+### The test driver reads the tyres' own grip, and the lap counts the inside tyre's camber (build 499)
 
 - Build 450 gave the stepped car tread heat, wear and each wheel's camber grip loss; the test driver kept planning on
   the lap solver's full-grip speeds, and in test170 four of five cars left the line (the 911 GT3 at 7.7 s, 87° sideways).
@@ -33,6 +33,37 @@ they are accurate about *what* shipped but not about the day it shipped.
   the tread overheats in slides (GT3 rear 133 °C, Model 3 119 °C), which the solver doesn't plan for: GT3 +12.0%,
   32°, Model 3 +11.3%, 29° (with the heat held, +4.3% and +3.4%); and the lean in transients and heave, which the
   solver's steady law doesn't plan for: FK8 6.6 m, STI 6.3 m (+5.7%), GT3 8.3 m, Model 3 7.2 m off the line.
+### Lap times and elk-test speeds ruled out of the v1.0 scoreboard, with the reasons (build 498)
+
+- **Lap time is not scored in v1.0.** No like-for-like published figure could be sourced for a preset. The
+  Nordschleife here is a 20.26 km GPX trace (published times use 20.832 or 20.6 km); the VIR here is the 5.26 km Full
+  Course (Car and Driver's Lightning Lap uses the 6.6 km Grand Course). Laguna Seca matches (3.60 km) and Motor Trend
+  publishes Best Driver's Car laps there, but its pages are paywalled and the aggregators refuse automated reads, so
+  only secondhand copies were found.
+- What those copies show, for whoever picks this up: the model is 7-8% slow at Laguna Seca. McLaren 720S 97.0 s
+  against 89.78 s (MT, 2018); Ferrari 458 103.4 s against 96.22 s (MT, 2011, a forum copy).
+- **Elk-test speeds are not scored in v1.0.** The four cars test173 runs have no published speed for their variant
+  (the one km77 found, 74 km/h, is the FL5 Civic, not the FK8). They go on test173's new `MOOSE_UNSOURCED_KNOWN`,
+  which may only shrink. Other presets: km77's 83 km/h Model 3 and Model Y are Long Range/Performance cars, not the
+  presets' variants; the GR Yaris's km77 speed is only in a video. The model gives 70-71 km/h for those three.
+- No physics or preset changed; the fingerprint is identical.
+### Boosted torque off the rating (C1): the VGT diesels and the ECU-limit overs measured and named (build 497)
+
+- **No physics or preset changed**; the fingerprint is identical by construction (no `src/js` change). New test304
+  holds both named lists, which may only shrink.
+- **VGT diesels.** The vane schedule is not the cause. At the Amarok's and Land Cruiser 200's plateau rpm the vanes are
+  already fully shut and still short of target (Amarok 0.12 of 1.50 bar at 1300 rpm), because the ring is sized from
+  the frame size class, not the maker's turbo. A smaller ring reaches target by 1300–1600 rpm (Amarok compExd 50–56 mm,
+  LC200 44–49 mm), so the fix is the makers' turbo sizes, sourced: a preset build, added as Q8b. The Ram holds its full
+  2.28 bar from 1600 rpm and is still −24%: its 1356 Nm is 25.4 bar BMEP, above the diesel IMEP ceiling (build 199).
+- **ECU-limit overs.** No `tqLimit` shipped. Build 138's rule sets one only where the maker quotes a torque plateau; all
+  eight are quoted at a single peak (the Hellcat's 650 lb-ft in FCA's 2014 press kit), and six predate torque-based
+  engine management. GNX +32%, Supra +14%, 300ZX +13%, Sierra RS +13%, Sport quattro +12%, Evo IX +11%, Hellcat +10%
+  go on test304's `OVER_KNOWN`. The ZL1 is now +5% and needs nothing. The test also found the Delta Integrale
+  (+13%, single peak, 1991) and the Land Cruiser 200 (+13% at 2500 rpm, once its ring spools); both named. The 330d
+  (−14% at 2000 rpm, 0.95 of 1.50 bar) is named with the diesels.
+- Left open: the overshoot is the boost curve's shape on these engines (their boost is mostly `unsure`); the Ram's
+  shortfall is the diesel IMEP ceiling.
 
 ### The rotaries measured: no honest type factor fits, RX-7 and RX-8 named (build 496)
 
