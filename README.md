@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v0.8 build 491
+# PIXEL POWERTRAIN v0.8 build 492
 
 **A lightweight, 8-bit style internal combustion engine *designer* & simulator** inspired by *Automation*.
 
@@ -906,7 +906,7 @@ Curve** tab remains a wide-open-throttle steady-state sweep for reading the full
 - Strategy: each part carries a rough build cost, summed into a total (so budget challenges
   and power-per-dollar have meaning); a design reliability index estimates durability from
   knock the ECU cannot hold off, boost or specific-output stress (the larger, not both), mean
-  piston speed above 25 m/s, high-strung choices (anti-lag, nitrous) and cooling adequacy for the
+  piston speed above 26.9 m/s (Audi's published figure for its 5.2 V10 at 8,700 rpm), high-strung choices (anti-lag, nitrous) and cooling adequacy for the
   power made, where a real engine's stock radiator is sized for its own rated power. These are design-time estimates, not the
   live wear model (which still plays out as you drive).
 - Electrical: the alternator (output rising with RPM) charges the battery when it
