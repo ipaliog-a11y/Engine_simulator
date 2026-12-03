@@ -3,7 +3,7 @@
 // WHY THIS EXISTS. AWD takes the RWD power-over path; whether the rear slides is up to the centre coupling stepCar
 // models. What must hold:
 //   · a single-speed AWD car (Tesla Model Y) drives the course: it was put in gear 2, which it lacks, and STALLed;
-//     it now CLEARs on power-over;
+//     it now CLEARs on power-over (build 513: the driver eases off past the steady-circle speed, at any slide angle);
 //   · the result names the AWD centre coupling (type and front share), null for a two-wheel-drive car;
 //   · the 993 Turbo (viscous coupling, rear driven) does not CLEAR: the coupling sends torque forward as the rear slips;
 //   · the DRIVE cell shows the coupling and split, with no page errors and no horizontal scroll at phone width.
@@ -40,11 +40,10 @@ const r = await page.evaluate(() => {
 });
 await browser.close();
 console.log('Model Y', r.modelY); console.log('993 Turbo', r.p993); console.log('STI', r.sti, 'sport', r.stiSport); console.log('Evo IX', r.evo); console.log('MX-5', r.mx5);
-// Named gap (build 505, Q12): since build 450 put tread heat and camber into stepCar the Model Y slides OFF the course
-// (CLEAR at build 449); the challenge driver's plans predate that tyre, as test170's OFF_KNOWN. It must still not STALL.
-const MODEL_Y_KNOWN = ['OFF'];
+// Build 513 (C3): the gap named in build 505 is closed. The driver held full throttle past the steady-circle speed
+// (v²/R = mu g) once the slide built, and the Model Y ploughed OFF at 17 m/s on R 20 m; it now eases off at any angle.
+const MODEL_Y_KNOWN = [];
 if (r.modelY.outcome !== 'CLEAR' && !MODEL_Y_KNOWN.includes(r.modelY.outcome)) fails.push('Model Y expected CLEAR, got ' + r.modelY.outcome);
-if (r.modelY.outcome === 'CLEAR') console.log('   RESOLVED: the Model Y clears again; empty MODEL_Y_KNOWN');
 if (!r.modelY.centre || r.modelY.centre.type !== 'lock' || r.modelY.centre.f !== 0.5) fails.push('Model Y centre ' + JSON.stringify(r.modelY.centre));
 if (!r.p993.centre || r.p993.centre.type !== 'visc' || r.p993.centre.f !== 0) fails.push('993 centre ' + JSON.stringify(r.p993.centre));
 if (r.p993.outcome === 'CLEAR') fails.push('993 Turbo CLEARed: the viscous coupling should hold the rear');
