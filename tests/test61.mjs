@@ -118,7 +118,7 @@ const KNOWN = {
   // (RS3: back from build 106 to 115, its engine short of torque low down; resolved in build 116, when the
   // valve overlap stopped reading the boost as reverse flow.)
   // Build 116: the 812's power now within 5% (it was 11% short), so its 3.74 s against a real 2.9 counts.
-  // Grip-limited for 3.4 s of it: under investigation with the launch and the shifts.
+  // Grip-limited for 3.4 s of it. Build 503 (Q6b): launch grip, not the tyres' peak mu; named with its cap on test305.
   'Ferrari 812 Superfast (2017)': ['slow-car'],
   // Build 109: grip from tyre load. 707 hp through two rear tyres is traction-limited off the line, and the
   // width bonus that used to add 7.5% to a 275 tyre is gone; real road tests on street tyres report the
@@ -131,7 +131,7 @@ const KNOWN = {
   // (AutoTopNL, on the road), against the model's 3.59. The slip launch took it from +24% to +28%.
   // (Retired by the rollout flag, build 495: timed as GM times it, less the model's first foot, it reads +17%.)
   // Build 199 (batch 1): 650 hp through the rear tyres of an automatic, traction-limited off the line as the Hellcat is
-  // (above); the research marks its 3.7 s unsure.
+  // (above); the research marks its 3.7 s unsure. Build 503 (Q6b): named with its cap on test305 (C4).
   'Chevrolet Camaro ZL1 (2017)': ['slow-car'],
   // Short of the 250 km/h governor because their engines are short of their rating (test60): the R34's
   // is the JDM 280 PS figure real cars beat, the STI's boost is unsure. (The Evo IX reaches it since

@@ -8,6 +8,7 @@
 //     a gross figure as a net one;
 //   · no page errors.
 // The Aygo's own gap is named in test301 (Q9).
+// Build 503 (Q6b) adds the rear-drive cars past 10% (C4), measured at build 502: launch grip, not the tyres' peak mu.
 import { chromium } from './pw.mjs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -20,7 +21,11 @@ await page.goto(pathToFileURL(path.join(repo, 'index.html')).href, { waitUntil: 
 await page.waitForTimeout(400);
 const PERIOD = 'a period road test on period tyres, against the model\'s modern compounds and perfect shifts';
 const MODERN = 'the maker\'s figure; the model shifts perfectly and launches without hesitation (C5, not traced further)';
-// Each entry: [cap, the |error| measured at build 501 rounded up; reason].
+// C4 (Q6b, build 503): rear-drive cars grip-limited off the line. Not the tyres' peak: the model's sport-tyre stops
+// (1.06-1.11 g) agree with C&D's within ~5% (Hellcat 70-0 159 ft, 1.03 g), and a 0.95 g launch would need a rear
+// mu of 1.24 (C8 Z06) to 1.55 (Hellcat), a fit. Candidate after v1.0: a sourced low-slip-speed mu term (MF's LMUV).
+const LAUNCH = 'C4 launch grip (Q6b): braking matches, the launch would need a fitted rear mu; low-speed mu after v1.0';
+// Each entry: [cap, the |error| measured at build 501 (C4: build 502) rounded up; reason].
 const C5_KNOWN = {
   'Lamborghini Countach LP400 (1974)': [21, PERIOD],
   'Ford Mustang Fastback 289 (1965)': [20, PERIOD + '; its power is a gross rating as well'],
@@ -31,6 +36,21 @@ const C5_KNOWN = {
   'Suzuki Alto Works (HA36S, 2015)': [12, MODERN],
   'Tesla Model Y Long Range (2022)': [11, MODERN],
   'Hyundai Ioniq Hybrid (2016)': [11, MODERN + '; test103 holds its own time'],
+  'Chevrolet Camaro ZL1 (2017)': [30, LAUNCH + '; test61 slow-car'],
+  'Ariel Atom 3.5 (2013)': [30, LAUNCH + '; its K20 under its rating too (test302)'],
+  'Ferrari 812 Superfast (2017)': [29, LAUNCH + '; test61 slow-car'],
+  'Chevrolet Corvette Z06 (C6, 2006)': [21, LAUNCH],
+  'Alfa Romeo Giulia Quadrifoglio (2017)': [20, LAUNCH],
+  'BMW M2 Competition (F87, 2018)': [20, LAUNCH],
+  'Dodge Challenger SRT Hellcat (2015)': [18, LAUNCH],
+  'Chevrolet Corvette Z06 (C8, 2023)': [18, LAUNCH + '; timed less the first foot (build 495)'],
+  'McLaren F1 (1994)': [15, LAUNCH],
+  'Ford Mustang GT (2018)': [12, LAUNCH],
+  'BMW 330d (F30, 2012)': [14, LAUNCH + '; its engine short of torque (test304)'],
+  'Mazda RX-7 (FD, 1993)': [15, 'the rotary\'s own gap (test303)'],
+  'Mazda RX-8 (2004)': [38, 'the rotary\'s own gap (test303); never grip-limited'],
+  'Ram 2500 HO Cummins (2019)': [14, 'a rear-drive diesel pickup on eco tyres, grip-limited off the line; not traced further (C4)'],
+  'Toyota Hilux 2.8 D-4D (2016)': [12, 'a rear-drive diesel pickup on eco tyres, grip-limited off the line; not traced further (C4)'],
 };
 const GROSS = ['Jaguar E-Type 3.8 FHC (Series 1, 1961)', 'Ford Mustang Fastback 289 (1965)'];
 const r = await page.evaluate(([names, gross]) => {
