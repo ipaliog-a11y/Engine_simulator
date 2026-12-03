@@ -110,10 +110,12 @@ const r = await page.evaluate(() => {
     hy: {
       D: 2000, usable: 5000, socHi: 85, socT: 60,
       motor: engine.hy.motor, pack: engine.hy.pack, V: hybBusV(engine.hy),
-      tCool: engine.hy.motor.cool.tCool, pDeployW: 28000, pRegenW: 12000, rpmAvg: 3500
+      tCool: engine.hy.motor.cool.tCool, rpmAvg: 3500,
+      // build 504: the race heat reads the lap's own trace (the same sustained 35 kW as the lap above)
+      pm: fakePm, rpmP: fakeLap.replay.rpm, pf: new Float32Array(60), etaBoost: psBoostEta(engine.hy), deployKJ: 2000, regenKJ: 0
     }
   };
-  const car = { M, v: 40 };
+  const car = { M, v: 40, i: 0 };
   hybRaceCarInit(car, { hyX: 1 });
   const raceTb0 = car.hyT.b;
   for (let i = 0; i < 240; i++) hybRaceHeatStep(M, car, 1.0); // 4 min sustained racing
