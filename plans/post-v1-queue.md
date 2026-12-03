@@ -25,7 +25,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 - [x] **C1 · Low-slip-speed tyre mu (LMUV).** (build 509: no sport-tyre source; stays named on test305, C4) Only with a measured source for a sport tyre (see Q6b). Launch gap on
   test305.
-- [ ] **C2 · GR Yaris and Huracán centre couplings.** Possibly truer as a lock with a torque limit; sourced.
+- [x] **C2 · GR Yaris and Huracán centre couplings.** (build 510: clutch-only `lock` with the maker's share; laps move ≤0.04%) Possibly truer as a lock with a torque limit; sourced.
 - [ ] **C3 · Model Y powerslide (test231, `MODEL_Y_KNOWN`).** Slides off since build 450's tyre, ESP off.
 
 ## L · Lap solver (`src/js` lap and track files)

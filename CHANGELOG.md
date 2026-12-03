@@ -18,6 +18,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### GR Yaris and Huracán centre couplings as clutches with the maker's limit (build 510)
+
+- Neither car has a centre differential: each drives one axle and sends the other torque through an electronically
+  controlled multi-plate coupling. Build 457 had modelled them as a split with a bias band (GR Yaris 40:60 ± 35%,
+  Huracán 30:70 ± 35%; the band widths were unsourced). They are now `lock` couplings with the maker's limit, as the
+  GT-R and Focus RS: GR Yaris front-driven, rear at most 70% (Toyota: Sport 30:70); Huracán rear-driven, front at most
+  50% (Lamborghini press kit; BorgWarner GenV coupling).
+- What moved: only these two cars' Tech laps, by 0.04% or less (GR Yaris 74.62 → 74.59 s, Huracán 70.36 → 70.37 s).
+  0–100, top speed and the scoreboard are identical.
+- Left open: the coupling's torque capacity in N m is not published for either car, so the limit is the maker's share,
+  not a clutch capacity. test198 now expects the two `lock` limits.
+
 ### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 509)
 
 - C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,

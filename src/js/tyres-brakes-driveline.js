@@ -857,10 +857,15 @@ const CENTRE_DIFF={
   'Subaru Impreza WRX STI (GD, 2004)':{type:'fric',f:0.35,L:0.35,dc:true},
   // ACD (Evo IX): 50:50 bevel centre diff + hydraulic multi-plate clutch (Tarmac mode), releases on handbrake: Mitsubishi Evo IX manual
   'Mitsubishi Lancer Evolution IX (2006)':{type:'fric',f:0.50,L:0.30,dc:true},
-  // GR-FOUR: multi-plate clutch (Normal 60:40, Sport 30:70, Track 50:50), disconnects on handbrake: Toyota GR Yaris press kit
-  'Toyota GR Yaris (2020)':{type:'fric',f:0.40,L:0.35,dc:true},
-  // Electro-hydraulic Haldex V AWD, 30:70 nominal rear bias: Lamborghini Huracán LP610-4 press kit
-  'Lamborghini Huracán LP610-4 (2014)':{type:'fric',f:0.30,L:0.35,dc:true}
+  // GR-FOUR (build 510, C2): no centre differential; the transverse engine drives the front, an electronically
+  // controlled multi-plate coupling at the rear differential's input sends the rear at most 70% (Sport 30:70; Normal
+  // 60:40, Track 50:50 are the control's targets, not its capacity), disconnects on the handbrake: Toyota UK press
+  // release and GR Yaris drivetrain feature (media.toyota.co.uk; mag.toyota.co.uk). Was a 40:60 bias band (build 457).
+  'Toyota GR Yaris (2020)':{type:'lock',f:1,L:0.7,dc:true},
+  // BorgWarner GenV electro-hydraulic coupling (BorgWarner release, 2014-12-16) on a rear-driven car: 30:70 in normal
+  // driving, "as much as 50 percent" to the front (Lamborghini press kit, via AutoGuide 2014; Autozine: 0:100 to 50:50).
+  // Build 510 (C2): the limit as the GT-R's; was a 30:70 bias band (build 457).
+  'Lamborghini Huracán LP610-4 (2014)':{type:'lock',f:0,L:0.5,dc:true}
   // Left open: the 992 Turbo S's PTM, "up to 500 Nm to the front wheels" (Porsche press kit), as 500 N m on the
   // propshaft cuts its stepped 0-100 from 2.87 to 3.24 s (Porsche: 2.7); where the 500 is measured is not published.
   // the rest ('lock', no limit published): Haldex (RS3), xDrive (X5 M), PTM (Cayenne, 992), Quadra-Trac (Grand Cherokee SRT),

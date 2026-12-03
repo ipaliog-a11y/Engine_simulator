@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v1.0 build 509
+# PIXEL POWERTRAIN v1.0 build 510
 
 **An 8-bit engine, car, lap and race simulator in which every number is derived from physics.**
 
@@ -350,7 +350,7 @@ assist map over speed and pedal), regeneration, load-point shifting, electric-dr
     picks how the slide starts: power-over, clutch kick, a **flick** (lift and steer away, then sharply in, each phase
     half the body's natural period) or the **handbrake** (rear wheels only, outside the ABS; RWD, FWD and electronic-clutch
     AWD cars whose centre clutch opens on handbrake); AUTO tries the dynamic methods first, the handbrake last. **AWD DIFF**
-    (on AWD cars) switches between AUTO (factory coupling: STI DCCD 35:65, Evo IX ACD 50:50, GR-FOUR 40:60, Huracán 30:70,
+    (on AWD cars) switches between AUTO (factory coupling: STI DCCD 35:65, Evo IX ACD 50:50, GR-FOUR rear up to 70%, Huracán front up to 50%,
     GT-R ATTESA, Focus RS, etc.), SPORT (30:70 rear bias), OPEN (40:60) and LOCK (50:50). **ENTRY** fixes the entry
     speed (35–70 km/h) or searches the highest-scoring CLEAR (mean corner speed × sin(mean sustained β)). A run ends
     **CLEAR** (a sustained slide in both corners), **FADE** (one), **NO_SLIDE** (neither: a FWD car on
