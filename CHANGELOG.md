@@ -18,6 +18,15 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The launch gap stays named: no measured sliding-speed grip for a sport tyre (build 507)
+
+- C1 asked for a low-sliding-speed grip term (the Magic Formula's LMUV) to close the 0–100 launch gap on test305,
+  only with a measured source for a sport tyre. None was found: the rig sets in reach are touring tyres (Sensors 2018,
+  205/65R15, a vehicle-speed factor from locked wheels), and Persson's rubber-friction curves are lab rubber, not a tyre.
+- A touring-tyre speed factor would lift launch grip over braking grip by roughly 5–10%; the gap needs 12–40% (build
+  503). So even borrowed it would not close C4, and it would be a fit. No number moves; test305's C4 list stands.
+- A comment beside `TYRE_MU_X` records the missing term and why.
+
 ### A plug-in's race heat from its own lap, and the 918's pack on its own chilled circuit (build 506)
 
 - The race's hybrid heat step (build 446) assumed deploy on 40% of the lap at 2.5× its mean, and regen on 25%, with no source. It now takes the depleting lap's own power at the car's point on the line, and works out the pack's I²R and the motor's losses there, as the single lap's heat does. At a share x the deploy is cut in proportion, as the charge balance cuts it.
