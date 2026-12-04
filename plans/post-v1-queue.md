@@ -32,6 +32,8 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 
 - [x] **L1 · Tread heat and transient lean in the lap solver** (test170 lists). (after build 507: ruled out; the solver keeps the warm-tyre hot lap, a named driver gap on test170)
 - [x] **L2 · Laguna Seca laps ~7–8% slow.** (build 510: measured; the line's 25 m nodes cost ~3 s on every circuit, named on test307; L3 follows) Find the cause after L1; fix or name it.
-- [ ] **L3 · The racing line's resolution.** A coarse-to-fine refinement of `optimiseLine` (25 m nodes, then finer, each
-  kept only if quicker), so the line can shape a hairpin. Moves every lap on every circuit (0–3%); needs the owner's
-  go-ahead. Then re-measure test307.
+- [x] **L3 · The racing line's resolution.** (closed as a named gap, after build 514: the refinement is quicker in the solver
+  but the stepped driver cannot follow it; branch `claude/l3-line-refine` kept for L4) A coarse-to-fine refinement of
+  `optimiseLine` (25 m nodes, then finer, each kept only if quicker). Laguna's +8% stays on test307.
+- [ ] **L4 · Transient limit in the lap solver.** A derived yaw-inertia / curvature-rate limit, then retry L3's refinement
+  (branch `claude/l3-line-refine`).
