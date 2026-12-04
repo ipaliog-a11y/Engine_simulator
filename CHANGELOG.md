@@ -18,6 +18,28 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Diesels: the fitted IMEP ceiling gives way to the peak-pressure limit (build 514)
+
+- E3. A diesel's IMEP was held near 24 bar by a fitted tanh ("production diesels top out at 22-24 bar BMEP"), which
+  production engines refute: Cummins 6.7 HO 25.4, Audi 4.0 TDI 28.6, BMW B57 quad-turbo 31.9 bar BMEP (makers' torque
+  and displacement). The cap is now the 200 bar peak-cylinder-pressure limit already in the model (Bosch, Heywood):
+  past it the ECU takes fuel out until the cycle's peak sits at the limit. The smoke limit (lambda 1.2) stays as it was.
+- Five diesels close on their ratings: 330d torque −14% → +2% (0–100 +13% → +8%), Amarok power −14% → 0%,
+  torque −16% → +2% (0–100 +17% → +1%), Hilux 0–100 +11% → +7%, Golf TDI and LC200 within 2-4%. The 330d leaves
+  test304's `VGT_KNOWN`: its gap was this ceiling, not open-vane back pressure.
+- The two pickups go over: Ram torque −20% → +22%, power −4% → +19%; Duramax torque −8% → +31%, power −5% → +11%.
+  At lambda 1.2 they make 33-36 bar IMEP under 200 bar. No source was found for a pickup diesel's full-load lambda or
+  its own pressure limit; the old ceiling was hiding that gap. Both are on test304's `OVER_KNOWN` and test306.
+- Left open: the Amarok still makes 376 of 550 Nm at 1400 rpm (boost 0.57 of 1.50 bar, vanes shut): the 60 mm
+  wheel spools late (build 499), not open-vane back pressure. No turbo-map or paper source for open-vane back
+  pressure was needed or found. Boost tapers were not re-solved.
+- Scoreboard mean |error|: power 6.9 → 6.8%, torque 6.1 → 6.2%, 0–100 8.7 → 8.5%; cars past 10%: power 17 → 18,
+  torque 20 → 19, 0–100 30 → 26. The fingerprint moves only the seven diesel cars, the two diesel archetypes and the
+  Golf TDI's Spa lap and race.
+- test47's turbodiesel BMEP band grounded at 32 bar (was 26, the old ceiling's claim; B57 31.9 bar): the 2.0 TDI
+  archetype reads 26.2.
+- test305's `C5_KNOWN` drops the 330d, Ram and Hilux, now inside 10% on 0–100.
+
 ### The powerslide driver eases off past the bend's grip speed: the Model Y clears again (build 513)
 
 - Queue item C3. The Model Y left the S-route powerslide (test231's `MODEL_Y_KNOWN`) on every one of its 30 plans. It
