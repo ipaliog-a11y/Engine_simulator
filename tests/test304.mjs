@@ -12,6 +12,8 @@
 //     so no tqLimit is sourced: the overshoot is the model's boost curve, named here.
 //   · Build 499 (Q8b) sourced the three VGT diesels' compressor wheels into their presets (compExd_mm) and the LC200's
 //     Toyota plateau (tqLimit 650): the LC200 left both lists; the Amarok and 330d stay, short for reasons past the turbo.
+//   · Build 514 (E3) replaced the fitted diesel IMEP ceiling with the 200 bar peak-pressure limit: the 330d and the Ram
+//     leave VGT_KNOWN; the Ram and the Duramax run over at the passenger-car smoke limit (OVER_KNOWN).
 // What must hold:
 //   · every factory boosted engine's peak torque within 10% over its rating, or a tqLimit, or on OVER_KNOWN;
 //   · every factory VGT engine's torque at the maker's torque rpm within 10% under, or on VGT_KNOWN;
@@ -39,11 +41,13 @@ const OVER_KNOWN = {
   'Audi 2.1 20V turbo I5 (Sport quattro)': PRE + ' (1984)',
   'Mitsubishi 4G63T (Lancer Evo IX)': SINGLE + ' (2005; Mitsubishi ECU, unsure whether torque-based)',
   'Lancia 831 2.0 16V turbo (Delta Integrale Evo)': PRE + ' (1991; its tq and tqRpm are unsure)',
+  // build 514: under the 200 bar peak-pressure cap both are fuelled to the passenger-car smoke limit (lambda 1.2, Bosch);
+  // no source found for a pickup diesel's full-load lambda or its own pressure limit, which the old fitted ceiling hid
+  'GM Duramax L5P 6.6 (Silverado HD)': SINGLE + '; at lambda 1.2 and 1.9 bar (unsure) it makes 33 bar IMEP, pmax 180 bar (build 514)',
+  'Cummins 6.7 (Ram HD 2019 HO)': SINGLE + '; at lambda 1.2 and the press kit\'s 2.28 bar it makes 36 bar IMEP, pmax 196 bar (build 514)',
 };
 const VGT_KNOWN = {
-  'VW 3.0 V6 TDI (Amarok)': 'Garrett\'s 60 mm wheel (build 499): boost 0.57 of 1.50 bar at 1400 rpm; even at full boost (a 52 mm ring) it makes ~450 Nm, so the rest is not the turbo',
-  'BMW N57 3.0d (330d F30)': 'Garrett\'s 60 mm wheel (build 499): full boost (1.49 of 1.50 bar) at 2000 rpm and still 478 of 560 Nm; the gap is not the turbo',
-  'Cummins 6.7 (Ram HD 2019 HO)': 'full 2.28 bar by 1600 rpm; 25.4 bar BMEP is above the diesel IMEP ceiling (build 199)',
+  'VW 3.0 V6 TDI (Amarok)': 'boost 0.57 of 1.50 bar at 1400 rpm with the vanes shut: Garrett\'s 60 mm wheel spools late (build 499; the real turbine is 47 mm). Not open-vane back pressure: on boost it makes its rating (build 514)',
 };
 
 const r = await page.evaluate(() => {

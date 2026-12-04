@@ -163,7 +163,9 @@ function driftDriver(car,s,C,d,plan){
   const wideLim=car.drive==='awd'?3.45:4.8;
   if(widePred>wideLim)thr*=Math.max(0.08,1-(car.drive==='awd'?0.36:0.28)*(widePred-wideLim));
   const vGrip=Math.sqrt(car.mu*DRIVE_G*C.R);
-  if(v>1.12*vGrip&&absB<0.65*absT)thr*=Math.max(0.2,1-0.30*(v-1.12*vGrip));
+  // Past the steady-circle limit (v²/R = mu g) no slide angle holds the radius, so ease off at any angle (build 513,
+  // C3; it had acted only before the slide built, at an unsourced 1.12 vGrip, and the Model Y ploughed off at 17 m/s).
+  if(v>vGrip)thr*=Math.max(0.2,1-0.30*(v-vGrip));
   // Clutch kick (build 359): pedal down, full throttle, rev up for plan.kick steps, then dump.
   // Direct-drive EVs have no friction clutch to kick or disengage.
   let clutch=null;const kKey=z==='c1'?'kick1':'kick2';

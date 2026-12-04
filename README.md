@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v1.0 build 512
+# PIXEL POWERTRAIN v1.0 build 515
 
 **An 8-bit engine, car, lap and race simulator in which every number is derived from physics.**
 
@@ -346,7 +346,7 @@ assist map over speed and pedal), regeneration, load-point shifting, electric-dr
     km/h, about 10 km/h below the magazines' typical 68–84, so at 72 and 77 they all fail by a cone (a known gap).
   - **S-Route Powerslide** — straight, left 90°, short straight, right 90°, straight on a 24 m pad (TC and ESP default
     off, and are toggleable before every Track, Race and Challenge run). The driver anticipates each bend, holds body
-    slip with active countersteer and throttle, and accelerates across the mid-straight into the second bend. **METHOD**
+    slip with active countersteer and throttle (easing off past the bend's grip speed, v²/R = μg), and accelerates across the mid-straight into the second bend. **METHOD**
     picks how the slide starts: power-over, clutch kick, a **flick** (lift and steer away, then sharply in, each phase
     half the body's natural period) or the **handbrake** (rear wheels only, outside the ABS; RWD, FWD and electronic-clutch
     AWD cars whose centre clutch opens on handbrake); AUTO tries the dynamic methods first, the handbrake last. **AWD DIFF**
@@ -827,7 +827,7 @@ Curve** tab remains a wide-open-throttle steady-state sweep for reading the full
   around one point at a time and keeps each move the car's own lap solver says is quicker. Late apexes emerge
   where they pay, and each car drives its own line (cached per car): a 90 hp hatchback and an 800 hp aero car no
   longer share one. The fitted late-apex bias it replaced (3 x how open the next 90 m were) is gone. Since build
-  513 the search ends on a grid halved down to the circuit's own 5 m samples, where the car is on its cornering
+  515 the search ends on a grid halved down to the circuit's own 5 m samples, where the car is on its cornering
   limit, so a hairpin can be shaped (laps 0–7% quicker than on the 25 m grid alone).
 - **Variable track width (new)**: a circuit is not a constant ribbon — it narrows through the tight
   sections and opens on the fast ones, and a 7 m corner cannot be straightened as much as a 13 m

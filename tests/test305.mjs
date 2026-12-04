@@ -46,11 +46,8 @@ const C5_KNOWN = {
   'Chevrolet Corvette Z06 (C8, 2023)': [18, LAUNCH + '; timed less the first foot (build 495)'],
   'McLaren F1 (1994)': [15, LAUNCH],
   'Ford Mustang GT (2018)': [12, LAUNCH],
-  'BMW 330d (F30, 2012)': [14, LAUNCH + '; its engine short of torque (test304)'],
   'Mazda RX-7 (FD, 1993)': [15, 'the rotary\'s own gap (test303)'],
   'Mazda RX-8 (2004)': [38, 'the rotary\'s own gap (test303); never grip-limited'],
-  'Ram 2500 HO Cummins (2019)': [14, 'a rear-drive diesel pickup on eco tyres, grip-limited off the line; not traced further (C4)'],
-  'Toyota Hilux 2.8 D-4D (2016)': [12, 'a rear-drive diesel pickup on eco tyres, grip-limited off the line; not traced further (C4)'],
 };
 const GROSS = ['Jaguar E-Type 3.8 FHC (Series 1, 1961)', 'Ford Mustang Fastback 289 (1965)'];
 const r = await page.evaluate(([names, gross]) => {

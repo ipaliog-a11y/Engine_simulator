@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The racing line refined to the circuit's own samples (build 513)
+### The racing line refined to the circuit's own samples (build 515)
 
 - **What changed.** `optimiseLine`'s minimum-time moves ran on a 25 m grid, whose narrowest bump spans 100 m: too wide
   to shape a hairpin (build 510, L2). After the existing moves, the settling moves now run again on a grid halved each
@@ -38,6 +38,43 @@ they are accurate about *what* shipped but not about the day it shipped.
   not taken.
 - **Left open.** The refined line is still not fully converged: how far the moves get depends on their schedule by
   up to ~1% of a lap. The warm-tyre hot lap is unchanged (L1). ~5% at Laguna stays named on test307.
+### Diesels: the fitted IMEP ceiling gives way to the peak-pressure limit (build 514)
+
+- E3. A diesel's IMEP was held near 24 bar by a fitted tanh ("production diesels top out at 22-24 bar BMEP"), which
+  production engines refute: Cummins 6.7 HO 25.4, Audi 4.0 TDI 28.6, BMW B57 quad-turbo 31.9 bar BMEP (makers' torque
+  and displacement). The cap is now the 200 bar peak-cylinder-pressure limit already in the model (Bosch, Heywood):
+  past it the ECU takes fuel out until the cycle's peak sits at the limit. The smoke limit (lambda 1.2) stays as it was.
+- Five diesels close on their ratings: 330d torque −14% → +2% (0–100 +13% → +8%), Amarok power −14% → 0%,
+  torque −16% → +2% (0–100 +17% → +1%), Hilux 0–100 +11% → +7%, Golf TDI and LC200 within 2-4%. The 330d leaves
+  test304's `VGT_KNOWN`: its gap was this ceiling, not open-vane back pressure.
+- The two pickups go over: Ram torque −20% → +22%, power −4% → +19%; Duramax torque −8% → +31%, power −5% → +11%.
+  At lambda 1.2 they make 33-36 bar IMEP under 200 bar. No source was found for a pickup diesel's full-load lambda or
+  its own pressure limit; the old ceiling was hiding that gap. Both are on test304's `OVER_KNOWN` and test306.
+- Left open: the Amarok still makes 376 of 550 Nm at 1400 rpm (boost 0.57 of 1.50 bar, vanes shut): the 60 mm
+  wheel spools late (build 499), not open-vane back pressure. No turbo-map or paper source for open-vane back
+  pressure was needed or found. Boost tapers were not re-solved.
+- Scoreboard mean |error|: power 6.9 → 6.8%, torque 6.1 → 6.2%, 0–100 8.7 → 8.5%; cars past 10%: power 17 → 18,
+  torque 20 → 19, 0–100 30 → 26. The fingerprint moves only the seven diesel cars, the two diesel archetypes and the
+  Golf TDI's Spa lap and race.
+- test47's turbodiesel BMEP band grounded at 32 bar (was 26, the old ceiling's claim; B57 31.9 bar): the 2.0 TDI
+  archetype reads 26.2.
+- test305's `C5_KNOWN` drops the 330d, Ram and Hilux, now inside 10% on 0–100.
+
+### The powerslide driver eases off past the bend's grip speed: the Model Y clears again (build 513)
+
+- Queue item C3. The Model Y left the S-route powerslide (test231's `MODEL_Y_KNOWN`) on every one of its 30 plans. It
+  held full throttle through corner 1, from 10 to 17 m/s on R 20 m, where the steady-circle limit v²/R = μg gives
+  13.6 m/s, so both axles slid and it ploughed ~10 m wide. Build 449 drove the same way and passed at 10.1 m of the 12 m
+  half width; build 450's tread heat and camber only tipped it over. Neither the tyre nor the test was the fault.
+- The drift driver capped throttle only before the slide built, and at 1.12 × the grip speed, a factor with no source.
+  It now eases off whenever it is faster than √(μgR), at any slide angle. Reading the tyres' grip now
+  (`driveGripNow`, as builds 500 and 504 did) was tried and does not close it.
+- What moved (all 100 presets, AUTO): Model Y, Model S Plaid, Huracán LP610-4 and 992 Turbo S OFF → CLEAR; Diablo VT,
+  Murciélago, Urus and Sport quattro OFF → NO_SLIDE; Land Cruiser 200 and Amarok NO_SLIDE → FADE. No car lost a CLEAR;
+  the 993 Turbo still does not clear. Drift scores move for most CLEAR cars (e.g. F40 260 → 172, 812 177 → 283,
+  Silverado 115 → 53, RS3 70 → 47); no test locks one. Fingerprint and scoreboard identical (they do not run the drift
+  challenge). `MODEL_Y_KNOWN` is empty.
+- Left open: the throttle's easing gain (0.30 per m/s) is the driver's existing one, not derived.
 
 ### GR Yaris and Huracán centre couplings as clutches with the maker's limit (build 512)
 

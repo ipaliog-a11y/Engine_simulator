@@ -83,13 +83,15 @@ for (const r of eng)
 const naBmepOver = [];
 for (const r of eng) {
   // BMEP — the cleanest single measure of whether an engine is breathing like its type.
-  // Turbo petrol 15-25, turbodiesel 18-26, 2-stroke 5-9, rotary 8-14.
+  // Turbo petrol 15-25, turbodiesel 18-32, 2-stroke 5-9, rotary 8-14.
+  // The turbodiesel top is GROUNDED at 32 (build 514, when the fitted IMEP ceiling went): BMW's B57 quad-turbo makes
+  // 760 Nm from 2.993 L, 31.9 bar; Audi's 4.0 TDI 900 Nm from 3.956 L, 28.6 bar.
   // NA petrol tops out at 15, and that ceiling is GROUNDED, not widened. It read 14 until build 83,
   // and real engines contradict that, one of them inside this suite: test48's BMW S54 makes 365 Nm
   // from 3.246 L, which is 14.1 bar. A Ferrari 458's F136 makes 540 Nm from 4.497 L (15.1 bar), a
   // Porsche 991.2 GT3's 4.0 L about 14.5. Those are the best road NA engines built, so 15 is a real
   // ceiling and the ITB screamer at 16 is still over it.
-  const bmepBand = r.ci ? [14, 26] : r.rotary ? [7, 15] : r.ports ? [4, 10] : r.na ? [8, 15] : [13, 26];
+  const bmepBand = r.ci ? [14, 32] : r.rotary ? [7, 15] : r.ports ? [4, 10] : r.na ? [8, 15] : [13, 26];
   // build 121: the 2.5 Turbo I5 archetype reads 26.15 bar, the integrated intake's +3% on boost held to the limiter
   // (the open turbo top-end question, test48). Held at a ceiling so it cannot grow.
   if (r.nm === '2.5 Turbo I5 (RS)' && r.bmep > bmepBand[1] && r.bmep <= 26.5) bmepBand[1] = 26.5;
