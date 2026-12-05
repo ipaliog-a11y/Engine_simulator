@@ -157,12 +157,24 @@ function optimiseLine(T,margin,lapOf){
   // between. Through the neighbouring points instead, it is all noise: the spacing of the line's points
   // bunches on the inside of a bend, and a 25 m corner read radii of 3 m. The offset curve's curvature
   // depends on neither.
-  const radiusAt=(i,oa,o,ob)=>{
+  const kappaAt=(i,oa,o,ob)=>{
     const a=(i-1+n)%n,h1=Math.max(0.1,c[a].ds),h2=Math.max(0.1,c[i].ds);
     const o1=(ob-oa)/(h1+h2),o2=2*(ob*h1-o*(h1+h2)+oa*h2)/(h1*h2*(h1+h2));
     const A=1-kc[i]*o,num=A*(o2+kc[i]*A)+o1*(2*kc[i]*o1+dkc[i]*o),den=Math.pow(A*A+o1*o1,1.5);
-    const k=Math.abs(num/Math.max(1e-9,den));
-    return k>1e-6?Math.min(1e6,1/k):1e6;};
+    return num/Math.max(1e-9,den);};
+  const radiusAt=(i,oa,o,ob)=>{const k=Math.abs(kappaAt(i,oa,o,ob));return k>1e-6?Math.min(1e6,1/k):1e6;};
+  // L4 · the turn-in limit. A car's yaw rate on the line is v·kappa, so where the curvature changes it must also be
+  // given yaw acceleration v²·dkappa/ds, and the moment for it comes from the same tyres that hold the car in the bend.
+  // In the bicycle model (Milliken & Milliken, RCVD ch. 5) with static axle loads and Izz = m a b (dynamic index 1, as
+  // the drive model takes it), each axle's side force is its share of m·ay plus or minus Izz·r'/L, so the front axle
+  // holds when |ay + a·r'| <= mu·g and the rear when |ay - b·r'| <= mu·g (a, b: centre of mass to front and rear axle).
+  // With ay = v²·kappa and r' = v²·kappa' (the part of r' from the speed changing, v·kappa·dv/ds, is left out: the
+  // profile is quasi-steady), the ceiling is the steady one on the radius 1/max(|kappa + a kappa'|, |kappa - b kappa'|).
+  // On a constant bend it is the bend's own radius; it binds where the line tightens or unwinds faster than the yaw
+  // inertia lets the tyres follow, which a quasi-steady solver would otherwise drive at no cost.
+  const yawA=()=>{const wb=vehicle.wb||2.6;return wb*(1-(vehicle.fWt||0.55));},yawB=()=>(vehicle.wb||2.6)*(vehicle.fWt||0.55);
+  const setRT=(q,ka,k,kb,dsa,ds)=>{const d=(kb-ka)/Math.max(0.1,dsa+ds),e=Math.max(Math.abs(k+yawA()*d),Math.abs(k-yawB()*d));
+    q.k=k;q.rT=e>1e-6?Math.min(q.r,1/e):q.r;};
   const pointAt=(i,o)=>({x:c[i].x+o*nx[i],y:c[i].y+o*ny[i],z:c[i].z||0,off:o,
     grade:c[i].grade||0,sinT:c[i].sinT||0,cosT:c[i].cosT!=null?c[i].cosT:1,kv:c[i].kv||0,turn:kc[i]>=0?1:-1});
   // The kerb under a wheel at lateral position y at centreline point i (m, + up): the ramp's height in proportion to how
@@ -191,7 +203,9 @@ function optimiseLine(T,margin,lapOf){
     const L=[];
     for(let i=0;i<n;i++)L.push(pointAt(i,off[i]));
     for(let i=0;i<n;i++)stepOf(L[i],L[(i+1)%n]);
-    for(let i=0;i<n;i++)L[i].r=radiusAt(i,off[(i-1+n)%n],off[i],off[(i+1)%n]);
+    const ks=new Array(n);
+    for(let i=0;i<n;i++){ks[i]=kappaAt(i,off[(i-1+n)%n],off[i],off[(i+1)%n]);const k=Math.abs(ks[i]);L[i].r=k>1e-6?Math.min(1e6,1/k):1e6;}
+    for(let i=0;i<n;i++){const a=(i-1+n)%n;setRT(L[i],ks[a],ks[i],ks[(i+1)%n],L[a].ds,L[i].ds);}
     const offOf=j=>off[j];for(let i=0;i<n;i++)setWarp(L[i],i,offOf);
     return finish(L);
   }
@@ -210,22 +224,53 @@ function optimiseLine(T,margin,lapOf){
   //    at a cost that does not grow with the circuit. A move that would shift a pin is not taken.
   //    Nothing here describes a racing line: late apexes, wide entries and straightened exits are
   //    whatever the car's own grip, power and brakes make quickest. Sweeps from coarse to fine moves.
+  // L5 · the line holds no curvature the car cannot follow. In the bicycle model (Milliken & Milliken, RCVD ch. 5; Izz =
+  // m a b and the axles' cornering stiffness at the static loads, as the drive model takes them) the yaw response to
+  // steer has the natural frequency wn^2 = CaF CaR L^2 / (m Izz v^2) + (CaR b - CaF a) / Izz, near critical damping on
+  // the cars here (zeta 0.6-1.3). Critically damped, its gain is exactly 1 / (1 + (w/wn)^2), and a driver who reads the
+  // road ahead can take out the lag but not the gain: on the road at speed v that is the gain 1 / (1 + (q l)^2) at
+  // wavenumber q, l = v / wn, whose phase-free form is the two-sided exponential e^(-|x|/l) / (2 l), a first-order
+  // smoothing run forward then back. Every move's bump, and the line it starts from, passes through it, with l from the
+  // car's own speed there, so the line is the one the car's yaw can follow. (L3's 5-10 m bumps, a curvature step at each
+  // end, rippled the line at 4-7 Hz at 35 m/s, past these cars' 0.7-1.1 Hz.)
+  const ccY=vehicle.tyreCC||tyreCC(vehicle.tireType),cAxY=(W,ref)=>2*ccY*(W/2)*(TYRE_CC_P2+1)/(TYRE_CC_P2+Math.pow(W/2/Math.max(1,ref),2));
+  const mY=vehicle.mass,fY=vehicle.fWt||0.55,CaFY=cAxY(mY*DRIVE_G*fY,vehicle.FzRefF||vehicle.FzRef),CaRY=cAxY(mY*DRIVE_G*(1-fY),vehicle.FzRef);
+  const yawLen=vv=>{vv=Math.max(1,vv);const a=yawA(),b=yawB(),Lw=a+b,Iz=mY*a*b,w2=CaFY*CaRY*Lw*Lw/(mY*Iz*vv*vv)+(CaRY*b-CaFY*a)/Iz;
+    return w2>0?Math.min(1000,vv/Math.sqrt(w2)):1000;};   // past the critical speed of an oversteering car: no bandwidth (1 km)
+  // smooth x (values at points i0, i0+1, .. wrapped) forward then back, with each point's own l (m) from speeds vs
+  const smooth=(x,i0,vs)=>{const N=x.length,y=new Float64Array(N),al=new Float64Array(N);
+    for(let k=0;k<N;k++){const i=(i0+k+n)%n;al[k]=Math.exp(-Math.max(0.05,c[i].ds||5)/yawLen(vs[i]));}
+    let s=x[0];for(let k=0;k<N;k++){s=al[k]*s+(1-al[k])*x[k];y[k]=s;}
+    s=y[N-1];for(let k=N-1;k>=0;k--){s=al[k]*s+(1-al[k])*y[k];y[k]=s;}
+    return y;};
+  const r0=lapOf(best);
+  {const o0=best.map(q=>q.off),T=n,ext=new Float64Array(3*T);for(let k=0;k<3*T;k++)ext[k]=o0[k%T];   // the loop, thrice: no seam
+    const vs=r0.v,y=smooth(ext,0,vs),f=new Array(n);for(let i=0;i<n;i++)f[i]=clamp(y[T+i],-limN[i],limP[i]);
+    best=measure(f);}
   const res=lapOf(best),M=res.model,v=res.v.slice(),vC=res.vC.slice(),vB=res.vB.slice(),L=best,off=L.map(q=>q.off);
-  let B=2*K,EDGE=B+4;const REACH=Math.min(600,n>>1),EPS=1e-9;
+  let B=2*K,EDGE=B+4;const dsMean=best.length_/n,REACH=Math.min(600,n>>1),EPS=1e-9;
   const segT=(q,a,b)=>q.ds3/Math.max(2,(a+b)/2);
   const wrap=i=>((i%n)+n)%n;
   let lastLo=0,lastHi=0;
   function tryMove(ctr,d){
     // the moved offsets, and the points whose geometry changes (the radius looks one either side)
+    // the bump, through the car's yaw gain (L5): it spreads over BB = B + E points either side
+    let lm=0;for(let k=-B;k<=B;k++)lm=Math.max(lm,yawLen(v[wrap(ctr+k)]));
+    const E=Math.min(n>>2,Math.ceil(7*lm/Math.max(1,dsMean))),BB=B+E,x=new Float64Array(2*BB+1);
+    for(let k=-B;k<=B;k++)x[k+BB]=(1+Math.cos(Math.PI*k/B))/2;
+    const fb=smooth(x,ctr-BB,v);
     const no=new Map();
-    for(let k=-B;k<=B;k++){const i=wrap(ctr+k),o=clamp(off[i]+d*(1+Math.cos(Math.PI*k/B))/2,-limN[i],limP[i]);
+    for(let k=-BB;k<=BB;k++){const i=wrap(ctr+k),o=clamp(off[i]+d*fb[k+BB],-limN[i],limP[i]);
       if(Math.abs(o-off[i])>1e-9)no.set(i,o);}
+    EDGE=BB+4;
     if(!no.size)return 0;
     const P=new Map(),get=i=>P.get(i)||L[i];
     for(let k=-EDGE;k<=EDGE;k++){const i=wrap(ctr+k);P.set(i,pointAt(i,no.has(i)?no.get(i):off[i]));}
-    for(let k=-EDGE;k<=EDGE;k++){const i=wrap(ctr+k);stepOf(P.get(i),get(wrap(i+1)));P.get(i).r=L[i].r;}
+    for(let k=-EDGE;k<=EDGE;k++){const i=wrap(ctr+k);stepOf(P.get(i),get(wrap(i+1)));P.get(i).r=L[i].r;P.get(i).rT=L[i].rT;P.get(i).k=L[i].k;}
     const offAt=i=>no.has(i)?no.get(i):off[i];
-    for(let k=-B-1;k<=B+1;k++){const i=wrap(ctr+k);P.get(i).r=radiusAt(i,offAt(wrap(i-1)),offAt(i),offAt(wrap(i+1)));}
+    const kA=new Map(),kOf=i=>{if(!kA.has(i))kA.set(i,kappaAt(i,offAt(wrap(i-1)),offAt(i),offAt(wrap(i+1))));return kA.get(i);};
+    for(let k=-BB-1;k<=BB+1;k++){const i=wrap(ctr+k),x=Math.abs(kOf(i));P.get(i).r=x>1e-6?Math.min(1e6,1/x):1e6;}
+    for(let k=-BB-2;k<=BB+2;k++){const i=wrap(ctr+k),a=wrap(i-1),q=P.get(i);setRT(q,kOf(a),kOf(i),kOf(wrap(i+1)),get(a).ds,q.ds);}
     for(let k=-EDGE;k<=EDGE;k++){const i=wrap(ctr+k);setWarp(P.get(i),i,offAt);}   // the kerbs under the moved stretch
     // Re-solve outward from the change, and stop where the speeds come back to the ones already solved:
     // past that point nothing the move touched can reach. Exact, and only as long as the move's reach.
@@ -263,17 +308,25 @@ function optimiseLine(T,margin,lapOf){
   }
   // Move centres every K points, shifted by half a step on alternate sweeps. A centre is tried again
   // only once a move nearby has changed the speeds around it (dirty), and the way it last paid first.
-  const H2=K>>1,dirty=new Uint8Array(n),pref=new Int8Array(n).fill(1);
-  // wide, large moves first to reshape whole corners, then finer ones to settle
-  for(const [bw,d] of [[4,1.2],[2,0.6],[2,0.25],[2,0.1]]){
-    B=bw*K;EDGE=B+4;
+  const dirty=new Uint8Array(n),pref=new Int8Array(n).fill(1);
+  // wide, large moves first to reshape whole corners, then finer ones to settle. Then the settling moves again on a grid
+  // halved each time down to the circuit's own samples (L3): a 25 m grid's narrowest bump spans 100 m, too wide to shape
+  // a hairpin. Each move is still kept only if the lap is quicker, so a finer level can only gain, and the finest is the
+  // data's own spacing, not a chosen one. A finer bump keeps the coarse moves' slope (amplitude in proportion to its
+  // width), and is tried only where the car is on its cornering limit: elsewhere a narrow move changes only the distance,
+  // which the wide moves have settled. (Every amplitude at every level: 0.1-0.6% quicker still, at twice the solve time.)
+  const stages=[[K,4,1.2],[K,2,0.6],[K,2,0.25],[K,2,0.1]];
+  for(let g=K>>1;g>=1;g>>=1)for(const d of [0.6,0.25,0.1])stages.push([g,2,d*g/K]);
+  for(const [G,bw,d] of stages){
+    B=bw*G;EDGE=B+4;const H2=G>>1;
     dirty.fill(1);
     for(let sweep=0;sweep<4;sweep++){
       let gain=0,tried=0;
-      for(let ctr=(sweep&1)*H2;ctr<n;ctr+=K){
+      for(let ctr=(sweep&1)*H2;ctr<n;ctr+=G){
         if(!dirty[ctr])continue;
         // a move only pays where the car is cornering: skip straights
         let bendy=false;for(let k=-B;k<=B&&!bendy;k+=2)if(L[(ctr+k+n)%n].r<1500)bendy=true;
+        if(bendy&&G<K){bendy=false;for(let k=-B;k<=B&&!bendy;k++){const i=(ctr+k+n)%n;if(v[i]>=vC[i]*(1-1e-6))bendy=true;}}
         dirty[ctr]=0;
         if(!bendy)continue;
         tried++;
@@ -416,6 +469,7 @@ function simulateLapCore(key,opts){
   const Nmax=Math.max(m*G,2*(vehicle.tyreRatedKg||500)*(1+wF/Math.max(1,vehicle.tireWidth))*G);
   const aeroCap=(vehicle.aeroBumpCapF>0?vehicle.aeroBumpCapF:Infinity)+(vehicle.aeroBumpCapR>0?vehicle.aeroBumpCapR:Infinity);
   function ceilAt(q){
+    const rq=q.rT>0?q.rT:q.r;   // the turn-in limit's radius (L4), the line's own where it is not set
     // Two passes: solve the closed form ignoring the cap, then re-solve with the vertical term
     // evaluated (and clamped) at that speed. Converges immediately because the cap only binds
     // where the uncapped answer was already unphysically high.
@@ -428,14 +482,14 @@ function simulateLapCore(key,opts){
       // pass 1: re-solve with that term evaluated and clamped at the speed just found
       const kvTerm=it===0?-m*q.kv*muLat:0;
       const extra=it===0?0:clamp(m*vv*vv*q.kv,-KVCAP,KVCAP)*muLat;
-      const denom=m/q.r-0.5*rho*vehicle.clA*muLat+kvTerm;
+      const denom=m/rq-0.5*rho*vehicle.clA*muLat+kvTerm;
       const num=muLat*m*G*q.cosT+extra;
-      const vCap=Math.min(VMAX,Math.sqrt(Math.max(0,muLat*Nmax*q.r/m)));
+      const vCap=Math.min(VMAX,Math.sqrt(Math.max(0,muLat*Nmax*rq/m)));
       vv=denom>1e-6?Math.min(vCap,Math.sqrt(Math.max(0,num/denom))):vCap;
       if(0.5*rho*vehicle.clA*vAir(vv)*vAir(vv)>aeroCap)
-        vv=Math.min(vv,Math.sqrt(Math.max(0,muLat*(m*G*q.cosT+aeroCap+extra/Math.max(1e-6,muLat))*q.r/m)));
+        vv=Math.min(vv,Math.sqrt(Math.max(0,muLat*(m*G*q.cosT+aeroCap+extra/Math.max(1e-6,muLat))*rq/m)));
     }
-    muLat=muLatAt(Math.min(Nmax,loadAt(q,vv)),vv*vv/q.r,vv,q);
+    muLat=muLatAt(Math.min(Nmax,loadAt(q,vv)),vv*vv/rq,vv,q);
     }
     return vv;
   }
