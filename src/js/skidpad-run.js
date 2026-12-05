@@ -77,15 +77,25 @@ function skidRun(car,v,sample){
   return o;
 }
 // The highest speed held: bracket around the tyres' own sqrt(μ g R), then bisect to 0.05 m/s. The held speed need
-// not be monotone in v (an aid or a gear change can bite at one speed only); bisection takes the first edge it finds.
+// not be monotone in v (an aid, a gear change or the driver's slip target can bite at one speed only), so bisection
+// alone can stop at a first edge with a held speed above it. edgeSearch (L6) therefore tries the step the challenge
+// reports its failure at (1 km/h on); if that holds, it searches on from there. The figure is a held speed whose next
+// 1 km/h fails, as on a real pad. No tolerance changed: the same bracket, bisection and step as before.
+function edgeSearch(ok,lo,hi,f,cap,tol,up){
+  for(let k=0;k<40;k++){
+    while(ok(hi)&&hi<cap)hi*=f;
+    while(hi-lo>tol){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}
+    const u=up(lo);if(!(u<cap)||!ok(u))return lo;
+    lo=u;hi=u*f;
+  }
+  return lo;
+}
 function skidBest(car){
   const v0=Math.sqrt((car.mu||0.9)*DRIVE_G*SKID_R);
-  let lo=0.6*v0,hi=1.3*v0;
+  let lo=0.6*v0;
   while(lo>3&&!skidRun(car,lo).ok)lo*=0.8;
   if(!(lo>3))return null;
-  while(skidRun(car,hi).ok&&hi<80)hi*=1.2;
-  while(hi-lo>0.05){const m=(lo+hi)/2;if(skidRun(car,m).ok)lo=m;else hi=m;}
-  return lo;
+  return edgeSearch(v=>skidRun(car,v).ok,lo,1.3*v0,1.2,80,0.05,v=>v+1/3.6);
 }
 function simulateSkidpadChallenge(){
   const pt=powertrain();if(!pt.ready()||!vehicle.mass)return null;

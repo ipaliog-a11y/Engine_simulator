@@ -706,8 +706,17 @@ function driveDriver(car,s,line,d){
   // ---- the wheel
   const vf=Math.atan2(s.vy+car.a*s.yaw,Math.max(1,s.vx));               // where the front axle is going, against the car
   // the slip angles the tyres peak at, on the grip they have now: the brush tyre's peak, tan by the grip (as the ESP has it)
-  const G=driveGripNow(car,s),pkF=Math.atan(3*G[2]*car.muF/car.cc),pkR=Math.atan(3*G[3]*car.mu/car.cc);
-  const need=s.vx*s.vx*kap/(g*car.cc);                                  // (m b/L) v^2 kap over the front's C = cc (m g b/L)
+  const G=driveGripNow(car,s);let pkF=Math.atan(3*G[2]*car.muF/car.cc),pkR=Math.atan(3*G[3]*car.mu/car.cc);
+  if(s.Fz&&s.Fz[0]+s.Fz[1]>0){
+    // L6: each axle's peak at the loads its wheels carry: the brush peak tan pk = 3 mu(Fz) Fz / Ca(Fz), with driveTyre's
+    // load sensitivity and load-dependent cornering stiffness, weighted by load (the loaded wheel makes the force)
+    const pk=k=>{let W=0,A=0;const ref=k?car.FzRef:car.FzRefF,mu=k?car.mu:car.muF;for(let i=2*k;i<2*k+2;i++){const Fz=Math.max(200,s.Fz[i]),xz=Fz/ref;
+      A+=Fz*Math.atan(3*G[2+k]*mu*Math.pow(Fz/ref,-car.loadSens)*(car.ccP2+xz*xz)/(car.cc*(car.ccP2+1)));W+=Fz;}return A/W;};
+    pkF=pk(0);pkR=pk(1);}
+  // the front slip the bend needs (L6): the front axle carries (m b/L) v^2 kap, a share u = v^2 kap/(mu g) of its grip, and on
+  // the brush tyre's own curve u = 3 x - 3 x^2 + x^3 (x = tan alpha / tan pk; Pacejka ch. 3) that takes x = 1 - (1 - u)^(1/3),
+  // not the linear u/3 (the cornering stiffness alone), which runs wide by the difference near the limit
+  const uF=Math.min(1,Math.abs(s.vx*s.vx*kap)/(g*G[2]*car.muF)),need=Math.sign(kap)*Math.tan(pkF)*(1-Math.cbrt(1-uF));
   const aR=(s.alpha[2]+s.alpha[3])/2,over=Math.sign(aR)*Math.max(0,Math.abs(aR)-pkR);
   const want=wrap(hp-s.psi-vf)+need-Math.atan2(PULL*e,3+s.vx)-over;
   // the angle wanted is the front wheels' own on the road: the roll and the side force toe them out of it (THE TOE)
