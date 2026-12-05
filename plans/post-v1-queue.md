@@ -38,6 +38,7 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 - [x] **L4 · Transient limit in the lap solver.** (closed as a named gap, after build 514: the derived yaw-inertia limit
   does not make L3's line followable and alone moves two figures past their caps; kept as commit `b32b7bd`; L5 follows)
   A derived yaw-inertia / curvature-rate limit, then retry L3's refinement (branch `claude/l3-line-refine`).
-- [ ] **L5 · The line's curvature within the car's yaw response.** L3's refined line ripples at 5–10 m (4–7 Hz at
+- [x] **L5 · The line's curvature within the car's yaw response.** (closed as a named gap: the line passed through the
+  car's yaw gain carries no ripple, but the stepped driver still cannot follow L3's line; kept as commit `883c7df`) L3's refined line ripples at 5–10 m (4–7 Hz at
   35 m/s), past a car's yaw bandwidth (~1–2 Hz). Band-limit the line's curvature at a cut-off derived from the car's own
   yaw response (natural frequency, tyre relaxation length), then retry L3 with L4's limit (`b32b7bd`).
