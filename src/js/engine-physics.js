@@ -1794,7 +1794,7 @@ const MW_C=12.011,MW_H=1.008,MW_O=16.00,MW_CO2=44.01,MW_CO=28.01,MW_H2O=18.015,M
 // NOx ~15 g/kg near SI peak (Heywood ch.11 order); diesel PM ~4 g/kg near smoke without a DPF.
 const EI_NOX_REF=15,EI_PM_REF=4;
 function zeroEmissions(){
-  state.emCO=0;state.emHC=0;state.emNOx=0;state.emPM=0;state.pfSootRate=0;state.emCO2=0;state.emO2=0;state.emRating=100;
+  state.emCO=0;state.emHC=0;state.emNOx=0;state.emPM=0;state.emDEF=0;state.pfSootRate=0;state.emCO2=0;state.emO2=0;state.emRating=100;
 }
 // Fuel as CH_y O_z (y=fuelHC, z=fuelOC). Returns moles of each product per mole of fuel-C,
 // then mass rates in g/s from burn kg/s.
@@ -1911,8 +1911,8 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   // Aftertreatment on the regulated species; oxidised CO/HC become extra CO2.
   const litoff=catLightOff(tCatC);
   let oxEff,redEff,pmEff=0;
-  if(engine.ci){
-    oxEff=engine.catConv*litoff;pmEff=engine.catConv*litoff;redEff=(engine.cat==='stock'?0.9:0)*litoff;
+  if(engine.ci){   // a diesel's catalyst is a DOC (build 519): CO/HC, and only the soluble share of the PM; no NOx
+    oxEff=engine.catConv*litoff;pmEff=DOC_SOF_FRAC*engine.catConv*litoff;redEff=0;
   }else{
     const lc=liveOsc?catStoreLambda(lam,burn,y,z):lam;   // the mixture the converter acts on, after its oxygen storage
     const w=Math.exp(-Math.pow((lc-1.0)/0.02,2));
@@ -1922,6 +1922,12 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   }
   const dCO=mCO*oxEff,dHC=mHC*oxEff;
   mCO-=dCO;mHC-=dHC;mNOx*=(1-redEff);mPM*=(1-pmEff);
+  // Urea SCR (build 519): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
+  let def=0;
+  if(engine.ci&&engine.scr){
+    const tS=engine.cat==='none'?egtAt(rpm,map,lam)-273.15:(tCatC!=null?tCatC:450);   // decat: no brick model, the gas itself
+    const dN=mNOx*scrEff(tS);mNOx-=dN;def=dN*ADBLUE_G_PER_G_NO;
+  }
   // Wall-flow DPF/GPF (E10): 96% mechanical PM trapping (Majewski & Khair 2006), independent of cat light-off.
   const gdiSoot=(!engine.ci&&engine.injector==='direct'&&mPM===0)?0.02*burn:0;
   const pmTrapped=engine.partFilter?(mPM+gdiSoot)*PF_TRAP_EFF:0;
@@ -1929,7 +1935,25 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   const mCO2=prod.co2+dCO*(MW_CO2/MW_CO)+dHC*cFrac*(MW_CO2/MW_C);
   // Oxidation consumes O2 when lean/stoich spare O2 is present.
   const mO2=Math.max(0,prod.o2-dCO*(0.5*MW_O2/MW_CO)-dHC*cFrac*(MW_O2/MW_C));
-  return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2};
+  return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2,def};
+}
+// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 519) ----
+// A diesel's catalyst is an oxidation catalyst (DOC). With ~10% O2 in the gas it oxidises CO and HC but cannot reduce
+// NOx, and of the particulate it burns only the soluble organic fraction (SOF), not the carbon soot. SOF is ~25% of a
+// modern diesel's PM mass (10-40% by load; Majewski & Khair, "Diesel Emissions and Their Control", SAE 2006), so a DOC
+// cuts PM by ~20-30% (DieselNet, "Diesel Oxidation Catalyst"). The soot is the DPF's to trap (PF_TRAP_EFF below).
+const DOC_SOF_FRAC=0.25;
+// Urea SCR with AdBlue (AUS 32, ISO 22241: 32.5% urea by mass, 1.087-1.093 kg/L). Standard SCR, 4NO+4NH3+O2 -> 4N2+6H2O,
+// takes one NH3 per NO, and (NH2)2CO+H2O -> 2NH3+CO2 gives two per urea: 60.06/(2x30.01)/0.325 = 3.08 g AdBlue per g of
+// NO converted (NOx counted as NO here). Cu-zeolite SCR converts >90% of NOx from ~250 to 450 C (Johnson, SAE 2009-01-0121;
+// DieselNet, "Selective Catalytic Reduction"); 0.90 taken. Below ~200 C urea decomposes too slowly and leaves deposits,
+// so dosing stops (Koebel, Elsener & Kleemann, Catal. Today 59, 2000). The brick is taken at the oxidation catalyst's
+// temperature (no separate SCR thermal model), and its fall-off above ~500 C from NH3 oxidation is not modelled.
+const SCR_ETA=0.90,SCR_DOSE_MIN_C=200,SCR_T50_C=225,SCR_SPAN_C=12;
+const ADBLUE_G_PER_G_NO=60.06/(2*30.01)/0.325,ADBLUE_KG_L=1.09;
+function scrEff(tC){
+  if(!(tC>=SCR_DOSE_MIN_C))return 0;
+  return SCR_ETA/(1+Math.exp(-(tC-SCR_T50_C)/SCR_SPAN_C));
 }
 // ---- Particulate filter (DPF / GPF) soot loading & regeneration (E10) ----
 // Wall-flow filtration efficiency ~96% (Majewski & Khair, SAE 2006). Active regen triggers at
@@ -1978,7 +2002,7 @@ function computeEmissions(){
   const shortHC=Math.max(0,metered-burn);                           // 2-stroke short-circuit etc.
   if(burn<1e-9&&shortHC<1e-9){zeroEmissions();return state.emRating;}
   const em=calcPipeEmissions(state.rpm,map,lam,burn,shortHC,state.coolant,state.tCat,true);
-  state.emCO=em.co;state.emHC=em.hc;state.emNOx=em.nox;state.emPM=em.pm;state.pfSootRate=em.pmTrapped||0;state.emCO2=em.co2;state.emO2=em.o2;
+  state.emCO=em.co;state.emHC=em.hc;state.emNOx=em.nox;state.emPM=em.pm;state.emDEF=em.def||0;state.pfSootRate=em.pmTrapped||0;state.emCO2=em.co2;state.emO2=em.o2;
   // Cleanliness from emission indices (g/kg fuel) so large and small engines share a scale.
   // Denominators: cruise-dirty references after a failed/decat tune (g/kg).
   const fkg=Math.max(burn,1e-9);

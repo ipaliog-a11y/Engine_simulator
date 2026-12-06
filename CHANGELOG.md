@@ -18,6 +18,26 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### A diesel's catalyst is an oxidation catalyst, and urea SCR (AdBlue) is its NOx control (build 519)
+
+- A diesel's STOCK CAT used to remove 90% of its NOx and 97% of its PM, with no source; with a DPF fitted the soot was
+  cut twice. It is now a diesel oxidation catalyst (DOC): CO and HC as before, no NOx (lean exhaust, ~10% O2), and of
+  the PM only the soluble organic share, ~25% (Majewski & Khair 2006; DieselNet: a DOC cuts PM 20-30%).
+- New diesel-only option NOx SCR (DESIGN, next to the particulate filter; disabled on petrol): urea SCR converts 90%
+  of the NOx when hot (Cu-zeolite, Johnson SAE 2009-01-0121), half at 225 C, and does not dose below 200 C (Koebel et al.
+  2000). AdBlue use is derived from the NO converted: 4NO+4NH3+O2, two NH3 per urea, 32.5% urea (ISO 22241) gives
+  3.08 g per g. LIVE shows it on an ADBLUE tile (L/h); the WLTP cycle result carries L per 1000 km. Cost +$600
+  (probable, ICCT 2012). Saves without the field load with no SCR.
+- Presets: SCR on for the Duramax L5P and the 2019 Ram HD Cummins (both on DEF since 2011 / 2013) and the Euro 6
+  Amarok V6 (probable). Off for the Golf Mk7 and F30 330d (Europe: NOx storage catalyst, not modelled) and the 2015
+  Land Cruiser 200 and 2016 Hilux (no AdBlue in those markets); all marked unsure.
+- Fingerprint: identical (5323 values; it records no emissions). A probe of every preset at 1800 and 2500 rpm with a
+  400 C brick: petrol, rotary and two-stroke identical; diesel CO and HC unchanged; NOx -3% (Duramax, now SCR) to
+  +870% (diesels without SCR lose the unsourced 90% cut); PM x22.8 on every diesel (the DOC's 24% instead of 97%).
+- Left open: no diesel preset carries a DPF, though the real cars do, so their hot tailpipe PM is now the DOC's
+  ~76% of engine-out (it was 3%); no NOx storage catalyst (LNT); the SCR brick shares the DOC's
+  temperature and has no high-temperature fall-off or NH3 slip.
+
 ### The stepped driver steers on the tyre's own curve, at each tyre's real load (build 515)
 
 - L6. On a steady circle the stepped car cornered 1–13% under the lap solver; the cause was the driver, not the car
