@@ -18,6 +18,21 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Diesels breathe like diesels (build 516)
+
+- **The pedal works on a fixed-mixture diesel.** On a mechanical pump (or EFI set to manual) the AFR slider was run at
+  any pedal: the 2.0 Turbo Diesel I4 on MECH INJECTION made the same ~325 Nm at 2500 rpm at 10% and 100% pedal. The
+  slider is now the full-rack mixture and the pedal moves the rack: fuel per stroke goes with rack travel at unchanged
+  air, so λ = slider / pedal (Heywood §1.5, the same law the AUTO map uses below its 45% row), still floored by the
+  smoke limit. Now −10, 65, 203, 361 Nm at 10/30/60/100% (at full boost); full pedal is unchanged.
+- **Only EFI or a mechanical pump on a diesel.** Carbs, sidedrafts and ITBs are disabled in the form for a diesel and
+  coerced to EFI at build, so a save cannot load a carb diesel (it lost 42 hp to a venturi it would never have).
+- **Every diesel cuts fuel on overrun** (the governor pulls the rack), mech pump included: no carb-style overrun crackle.
+- **No anti-lag on a diesel** (no spark to retard, no throttle to bypass): disabled in the form, off at build.
+- **The engine view draws no throttle butterfly on a diesel**, and labels the pedal PEDAL (FUEL).
+- Left open: a mech-pump diesel is still built with port injection (`!sys.di` sets `injector='port'` after the diesel's
+  'direct'); it should stay direct. Not changed here, as it moves a mech diesel's numbers.
+
 ### The stepped driver steers on the tyre's own curve, at each tyre's real load (build 515)
 
 - L6. On a steady circle the stepped car cornered 1–13% under the lap solver; the cause was the driver, not the car

@@ -14,6 +14,7 @@ const INTAKE_SYS={
   efi:      {label:'EFI (SINGLE TB)', metering:1.00,idle:0,  di:true},
   itb:      {label:'EFI (ITB)',       metering:1.00,idle:180,di:true,perCyl:true}
 };
+const DIESEL_INTAKE_SYS=['efi','mech'];   // a diesel's injection pump, electronic or mechanical
 // Air filter (build 210): the factory systems, as what they restrict at the engine's peak flow. Until build 210 each was
 // a VE loss fitted in proportion to rpm (stock -4% at the redline, stacks +2%); now the restriction is the filter's
 // own pressure drop at the flow it passes (parts.js: the media by Darcy's law, the housing by its velocity head), and

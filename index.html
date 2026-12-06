@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 515</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 516</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -1727,7 +1727,7 @@ How fuel is added has changed over the decades: a <b>carburettor</b> uses the su
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="induction">
-<b>Induction</b> — carbs → EFI → ITBs set breathing, metering precision and idle quality.
+<b>Induction</b> — carbs → EFI → ITBs set breathing, metering precision and idle quality. A diesel takes only EFI or a mechanical pump; on a fixed mixture its slider is the full-pedal mixture and the pedal moves the pump's rack.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2165,7 +2165,7 @@ Rally cars add <b>anti-lag</b>: fuel and air burned in the hot exhaust keep the 
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="wastegateGame">
-<b>BOOST TARGET</b> sets the gate. <b>BOOST TAPER FROM</b> and <b>BOOST AT LIMITER</b> make the ECU wind the target down toward the redline, as many factory tunes do to protect the engine where the rods are most loaded. <b>ECU TORQUE LIMIT</b> (Nm, 0 = off) holds the engine to a calibrated torque by asking for less boost wherever it would make more: the flat "350 Nm from 1500 to 4400 rpm" plateaus makers quote are this, not the engine's own curve. <b>ANTI-LAG</b> keeps the turbo spooled (and wears the engine and turbo, see <a data-gp="wear">Wear &amp; reliability</a>).
+<b>BOOST TARGET</b> sets the gate. <b>BOOST TAPER FROM</b> and <b>BOOST AT LIMITER</b> make the ECU wind the target down toward the redline, as many factory tunes do to protect the engine where the rods are most loaded. <b>ECU TORQUE LIMIT</b> (Nm, 0 = off) holds the engine to a calibrated torque by asking for less boost wherever it would make more: the flat "350 Nm from 1500 to 4400 rpm" plateaus makers quote are this, not the engine's own curve. <b>ANTI-LAG</b> (not on a diesel, which has no spark to retard and no throttle to bypass) keeps the turbo spooled (and wears the engine and turbo, see <a data-gp="wear">Wear &amp; reliability</a>).
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -6446,6 +6446,7 @@ const INTAKE_SYS={
   efi:      {label:'EFI (SINGLE TB)', metering:1.00,idle:0,  di:true},
   itb:      {label:'EFI (ITB)',       metering:1.00,idle:180,di:true,perCyl:true}
 };
+const DIESEL_INTAKE_SYS=['efi','mech'];   // a diesel's injection pump, electronic or mechanical
 // Air filter (build 210): the factory systems, as what they restrict at the engine's peak flow. Until build 210 each was
 // a VE loss fitted in proportion to rpm (stock -4% at the redline, stacks +2%); now the restriction is the filter's
 // own pressure drop at the flow it passes (parts.js: the media by Darcy's law, the housing by its velocity head), and
@@ -10867,7 +10868,8 @@ function syncDesignEnable(){
   g('edTurboConfig').disabled=!turbo;
   // a vane ring sets its own throat, so the housing A/R is a fixed-housing choice only (build 168); a custom turboPart sets its own too
   g('edVGT').disabled=!turbo;g('edHousing').disabled=!turbo||turboCustom||g('edVGT').value==='yes';
-  g('edAntilag').disabled=!turbo;
+  if(tp.ci)g('edAntilag').value='no';
+  g('edAntilag').disabled=!turbo||tp.ci;   // anti-lag retards spark and bypasses the throttle: a diesel has neither
   if(g('edETurbo'))g('edETurbo').disabled=!turbo;
   g('edScType').disabled=intake!=='supercharger';
   // No poppet valvetrain on 2-stroke / rotary.
@@ -10888,6 +10890,9 @@ function syncDesignEnable(){
   // Fixed advance value only applies to spark-ignition in FIXED timing mode.
   g('edIgnAdv').disabled=tp.ci||g('edTiming').value!=='fixed';
   // Injector: diesel is direct-injection only; else DI needs an EFI intake.
+  // A diesel is fed by an injection pump (EFI or mechanical); carbs and throttle bodies are a spark engine's.
+  [...g('edIntakeSys').options].forEach(o=>{o.disabled=tp.ci&&!DIESEL_INTAKE_SYS.includes(o.value);});
+  if(tp.ci&&!DIESEL_INTAKE_SYS.includes(g('edIntakeSys').value))g('edIntakeSys').value='efi';
   const sys=INTAKE_SYS[g('edIntakeSys').value]||INTAKE_SYS.efi;
   if(tp.ci)g('edInjector').value='direct';
   g('edInjector').disabled=tp.ci||!sys.di;
@@ -10941,6 +10946,9 @@ function buildEngineCore(prevStoich,quiet){
   if(engine.ports||engine.ci||engine.cylinders<4||engine.cylinders%2!==0)engine.cylDeact=false;
   if(engine.ports||engine.ci)engine.vcr=false;
   if(engine.ci)engine.injector='direct';                   // diesel: direct injection
+  // A diesel's fuel goes in through an injection pump, electronic or mechanical: no carb venturi, no throttle bodies.
+  // Its turbo has no anti-lag either: that works by retarding spark and opening a throttle bypass, and it has neither.
+  if(engine.ci){if(!DIESEL_INTAKE_SYS.includes(engine.intakeSys))engine.intakeSys='efi';engine.antilag=false;}
   else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
   const fp=FUELS[engine.fuel]||FUELS.gasoline;
@@ -10979,7 +10987,7 @@ function buildEngineCore(prevStoich,quiet){
   //      taper" physics.
   // With both fixed, removing the bell takes test41 from 4.02% to 3.34%, leaves no preset peaking on
   // the limiter, and cuts the boost-threshold torque cliffs from 5 to 4. What remains fitted here:
-  //   · diesels keep it (their load runs through a throttle they should not have; see pumpingMEP),
+  //   · diesels dropped it with the four-strokes (they breathe through the same valve physics),
   //   · rotaries and two-strokes keep it (no poppet valves, so no trapping/Mach/float physics),
   //   · CAM.ampMul still scales veAmp by cam grade (+4% sport, +8% race): since build 122 only in the airflow
   //     estimates (exhaust pulse, blowdown, compressor demand), the fill table having taken over the charge.
@@ -11049,7 +11057,8 @@ function buildEngineCore(prevStoich,quiet){
   // did not matter while only the bench used it, and the car now does (vehicleMassEff).
   engine.inertia=engineInertia(engine.loadRefTq);   // provisional; re-sized on the real peak below
   engine.brakeGain=engine.loadRefTq/220;   // dyno-brake torque per rpm over the hold target
-  engine.canDFCO=(engine.intakeSys==='efi'||engine.intakeSys==='itb');   // injection can cut fuel on overrun
+  // injection can cut fuel on overrun; every diesel does, its governor pulling the rack to zero fuel
+  engine.canDFCO=engine.ci||engine.intakeSys==='efi'||engine.intakeSys==='itb';
   // Cooling: radiator core capacity, plus a fixed fan contribution to airflow
   // that keeps the engine cool at low speed (idle) where ram-air is negligible.
   engine.radCap=RAD_CAP[engine.radiator]||1.0;
@@ -11669,8 +11678,12 @@ function mappedAFR(rpm,map){
 // The mixture actually burned. A diesel's injection system will not fuel past its full-load floor
 // (smoke, turbine temperature), whatever the map or the slider asks for.
 let o2Trim=1;   // the closed loop's live trim, set only while the live bench steps (updatePhysics)
+// A FIXED diesel (mechanical pump, or EFI set to manual) has no map to lean it: its slider is the full-rack mixture,
+// and the pedal moves the rack. Fuel per stroke goes with rack travel while the unthrottled air stays, so λ rises as
+// 1/pedal (Heywood §1.5, quality governing), the same law the AUTO map applies below its 45% row.
 function curAFR(rpm,map){
-  const afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  let afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  if(engine.ci&&engine.afrMode!=='auto'&&_ciLiveLoad!=null)afr/=Math.max(0.05,_ciLiveLoad);
   return engine.ci?Math.max(afr,engine.stoichAFR*dieselLambdaFloor(rpm)):afr;
 }
 // ---- Fuel-map visualiser: a load×RPM grid of the target AFR (shown when the mixture is AUTO) ----
@@ -26772,7 +26785,9 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
   const Lmm=Math.max(30,(e.intakePart?e.intakePart.runnerL_mm:e.runnerVariable?RUNNER.long.mm:e.runnerL*1000-0.95*e.bore_mm));
   const rPx=clamp(Lmm/TRACT_MM,10,itX-x0-44),rX=itX-rPx;
   const thr=state.throttle;
-  const butterfly=(bx,r)=>{ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
+  // a diesel has no throttle on its air (mapTarget): the pedal moves the injection pump's rack, so no butterfly is drawn
+  let nBf=0;
+  const butterfly=(bx,r)=>{if(e.ci)return;nBf++;ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
     ctx.moveTo(px(bx-r*Math.cos(thr*1.4)),py(portYc-r*Math.sin(thr*1.4)));ctx.lineTo(px(bx+r*Math.cos(thr*1.4)),py(portYc+r*Math.sin(thr*1.4)));ctx.stroke();};
   vizPipe(px,py,LW,[[rX,portYc],[itX,portYc]],7,chargeCol);
   if(indiv){
@@ -26817,13 +26832,13 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
     if(shortOn){ctx.moveTo(px(sx-5),py(portYc+5));ctx.lineTo(px(sx-1),py(portYc+11));}else{ctx.moveTo(px(sx-6),py(portYc+4.5));ctx.lineTo(px(sx+6),py(portYc+4.5));}
     ctx.stroke();
   }
-  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb};   // read by test90
+  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb,butterflies:nBf};   // read by test90
   ctx.fillStyle=C.intake;ctx.font=F(6.5);
-  ctx.fillText(tr('THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
+  ctx.fillText(tr(e.ci?'PEDAL (FUEL)':'THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
   ctx.fillStyle='#89b';ctx.font=F(6);
   ctx.fillText('MAP '+m.toFixed(2)+' bar',px(52),py(portYc+20));
   ctx.fillText('IAT '+Math.round(effIAT(m,state.rpm))+'C',px(52),py(portYc+30));
-  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv?' ITB':''),px(52),py(portYc+40));
+  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv&&!e.ci?' ITB':''),px(52),py(portYc+40));
   if(sc)drawSupercharger(px,py,S,F,LW,m,portYc,crank);
 }
 // A supercharger is driven off the crank by a belt: a Roots or a twin-screw on a ~2:1 pulley turns with
