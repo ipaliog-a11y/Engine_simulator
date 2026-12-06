@@ -1,4 +1,4 @@
-// L2: Laguna Seca laps ~8% slow, measured and named (build 510).
+// L2: Laguna Seca laps ~8% slow, measured and named (build 510); L3 refines the line (build 515): now ~5-6%.
 //
 // WHY THIS EXISTS. Build 498 found the model 7-8% slow at Laguna Seca against Motor Trend's laps (secondhand copies:
 // 720S 89.78 s, 2018; 458 Italia 96.22 s, 2011). Build 510 measured where the time goes (720S, of +7.4 s):
@@ -9,6 +9,8 @@
 //   · the T1 crest (kv) 0.1 s; drag -20% nothing (T1's 45° over 400 m caps the straight at 229 km/h); power to the
 //     rating under 0.4 s;
 //   · ~4 s left that nothing in the lap lane explains (tyres on the test cars, the driver, a secondhand figure).
+// Build 515 (L3) refines the line coarse-to-fine down to the circuit's own 5 m samples, each move kept only if quicker:
+// 720S 97.15 -> 94.85 s, 458 103.73 -> 101.08 s. The caps were re-locked to that build.
 // What must hold:
 //   · each car's lap within its cap on LAGUNA_KNOWN (today's error, which may only shrink);
 //   · a car more than 1 point under its cap fails until its cap is lowered (a fix re-locks the list).
@@ -25,7 +27,7 @@ await page.waitForTimeout(300);
 const fails = [];
 
 // name prefix → [published lap (s), cap (% slow)]
-const LAGUNA_KNOWN = { 'McLaren 720S': [89.78, 8.3], 'Ferrari 458': [96.22, 7.9] };
+const LAGUNA_KNOWN = { 'McLaren 720S': [89.78, 5.7], 'Ferrari 458': [96.22, 5.1] };
 const R = await page.evaluate(names => names.map(n => {
   loadVehiclePreset(FACTORY_CARS.find(x => x.name.startsWith(n)));
   return { n, lap: simulateLap('laguna').lap };
