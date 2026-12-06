@@ -81,8 +81,9 @@ await browser.close();
 // the linear tyre at the reference load; the transient-lean gap above was this driver. Measured at L6, what is left is
 // the heat (L1): with it held, every car is within 5%, 4 m and 25 deg (MX-5 +3.1, FK8 +3.2, STI +3.6, GT3 +3.3,
 // Model 3 +2.5%). With heat: FK8 4.02 m, GT3 +8.69% 4.51 m, Model 3 +10.41% 5.11 m; the STI +6.03% (owner's ruling: cap 6.1, the heat; +3.6% with it held).
+// L7 (owner's ruling): the solver's drive out of a corner keeps the front's side force, the Model 3 reads +10.52% (cap 10.6).
 const OFF_KNOWN = { 'Honda Civic Type R (FK8, 2017)': 4.1, 'Porsche 911 GT3 (991.2, 2017)': 4.6, 'Tesla Model 3 RWD (2021)': 5.2 };   // m off: the heat
-const LAP_KNOWN = { 'Subaru Impreza WRX STI (GD, 2004)': 6.1, 'Porsche 911 GT3 (991.2, 2017)': 8.8, 'Tesla Model 3 RWD (2021)': 10.5 };   // % from the solver: the heat
+const LAP_KNOWN = { 'Subaru Impreza WRX STI (GD, 2004)': 6.1, 'Porsche 911 GT3 (991.2, 2017)': 8.8, 'Tesla Model 3 RWD (2021)': 10.6 };   // % from the solver: the heat
 const BETA_KNOWN = {};   // emptied at L6: GT3 21, Model 3 24 deg
 console.log('car                        flying lap / solver       furthest off the line   most sideways');
 for (const c of R.cars) {
