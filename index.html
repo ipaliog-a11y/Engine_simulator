@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 515</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 518</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -2449,7 +2449,7 @@ A catalyst does nothing until it is hot, about 250–300 °C, so much of a moder
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="emissionsGame">
-The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with a catalyst and an ECU has a <b>LAMBDA SENSOR</b> tile: port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
+The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with an ECU has a <b>LAMBDA SENSOR</b> tile, catalyst or not: the sensor sits ahead of the catalyst, so a decat keeps it (a carburettor or mechanical injection has none): port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
 The <b>CATALYST</b> tile on LIVE shows the brick's temperature, COLD or LIT. The WLTP cycle starts it soaked at 23 °C and reports the cold phase's and the hot phase's CO, HC and NOx in g/km.
 </div>
 </div>
@@ -11012,11 +11012,14 @@ function buildEngineCore(prevStoich,quiet){
   // (valvePumpMEP, gas-dynamics.js), so the ramp is gone.
   const catp=CAT[engine.cat]||CAT.stock;
   engine.catConv=catp.conv;engine.catRestrict=catp.restrict;
-  // The lambda sensor ahead of the catalyst (build 337): an engine with a catalyst and an ECU has one. An engine that
-  // runs lean of stoichiometric needs a wideband one: a diesel, and a direct-injection petrol (probable: stratified
-  // lean running is what DI was introduced for, and DI engines carry wideband sensors). Port injection holds lambda 1
-  // for its three-way catalyst and a switching (narrowband) sensor is enough. No catalyst, or a carburettor: none.
-  engine.lambdaSensor=engine.cat==='none'?'none':engine.ci?'wide':!engine.canAutoAFR?'none':engine.injector==='direct'?'wide':'narrow';
+  // The control lambda sensor (build 337; build 518): an engine with an ECU has one. It sits in the manifold or downpipe
+  // AHEAD of the catalyst and sets the mixture; only the downstream sensor, which monitors the catalyst, goes with it
+  // (Bosch Automotive Handbook, "Lambda closed-loop control": the upstream sensor controls, the downstream one monitors
+  // the catalyst), so taking the catalyst off leaves it. An engine that runs lean of stoichiometric needs a wideband one:
+  // a diesel, and a direct-injection petrol (probable: stratified lean running is what DI was introduced for, and DI
+  // engines carry wideband sensors). Port injection holds lambda 1 and a switching (narrowband) sensor is enough. No ECU
+  // (a carburettor, mechanical injection, a mechanical diesel pump): nothing reads a sensor, so none.
+  engine.lambdaSensor=!engine.canAutoAFR?'none':engine.ci||engine.injector==='direct'?'wide':'narrow';
   deriveFilter();   // the air filter's restriction, from its media and housing (build 210)
   deriveCarb();     // a carburettor's venturi, sized to the engine (build 244)
   engine.meteringEff=sys.metering;            // AFR precision → thermal efficiency
