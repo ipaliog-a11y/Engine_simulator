@@ -18,6 +18,26 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### The stepped driver steers on the tyre's own curve, at each tyre's real load (build 515)
+
+- L6. On a steady circle the stepped car cornered 1–13% under the lap solver; the cause was the driver, not the car
+  (with no driver, the two agree within ±2%). Its steering feed-forward assumed a linear tyre (`v²κ/(g·cc)`); it now
+  inverts the brush tyre the car runs (Pacejka ch. 3): slip x = 1−(1−u)^⅓ for a share u of the grip. And it caps at
+  each axle's peak slip at the load its wheels carry (driveTyre's own load laws), not at the reference load: the loaded
+  outer front peaks at 12–13°, not 9.3°. Steady circle now −2.9…+2.1% from the solver on five cars (was −1.4…−13%).
+  No constant added or tuned. Left out: the tyre-drag feed-forward (RCVD ch. 2), which waits for tread heat (L1).
+- test170 (lap vs solver / m off / deg): MX-5 +3.1→+3.4 / 3.4 / 21, FK8 +4.8→+5.0 / 6.6→4.0, STI +5.7→+6.0 /
+  6.3→3.5, GT3 +12.0→+8.7 / 8.3→4.5 / 32→21, Model 3 +11.3→+10.4 / 7.2→5.1 / 29→24. Lists shrink: `BETA_KNOWN`
+  emptied, `OFF_KNOWN` FK8 4.1, GT3 4.6, Model 3 5.2 (STI off), `LAP_KNOWN` GT3 8.8, Model 3 10.5. Owner's ruling:
+  the STI cap rises 5.8 → 6.1% (it reads +6.03%; tyre heat, +3.6% with heat held). The rest is heat (L1): with it held
+  every car is within 5%, 4 m and 25°.
+- The skid pad, spiral and figure-8 searches now find the true edge (`edgeSearch`): held speed is not monotone in the
+  target, so after bisecting they try 1 km/h on and keep searching if it holds. Skid pad g: Model 3 0.771→0.734, GT3
+  0.939→1.014, FK8 0.729→0.760, MX-5 0.778→0.796; spiral Model 3 0.80→0.80, MX-5 0.78→0.75; figure-8 bend Model 3
+  1.00→1.03, MX-5 0.90→0.91.
+- Fingerprint and scoreboard identical to main (the lap solver is untouched). test206: the M3 now stays within 1.8 m
+  on tech (was 4.4 m).
+
 ### Diesels: the fitted IMEP ceiling gives way to the peak-pressure limit (build 514)
 
 - E3. A diesel's IMEP was held near 24 bar by a fitted tanh ("production diesels top out at 22-24 bar BMEP"), which
