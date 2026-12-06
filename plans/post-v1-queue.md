@@ -43,5 +43,8 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
   `claude/l5-line-bandlimit` kept; L6 follows) L3's refined line ripples at 5–10 m (4–7 Hz at
   35 m/s), past a car's yaw bandwidth (~1–2 Hz). Band-limit the line's curvature at a cut-off derived from the car's own
   yaw response (natural frequency, tyre relaxation length), then retry L3 with L4's limit (`b32b7bd`).
-- [ ] **L6 · Steady cornering.** The stepped car corners ~4% under the solver on a steady circle (Model 3: 20.2 vs
-  21.0 m/s at R 54, 27.4 vs 28.5 at R 97). Drive-model lane; investigation running.
+- [x] **L6 · Steady cornering.** (build 515: the stepped driver steers on the brush tyre's curve at each axle's loaded
+  peak; steady circle within −2.9…+2.1% of the solver; test170 lists shrunk, STI cap 6.1% by the owner's ruling; skid-pad
+  searches find the true edge) The stepped car cornered ~4% under the solver on a steady circle.
+- [ ] **L3 (reopened) · Retry the line refinement after L6.** With L6's driver, L3's refined line is followable on test170
+  and fails only on heat (L1) and tech point 318 (test206). Branch `claude/l3-line-refine`.

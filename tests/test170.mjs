@@ -77,9 +77,13 @@ await browser.close();
 //     with the heat held, the GT3 laps +4.3%, 4.9 m, 19 deg, the Model 3 +3.4%, 5.9 m, 22 deg;
 //   · the lean in transients and heave (THE CAMBER), which the solver's steady law doesn't plan for: with the heat held
 //     the FK8 still strays 6.6 m and the STI 6.2 m (3.1-5.8 m with no camber loss at all).
-const OFF_KNOWN = { 'Honda Civic Type R (FK8, 2017)': 6.7, 'Subaru Impreza WRX STI (GD, 2004)': 6.4, 'Porsche 911 GT3 (991.2, 2017)': 8.4, 'Tesla Model 3 RWD (2021)': 7.3 };
-const LAP_KNOWN = { 'Subaru Impreza WRX STI (GD, 2004)': 5.8, 'Porsche 911 GT3 (991.2, 2017)': 12.1, 'Tesla Model 3 RWD (2021)': 11.4 };   // % from the solver: the heat
-const BETA_KNOWN = { 'Porsche 911 GT3 (991.2, 2017)': 33, 'Tesla Model 3 RWD (2021)': 30 };   // degrees sideways: the heat
+// Build L6 (plans/l6-investigation.md): the driver steers on the brush tyre's own curve at each axle's loaded peak, not on
+// the linear tyre at the reference load; the transient-lean gap above was this driver. Measured at L6, what is left is
+// the heat (L1): with it held, every car is within 5%, 4 m and 25 deg (MX-5 +3.1, FK8 +3.2, STI +3.6, GT3 +3.3,
+// Model 3 +2.5%). With heat: FK8 4.02 m, GT3 +8.69% 4.51 m, Model 3 +10.41% 5.11 m; the STI +6.03% (owner's ruling: cap 6.1, the heat; +3.6% with it held).
+const OFF_KNOWN = { 'Honda Civic Type R (FK8, 2017)': 4.1, 'Porsche 911 GT3 (991.2, 2017)': 4.6, 'Tesla Model 3 RWD (2021)': 5.2 };   // m off: the heat
+const LAP_KNOWN = { 'Subaru Impreza WRX STI (GD, 2004)': 6.1, 'Porsche 911 GT3 (991.2, 2017)': 8.8, 'Tesla Model 3 RWD (2021)': 10.5 };   // % from the solver: the heat
+const BETA_KNOWN = {};   // emptied at L6: GT3 21, Model 3 24 deg
 console.log('car                        flying lap / solver       furthest off the line   most sideways');
 for (const c of R.cars) {
   const e = 100 * (c.lap / c.solver - 1);

@@ -126,9 +126,8 @@ function spiralBest(car){
   let lo=0.45*g0,hi=1.05*g0;
   while(lo>1.2&&!run(lo).ok)lo*=0.82;
   if(!(lo>1.2))return null;
-  while(run(hi).ok&&hi<1.7*g0)hi*=1.08;
-  while(hi-lo>0.04){const m=(lo+hi)/2;if(run(m).ok)lo=m;else hi=m;}
-  return lo;
+  const r1=spiralGeom.rho1;   // L6: the edge in exit speed, 1 km/h on (as simulateSpiralChallenge judges it)
+  return edgeSearch(a=>run(a).ok,lo,hi,1.08,1.7*g0,0.04,a=>Math.pow(Math.sqrt(a*r1)+1/3.6,2)/r1);
 }
 function simulateSpiralChallenge(){
   const pt=powertrain();if(!pt.ready()||!vehicle.mass)return null;
@@ -148,9 +147,7 @@ function fig8Best(car){
   let lo=0.5*v0,hi=1.05*v0;
   while(lo>3&&!run(lo).ok)lo*=0.82;
   if(!(lo>3))return null;
-  while(run(hi).ok&&hi<50)hi*=1.08;
-  while(hi-lo>0.06){const m=(lo+hi)/2;if(run(m).ok)lo=m;else hi=m;}
-  return lo;
+  return edgeSearch(v=>run(v).ok,lo,hi,1.08,50,0.06,v=>v+1/3.6);
 }
 function simulateFig8Challenge(){
   const pt=powertrain();if(!pt.ready()||!vehicle.mass)return null;
