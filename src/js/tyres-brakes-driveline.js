@@ -648,9 +648,11 @@ function corneringDrag(m,ay,N){const n=Math.max(1,N);return m*m*ay*ay/(n*(vehicl
 // Build 500 (Q3): the inside tyre too, as the stepped car has it (driveTyre): the roll leans it the same way, which
 // against the turn is its static camber reversed plus the roll, so a negative static camber costs it twice. Each is
 // floored at 0.7, as driveTyre is.
-function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+if(!globalThis.L8)globalThis.L8={cam:1,steer:1,diff:1};
+function rgL8(){return (globalThis.L8&&L8.cam&&vehicle.rollGradFull)||vehicle.rollGrad;}
+function latCamberF(ay,camber,recov){return Math.max(0.7,1-CAMBER_LOSS*Math.abs(camber+rgL8()*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 function latCamberIn(ay,camber,recov){if(Math.abs(ay)<0.01)return latCamberF(ay,camber,recov);   // no turn, no inside: both at their static lean, as driveTyre has a wheel with no slip angle
-  return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+vehicle.rollGrad*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
+  return Math.max(0.7,1-CAMBER_LOSS*Math.abs(-camber+rgL8()*Math.abs(ay)/G*(1-recov)-CAMBER_BEST));}
 // one axle's two tyres at normal load Nax with lateral transfer d across them (N)
 // sg: the tyres' load swing on the road (N, build 216): each tyre keeps roadGrip of its force, the lightly loaded inside one
 // the least of it.
@@ -676,9 +678,20 @@ function latBalance(N,ay,dn,ax,v,q){
   if(q&&q.kw){const Mk=(vehicle.warpK||0)*q.kw+(vehicle.warpC||0)*(q.kws||0)*(v||0);kF=-q.turn*Mk/Math.max(0.8,tF);kR=q.turn*Mk/Math.max(0.8,tR);}
   const capF=axleLatCap(Nf,M*lt/Math.max(0.8,tF)+kF,vehicle.FzRefF,roadSigma('F',v),[latCamberF(ay,cF,rF),latCamberIn(ay,cF,rF)]),
         capR=axleLatCap(Nr,M*(1-lt)/Math.max(0.8,tR)+kR,vehicle.FzRef,roadSigma('R',v),[latCamberF(ay,cR,rR),latCamberIn(ay,cR,rR)]);
-  // the lateral acceleration each axle alone would allow, as a share of N
-  const muF=capF/Math.max(1,fWt*N),muR=capR/Math.max(1,(1-fWt)*N);
-  return {mu:Math.min(muF,muR),muF,muR,capF,capR,Nf,Nr};
+  const L8T=globalThis.L8;let cF2=capF,cR2=capR;
+  if(L8T&&(L8T.steer||L8T.diff)&&v>1&&Math.abs(ay)>0.1){
+    const L=vehicle.wb,k=Math.abs(ay)/(v*v),cc=vehicle.tyreCC||tyreCC(vehicle.tireType);let M=0,cs=1;
+    if(L8T.steer){const dF=M*0+ (M*lt),o=clamp(Nf/2+M*0+(m*Math.abs(ay)*vehicle.cg)*lt/Math.max(0.8,tF),0,Nf),inr=Nf-o;
+      const tpF=3*tyreMu(o,vehicle.FzRefF)/(cc*tyreCCLoad(o/vehicle.FzRefF)),oR=clamp(Nr/2+(m*Math.abs(ay)*vehicle.cg)*(1-lt)/Math.max(0.8,tR),0,Nr);
+      const tpR=3*tyreMu(oR,vehicle.FzRef)/(cc*tyreCCLoad(oR/vehicle.FzRef)),uR=clamp(m*Math.abs(ay)*(1-fWt)/Math.max(1,capR),0,1);
+      const d=L*k+Math.atan(tpF)-Math.atan(tpR*(1-Math.cbrt(1-uR)));cs=Math.cos(d);
+      const Fo=latCamberF(ay,cF,rF)*tyreMu(o,vehicle.FzRefF)*o,Fi=latCamberIn(ay,cF,rF)*(inr>0?tyreMu(inr,vehicle.FzRefF)*inr:0);
+      M+=(Fo-Fi)*Math.sin(d)*tF/2;}
+    if(L8T.diff&&vehicle.drive!=='fwd'){const D=diffCoupling(vehicle.df,vehicle.body&&vehicle.body.name),r=vehicle.rTire;
+      if(D.type==='visc')M+=D.c*(v*k*tR/r)*tR/r;}
+    cF2=capF*cs-M/L;cR2=capR+M/L;}
+  const muF=cF2/Math.max(1,fWt*N),muR=cR2/Math.max(1,(1-fWt)*N);
+  return {mu:Math.min(muF,muR),muF,muR,capF:cF2,capR:cR2,Nf,Nr};
 }
 function latMuEff(N,ay,dn){return latBalance(N,ay,dn).mu;}
 // Gearbox type. Four things separate them:

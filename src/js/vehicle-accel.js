@@ -160,6 +160,9 @@ function buildVehicle(){
    vehicle.roughF=cF.F;vehicle.roughR=cR.F;vehicle.rideF=cF.A;vehicle.rideR=cR.A;
    vehicle.zetaF=qF.cs/(2*Math.sqrt(qF.ks*qF.ms));vehicle.zetaR=qR.cs/(2*Math.sqrt(qR.ks*qR.ms));
    vehicle.hopHz=Math.sqrt((qF.kt+qF.ks)/qF.mu)/(2*Math.PI);
+   {const tF=vehicle.trackF||vehicle.track,tR=vehicle.trackR||vehicle.track,fw=vehicle.fWt,zF=vehicle.rcF||0,zR=vehicle.rcR||0,arm=Math.max(0,vehicle.cg-(fw*zF+(1-fw)*zR));
+    const KF0=vehicle.rollK*vehicle.rollKF,KR0=vehicle.rollK*(1-vehicle.rollKF),TF=qF.kt*tF*tF/2,TR=qR.kt*tR*tR/2,c1=1/(1/KF0+1/TF),c2=1/(1/KR0+1/TR);
+    vehicle.rollGradFull=vehicle.mass*(arm+c1*fw*zF/TF+c2*(1-fw)*zR/TR)/(c1+c2)*G*180/Math.PI;}
    // Axle bump travel & static aero load to reach bump stops (2*ks*bump per axle, Milliken & Milliken RCVD ch. 16)
    const bF=(SUSP_GEO[vehicle.suspFront]||{}).bump||0.08,bR=(SUSP_GEO[vehicle.suspRear]||{}).bump||0.08;
    vehicle.bumpF=bF;vehicle.bumpR=bR;vehicle.aeroBumpCapF=2*qF.ks*bF;vehicle.aeroBumpCapR=2*qR.ks*bR;
