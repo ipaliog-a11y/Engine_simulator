@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### The ECU's HOLD CELL and REPRODUCE FREEZE FRAME land on their cell (build 518)
+### The ECU's HOLD CELL and REPRODUCE FREEZE FRAME land on their cell (build 237)
 
 - Both buttons set the pedal to MAP / mapMax, which ignored the throttle law (the plate against the engine's draw,
   which grows with rpm) and, on a diesel, that the fuel-map rows are load, the pedal itself. A diesel's full-load cell
@@ -28,6 +28,21 @@ they are accurate about *what* shipped but not about the day it shipped.
   Settled rows on an NA, a turbo petrol and a diesel are within 0.04 of the held row (test309). Physics unchanged.
 - Left open: the brake holds a little above its target rpm (target + torque / brakeGain), so the column sits 0.03–0.2
   high.
+
+### Diesels breathe like diesels (build 517)
+
+- **The pedal works on a fixed-mixture diesel.** On a mechanical pump (or EFI set to manual) the AFR slider was run at
+  any pedal: the 2.0 Turbo Diesel I4 on MECH INJECTION made the same ~325 Nm at 2500 rpm at 10% and 100% pedal. The
+  slider is now the full-rack mixture and the pedal moves the rack: fuel per stroke goes with rack travel at unchanged
+  air, so λ = slider / pedal (Heywood §1.5, the same law the AUTO map uses below its 45% row), still floored by the
+  smoke limit. Now −10, 65, 203, 361 Nm at 10/30/60/100% (at full boost); full pedal is unchanged.
+- **Only EFI or a mechanical pump on a diesel.** Carbs, sidedrafts and ITBs are disabled in the form for a diesel and
+  coerced to EFI at build, so a save cannot load a carb diesel (it lost 42 hp to a venturi it would never have).
+- **Every diesel cuts fuel on overrun** (the governor pulls the rack), mech pump included: no carb-style overrun crackle.
+- **No anti-lag on a diesel** (no spark to retard, no throttle to bypass): disabled in the form, off at build.
+- **The engine view draws no throttle butterfly on a diesel**, and labels the pedal PEDAL (FUEL).
+- Left open: a mech-pump diesel is still built with port injection (`!sys.di` sets `injector='port'` after the diesel's
+  'direct'); it should stay direct. Not changed here, as it moves a mech diesel's numbers.
 
 ### The lap solver drives out of a corner only as hard as the front tyres allow (build 516)
 

@@ -312,7 +312,9 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
   const Lmm=Math.max(30,(e.intakePart?e.intakePart.runnerL_mm:e.runnerVariable?RUNNER.long.mm:e.runnerL*1000-0.95*e.bore_mm));
   const rPx=clamp(Lmm/TRACT_MM,10,itX-x0-44),rX=itX-rPx;
   const thr=state.throttle;
-  const butterfly=(bx,r)=>{ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
+  // a diesel has no throttle on its air (mapTarget): the pedal moves the injection pump's rack, so no butterfly is drawn
+  let nBf=0;
+  const butterfly=(bx,r)=>{if(e.ci)return;nBf++;ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
     ctx.moveTo(px(bx-r*Math.cos(thr*1.4)),py(portYc-r*Math.sin(thr*1.4)));ctx.lineTo(px(bx+r*Math.cos(thr*1.4)),py(portYc+r*Math.sin(thr*1.4)));ctx.stroke();};
   vizPipe(px,py,LW,[[rX,portYc],[itX,portYc]],7,chargeCol);
   if(indiv){
@@ -357,13 +359,13 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
     if(shortOn){ctx.moveTo(px(sx-5),py(portYc+5));ctx.lineTo(px(sx-1),py(portYc+11));}else{ctx.moveTo(px(sx-6),py(portYc+4.5));ctx.lineTo(px(sx+6),py(portYc+4.5));}
     ctx.stroke();
   }
-  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb};   // read by test90
+  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb,butterflies:nBf};   // read by test90
   ctx.fillStyle=C.intake;ctx.font=F(6.5);
-  ctx.fillText(tr('THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
+  ctx.fillText(tr(e.ci?'PEDAL (FUEL)':'THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
   ctx.fillStyle='#89b';ctx.font=F(6);
   ctx.fillText('MAP '+m.toFixed(2)+' bar',px(52),py(portYc+20));
   ctx.fillText('IAT '+Math.round(effIAT(m,state.rpm))+'C',px(52),py(portYc+30));
-  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv?' ITB':''),px(52),py(portYc+40));
+  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv&&!e.ci?' ITB':''),px(52),py(portYc+40));
   if(sc)drawSupercharger(px,py,S,F,LW,m,portYc,crank);
 }
 // A supercharger is driven off the crank by a belt: a Roots or a twin-screw on a ~2:1 pulley turns with
