@@ -43,12 +43,35 @@ function ecuNudge(steps){
   else if(ecu.map==='spark')adjustSkCell(steps);
   else adjustVeCell(steps);
 }
+// The pedal that holds a manifold pressure at an rpm in steady state, for HOLD CELL and REPRODUCE FREEZE FRAME. A
+// spark engine's rows are MAP, so this inverts mapTarget's throttle law, with the boost the live loop settles to at that
+// pedal (stepBoost: boostAvail, or the turbo shaft run to rest by advanceShaft), by bisection: MAP rises with pedal.
+// Floor 0.03: below it overrunFuelCut stops the burning, so no fired cell is held there. A diesel's rows are load, the
+// pedal itself (fmRowOf reads _ciLiveLoad = throttle), so its callers set that directly.
+function ecuSteadyBoost(rpm,thr){
+  if(engine.intake!=='turbo'||!engine.shaftJ)return boostAvail(rpm);
+  if(state.turboBlown)return 0;
+  let E=state.shaftE||0,b=state.boostActual||0;
+  for(let i=0;i<60;i++){const r=advanceShaft(E,rpm,b,thr,0.1);E=r.shaftE;b=r.boost;}   // 6 s at the live step
+  return b;
+}
+function ecuMapAtThr(rpm,thr){
+  const Pup=upstreamAtm(ecuSteadyBoost(rpm,thr)),tArea=IDLE_AIR+(1-IDLE_AIR)*Math.pow(thr,1.2);
+  return clamp(Pup*tArea/(tArea+THR_K*(rpm/1000)*(1-tArea)),0.12,Pup);
+}
+function ecuThrottleFor(rpm,map){
+  let lo=0.03,hi=1;
+  if(ecuMapAtThr(rpm,hi)<=map)return hi;
+  if(ecuMapAtThr(rpm,lo)>=map)return lo;
+  for(let i=0;i<20;i++){const m=0.5*(lo+hi);if(ecuMapAtThr(rpm,m)<map)lo=m;else hi=m;}
+  return 0.5*(lo+hi);
+}
 function ecuHold(){
   const sel=ecuSel();
   if(!sel||!engine){flash(tr('Tap a cell to select'));return;}
   const rpm=fmRpmAt(sel.c),aim=Math.min(rpm,0.99*engine.redline);
   state.load=loadForRpm(aim);
-  state.throttle=clamp(fmMapAtRC(sel.r,sel.c)/Math.max(0.4,engine.mapMax||1),0.08,1);
+  state.throttle=engine.ci?fmLoadAt(sel.r):ecuThrottleFor(aim,fmMapAt(sel.r));
   if(typeof syncSliders==='function')syncSliders();
   if(vizMode!=='engine')setTab('engine');
   flash(tr('HOLD CELL')+' • '+Math.round(rpm)+' rpm');
@@ -210,10 +233,11 @@ function ecuRenderDiag(){
 }
 function ecuReproduce(k){
   const f=obd.codes[k]&&obd.codes[k].ff;if(!f||!engine)return;
-  state.load=loadForRpm(Math.min(f.rpm,0.99*engine.redline));
+  const aim=Math.min(f.rpm,0.99*engine.redline);
+  state.load=loadForRpm(aim);
   state.coolant=f.coolant;
   if(engine.afrMode!=='auto')state.afr=f.lam*(engine.stoichAFR||14.7);
-  state.throttle=clamp((f.map||1)/Math.max(0.4,engine.mapMax||1),0.08,1);
+  state.throttle=engine.ci?(f.thr!=null?f.thr:clamp((f.map||1)/wotMapAt(aim),0,1)):ecuThrottleFor(aim,f.map||1);
   if(typeof syncSliders==='function')syncSliders();
   if(vizMode!=='engine'&&vizMode!=='dyno')setTab('engine');
   flash(tr('FREEZE FRAME')+' • '+k);
