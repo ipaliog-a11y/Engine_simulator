@@ -681,15 +681,19 @@ function diffYawMoment(k,v,Nf,Nr,Mroll,lt,tF,tR,Td){
   let D=DIFF_COUPLE.get(df);if(!D||D.name!==(vehicle.body&&vehicle.body.name)){D=diffCoupling(df,vehicle.body&&vehicle.body.name);D.name=vehicle.body&&vehicle.body.name;
     const cc=vehicle.drive==='awd'?centreCoupling(vehicle):null;D.fS=cc&&cc.f!=null?cc.f:0.5;DIFF_COUPLE.set(df,D);}
   const r=vehicle.rTire,dr=vehicle.drive,fS=dr==='fwd'?1:dr==='awd'?D.fS:0;
-  let M=0;
+  let M=0;DIFF_LOSS[0]=DIFF_LOSS[1]=0;
   for(const [f,sh] of [[1,fS],[0,1-fS]]){if(!(sh>0))continue;
     const t=f?tF:tR,Nax=f?Nf:Nr,d=Mroll*(f?lt:1-lt)/Math.max(0.8,t),o=clamp(Nax/2+d,0,Nax),i=Nax-o,ref=f?vehicle.FzRefF:vehicle.FzRef;
     const Co=3*tyreMuX(o,ref)*o/TYRE_SLIP_OPT,Ci=i>0?3*tyreMuX(i,ref)*i/TYRE_SLIP_OPT:0,stick=(Co+Ci>0?2*Co*Ci/(Co+Ci):0)*t*k*r/2;
     const T=sh*Td;const x=D.type==='visc'&&stick>0?2*D.c*v/(r*r*(2*Co*Ci/(Co+Ci))):0;
     let Tc=D.type==='spool'?stick:D.type==='visc'?stick*x/(1+x):D.pre+(T<0?D.Lc:D.L)*Math.abs(T);
-    M+=Math.min(Tc,stick)*t/r;}
+    const Tu=Math.min(Tc,stick),fx=Tu/r;M+=Tu*t/r;
+    // the split's own share of each tyre's grip (the friction ellipse, tyreMuX): the side force each can still make
+    const lo=w=>w>0?tyreMu(w,ref)*w*(1-Math.sqrt(Math.max(0,1-Math.min(1,fx/(tyreMuX(w,ref)*w))**2))):0;
+    if(f)DIFF_LOSS[0]+=lo(o)+lo(i);else DIFF_LOSS[1]+=lo(o)+lo(i);}
   return M;
 }
+const DIFF_LOSS=[0,0];
 function latBalance(N,ay,dn,ax,v,q,Td){
   const m=vehicle.mass,fWt=vehicle.fWt||0.55,aF=vehicle.aeroBal!=null?vehicle.aeroBal:0.5,lt=vehicle.lltdF!=null?vehicle.lltdF:fWt;
   const tr=ax||0;   // longitudinal load transfer onto the front (N): braking +, accelerating -
@@ -711,8 +715,8 @@ function latBalance(N,ay,dn,ax,v,q,Td){
       const d=L*k+Math.atan(tpF)-Math.atan(tpR*(1-Math.cbrt(1-uR)));cs=Math.cos(d);
       const Fo=latCamberF(ay,cF,rF)*tyreMu(o,vehicle.FzRefF)*o,Fi=latCamberIn(ay,cF,rF)*(inr>0?tyreMu(inr,vehicle.FzRefF)*inr:0);
       M+=(Fo-Fi)*Math.sin(d)*tF/2;}
-    if(L8T.diff)M+=diffYawMoment(k,v,Nf,Nr,Math.abs(ay)*m*vehicle.cg,lt,tF,tR,Td||0);
-    cF2=capF*cs-M/L;cR2=capR+M/L;}
+    let lF=0,lR=0;if(L8T.diff){M+=diffYawMoment(k,v,Nf,Nr,Math.abs(ay)*m*vehicle.cg,lt,tF,tR,Td||0);lF=DIFF_LOSS[0];lR=DIFF_LOSS[1];}
+    cF2=(capF-lF)*cs-M/L;cR2=capR-lR+M/L;}
   const muF=cF2/Math.max(1,fWt*N),muR=cR2/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF:cF2,capR:cR2,Nf,Nr};
 }
