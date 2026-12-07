@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 516</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 517</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -18434,8 +18434,18 @@ function simulateLapCore(key,opts){
     // aAcc may be NEGATIVE — a climb steep enough, or drag at terminal speed, genuinely slows the
     // car. Clamping it at zero (as this did) let the car hold speed up any gradient, which is why
     // a 43% climb used to cost nothing. Floored at 1 m/s so the profile can't collapse to zero.
-    const aAcc=Math.min(aPow,aGrip);
-    return {cap:Math.sqrt(Math.max(1,vi*vi+2*aAcc*q.ds3)),kind:aPow<aGrip?'power':'traction',u};
+    let aAcc=Math.min(aPow,aGrip),kind=aPow<aGrip?'power':'traction';
+    // L7: the front axle under the drive's load transfer. Driving off takes m a h/L off the front (as braking puts it
+    // on, axles above), while the front must still make the side force for the mass it carries, m ay b/L (RCVD ch. 5,
+    // steady yaw). Until L7 the drive was found at the front's static load, so out of a slow corner the solver planned
+    // ~4% more front side force than its tyres have and the stepped car ran wide under power. The drive is capped at
+    // the largest a whose transfer leaves the front its side force (capF rises with its load: found by halving).
+    if(aAcc>0&&aLat>0.1){
+      const need=m*aLat*vehicle.fWt,capAt=a=>latBalance(N,aLat,dn,-m*a*hL,vi,q).capF*dCorner*espGripF;
+      if(capAt(aAcc)<need){let lo=0,hi=aAcc;if(capAt(0)<need)hi=0;else for(let k=0;k<10;k++){const c=(lo+hi)/2;if(capAt(c)>=need)lo=c;else hi=c;}
+        aAcc=lo;kind='corner';}
+    }
+    return {cap:Math.sqrt(Math.max(1,vi*vi+2*aAcc*q.ds3)),kind,u};
   }
   // The G-G diagram (build 200): the car's limits at one point of road, from the lap's own solvers and nothing else (the
   // cornering ceiling, the braking with the cornering it is doing, the drive out). Returned before the lap is solved.
