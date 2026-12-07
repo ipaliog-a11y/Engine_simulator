@@ -53,6 +53,13 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
   grip under its load transfer; laps −0.13…+0.91%; L3 still not followable; L8 follows) On L3's line the stepped M3 holds −11 to −12° front slip (rear −5°)
   from tech's apex 303 to 320, under plan and under throttle. Measure whether the solver's corner limit takes the front
   axle's grip under the rearward load transfer of the drive force; derive it if not, then retry L3 (`claude/l3-retry`).
-- [ ] **L8 · The stepped car's front grip on exit against the solver's.** With L7, L3's line still loses the M3 at tech
-  319: the solver plans ~20.6 m/s through 304–309 with the front at its grip, while the stepped car runs 0.7–1.3 m/s
-  under that with its front at the steering clamp. Find which front-grip term the two models disagree on.
+- [x] **L8 · The stepped car's front grip on exit against the solver's.** (closed as a named gap, owner's ruling, after
+  build 520: three terms the solver leaves out found and derived, but they don't make L3's line followable and the
+  clutch pack's linear yaw moment spins the GT3; branch `claude/l8-front-terms`; L9 follows) With L7, L3's line still
+  loses the M3 at tech 319: the solver plans ~20.6 m/s through 304–309 with the front at its grip, while the stepped
+  car runs 0.7–1.3 m/s under that with its front at the steering clamp.
+- [ ] **L9 · The driven axle's diff in the solver, by each wheel's grip.** A coupled diff's yaw moment changes sign
+  with the tyres: kinematic (understeer) while both driven wheels grip, towards the outside wheel (oversteer) once
+  the inside one is at its traction limit. Solve each driven wheel's force with its own grip ellipse (preload + lock ×
+  input torque for a clutch pack, c·dw for a viscous one, held together for a spool) inside test35's time budget,
+  then retry L8's terms (`claude/l8-front-terms`) and L3.
