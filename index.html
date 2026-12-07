@@ -896,7 +896,7 @@ body.guided-open{overflow:hidden}
 </div>
 <div class="container">
 <header>
-<h1>PIXEL POWERTRAIN v1.0 build 519</h1>
+<h1>PIXEL POWERTRAIN v1.0 build 520</h1>
 <div class="subtitle" id="subtitle">ENGINE DESIGNER • BUILD IT, THEN DRIVE IT</div>
 </header>
 <div class="build-strip" id="buildStrip">
@@ -1062,6 +1062,7 @@ body.guided-open{overflow:hidden}
 <div class="field"><label for="edSilencer">SILENCER</label><select id="edSilencer"><option value="">AS THE HEADER</option><option value="baffled">BAFFLED (QUIET)</option><option value="chambered">CHAMBERED</option><option value="absorptive">STRAIGHT-THROUGH</option><option value="straight">NONE (STRAIGHT PIPE)</option></select></div>
 <div class="field"><label for="edCat">CATALYTIC CONV.</label><select id="edCat"><option value="none">NONE (DECAT)</option><option value="sport">SPORT CAT</option><option value="stock">STOCK CAT</option></select></div>
 <div class="field"><label for="edPartFilter">PARTICULATE FILTER</label><select id="edPartFilter"><option value="no">NONE</option><option value="yes">DPF / GPF</option></select></div>
+<div class="field"><label for="edScr">NOx SCR (DIESEL)</label><select id="edScr"><option value="no">NONE</option><option value="yes">UREA SCR (ADBLUE)</option></select></div>
 </div></section>
 <section class="evd-card" id="icdCard-fuel" data-card="fuel"><div class="evd-fields">
 <div class="field"><label for="edFuel">FUEL TYPE</label><select id="edFuel"><option value="gasoline">PUMP GAS</option><option value="race">RACE GAS</option><option value="e85">E85</option><option value="methanol">METHANOL</option><option value="diesel">DIESEL</option></select></div>
@@ -2449,14 +2450,15 @@ A catalyst does nothing until it is hot, about 250–300 °C, so much of a moder
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="emissionsGame">
-The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with an ECU has a <b>LAMBDA SENSOR</b> tile, catalyst or not: the sensor sits ahead of the catalyst, so a decat keeps it (a carburettor or mechanical injection has none): port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
+The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. On a diesel it is an <b>oxidation catalyst</b> (DOC): it cleans CO and HC and about a quarter of the PM, but not NOx. A diesel can add <b>NOx SCR</b> (urea, AdBlue), which removes ~90% of the NOx once hot; the <b>ADBLUE</b> tile on LIVE shows what it doses, in L/h, and the WLTP cycle reports L per 1000 km. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with an ECU has a <b>LAMBDA SENSOR</b> tile, catalyst or not: the sensor sits ahead of the catalyst, so a decat keeps it (a carburettor or mechanical injection has none): port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
 The <b>CATALYST</b> tile on LIVE shows the brick's temperature, COLD or LIT. The WLTP cycle starts it soaked at 23 °C and reports the cold phase's and the hot phase's CO, HC and NOx in g/km.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
 <div class="guide-body" data-gk="emissionsPhys">
 Major species (CO₂, H₂O, O₂, N₂, and rich CO/H₂) come from the fuel's C/H/O atoms and λ (water-gas shift on the rich side). HC, residual lean CO, NOx and diesel PM keep mixture and temperature trends, scaled to g/s by the live fuel mass. The catalyst's oxidation of CO and HC needs spare oxygen (works stoich to lean) and its reduction of NOx needs none (stoich to rich), so its conversion falls off on both sides of λ = 1; oxidised CO/HC add to CO₂. Its ceria stores oxygen when the gas is lean and gives it back when rich, in five slices along the brick, so the narrowband loop's swing costs little. The sensors are Bosch's: the LSF 4.2's switching times and the LSU 4.9's pump-current table and heater ramp.<br>
-The brick (cordierite, about 950 J/(kg·K) and 0.5 kg per litre) is heated by the exhaust's temperature and flow and cools toward the air. Conversion rises smoothly through light-off, half at T<sub>50</sub> = 275 °C, to its hot value.
+The brick (cordierite, about 950 J/(kg·K) and 0.5 kg per litre) is heated by the exhaust's temperature and flow and cools toward the air. Conversion rises smoothly through light-off, half at T<sub>50</sub> = 275 °C, to its hot value.<br>
+A diesel's exhaust carries ~10% O₂, so its oxidation catalyst cannot reduce NOx, and of the PM it burns only the soluble organic share, ~25% (Majewski &amp; Khair, 2006); the soot is the DPF's. SCR reduces NO with ammonia, 4NO + 4NH₃ + O₂ → 4N₂ + 6H₂O, and each urea gives two NH₃, so it uses 3.08 g of AdBlue (32.5% urea, ISO 22241) per gram of NO it removes. It converts 90% hot, half at 225 °C, and does not dose below 200 °C, where urea leaves deposits.
 </div>
 <div class="guide-limit" data-gk="emissionsLimit">
 Limit: no Zeldovich NOx mechanism, an oxygen store whose capacity is estimated (not measured), a closed loop only on the live bench (not in the dyno, laps or drive cycles).
@@ -4195,6 +4197,7 @@ Most other tests check behaviour that is true of real cars: a bigger turbo spool
 <div class="stat" id="statOilP" style="display:none" title="Oil gallery pressure"><span class="label">OIL PRESSURE</span><div class="value">—</div><span class="unit">bar</span></div>
 <div class="stat" id="statTurbo" style="display:none" title="Turbocharger cartridge health"><span class="label">TURBO</span><div class="value">100</div><span class="unit">%</span></div>
 <div class="stat" id="statPF" style="display:none" title="Particulate filter soot load and regeneration status"><span class="label">DPF / GPF</span><div class="value">0.0</div><span class="unit">g</span></div>
+<div class="stat" id="statDEF" style="display:none" title="AdBlue (urea) the SCR is dosing"><span class="label">ADBLUE</span><div class="value">0.00</div><span class="unit">L/h</span></div>
 <div class="stat" id="statBlowby" style="display:none" title="Ring blow-by flow, crankcase pressure and oil consumption"><span class="label">BLOW-BY</span><div class="value">0.0</div><span class="unit">L/min</span></div>
 </div>
 <div id="liveEmRows">
@@ -6481,7 +6484,7 @@ const RING_SPEC={
 const DEFAULT_ENGINE={
   type:'petrol4',
   cylinders:4,bore_mm:81,stroke_mm:78,compression:12.5,layout:'inline',redline:7200,
-  intake:'na',boost_bar:0,intercooler:'large',turboSize:'medium',compExd_mm:0,taperRpm:0,taperPct:100,tqLimit:0,govRpm:0,turboConfig:'single',housing:'stock',vgt:false,scType:'roots',antilag:false,eTurbo:'none',nitrous:'none',waterMeth:'none',exhaust:'sport',cat:'stock',partFilter:false,
+  intake:'na',boost_bar:0,intercooler:'large',turboSize:'medium',compExd_mm:0,taperRpm:0,taperPct:100,tqLimit:0,govRpm:0,turboConfig:'single',housing:'stock',vgt:false,scType:'roots',antilag:false,eTurbo:'none',nitrous:'none',waterMeth:'none',exhaust:'sport',cat:'stock',partFilter:false,scr:false,
   intakeSys:'efi',airFilter:'perf',
   cam:'stock',vvt:true,cylDeact:false,vcr:false,balShaft:false,drySump:false,rings:'stock',crankDamper:'stock',valves:4,valveMat:'steel',valveSpring:'stock',runner:'medium',
   fuel:'gasoline',octane:95,injector:'direct',railPress:'stock',pilotSplit:false,glowPlugs:false,ignitionAdv:22,ignitionType:'coil',timingMode:'auto',afrMode:'auto',
@@ -6627,16 +6630,20 @@ const PRESETS=[
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:9.0,redline:8000,intake:'turbo',boost_bar:0.7,turboSize:'small',turboConfig:'sequential',injector:'port',octane:98,intercooler:'small',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
   {cat:'Rotary',name:'Mazda 13B-MSP Renesis (RX-8)',real:{hp:232,hpRpm:8200,tq:211,tqRpm:5500},
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:10.0,redline:9000,injector:'port',octane:98,exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
-  {cat:'Diesel',name:'VW EA288 2.0 TDI (Golf 150)',real:{hp:148,hpRpm:3500,tq:320,tqRpm:1750},unsure:['runner'],
+  // scr off (build 520): the Mk7 Golf met Euro 5/6 in Europe with a NOx storage catalyst, not modelled; US 2015 cars had urea SCR (probable).
+  {cat:'Diesel',name:'VW EA288 2.0 TDI (Golf 150)',real:{hp:148,hpRpm:3500,tq:320,tqRpm:1750},unsure:['scr','runner'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:4,bore_mm:81.0,stroke_mm:95.5,compression:16.2,redline:4800,intake:'turbo',boost_bar:1.3,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:44,tqLimit:320,govRpm:4000}},
   // compExd_mm 60 (build 499): Garrett GTB2260VK (777853 family) on the N57D30; rebuilders' OE-pattern wheels list 44.5 / 60.4 mm (probable: parts listings, not a BMW or Garrett sheet).
-  {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['boost_bar','runner','compExd_mm'],
+  // scr off (build 520): the European F30 330d met Euro 6 with a NOx storage catalyst, not modelled; US diesels used urea SCR (probable).
+  {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['scr','boost_bar','runner','compExd_mm'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:84.0,stroke_mm:90.0,compression:16.5,redline:5000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:54,tqLimit:560,govRpm:4000}},
   // GM: rated 2800 rpm, maximum powered speed 3450 (the governed maximum; it was 3800 here, unsure)
+  // scr (build 520): the L5P runs DOC + urea SCR (DEF) + DPF, as every Duramax since the 2011 LML (GM Duramax L5P release, 2016).
   {cat:'Diesel',name:'GM Duramax L5P 6.6 (Silverado HD)',real:{hp:445,hpRpm:2800,tq:1234,tqRpm:1600},unsure:['boost_bar','runner'],
-   engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:103.0,stroke_mm:99.0,compression:16.0,redline:3450,intake:'turbo',boost_bar:1.9,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:51,govRpm:2800}},
+   engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:103.0,stroke_mm:99.0,compression:16.0,redline:3450,intake:'turbo',boost_bar:1.9,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:51,govRpm:2800,scr:true}},
+  // scr (build 520): the Ram HD 6.7 carries DOC, DPF and urea SCR with DEF since the 2013 model year (Ram Trucks, 2012 release).
   {cat:'Diesel',name:'Cummins 6.7 (Ram HD 2019 HO)',real:{hp:400,hpRpm:2800,tq:1356,tqRpm:1800},unsure:['redline','runner'],   // compression and boost: the 2019 Stellantis press kit (build 199)
-   engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:107.0,stroke_mm:124.0,compression:16.2,redline:3500,intake:'turbo',boost_bar:2.28,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',govRpm:2800,taperRpm:2000,taperPct:38}},
+   engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:107.0,stroke_mm:124.0,compression:16.2,redline:3500,intake:'turbo',boost_bar:2.28,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',govRpm:2800,taperRpm:2000,taperPct:38,scr:true}},
   {cat:'Two-Stroke',name:'Yamaha RD350LC (2-stroke twin)',real:{hp:46,hpRpm:8500,tq:40,tqRpm:8000},unsure:['silencer','compression','redline'],
    engine:{type:'twostroke',cylinders:2,bore_mm:64.0,stroke_mm:54.0,compression:7,redline:9500,intakeSys:'carb2',octane:95,exhaust:'race',silencer:'absorptive',airFilter:'stock'}},  // Batch 1 (build 199): the engines of the 50 cars researched in research/vehicles-batch-1 (README there), each by its
   // maker's figures with what is estimated in unsure. real.gross marks a 1960s SAE gross rating, which no net model meets.
@@ -6646,7 +6653,8 @@ const PRESETS=[
   {cat:'Performance SUV',name:'Chrysler 6.4 Hemi (Grand Cherokee SRT)',real:{hp:470,hpRpm:6000,tq:630,tqRpm:4300},unsure:['stroke_mm'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.9,stroke_mm:94.6,compression:10.9,redline:6400,vvt:true,cam:'sport',injector:'port',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
   // compExd_mm 48 (build 499): IHI VB22/VB23 (RHV4 cartridge) pair, 37.2 / 48.0 mm compressor wheel per a VB23 parts listing (probable).
   // tqLimit 650 (build 499): Toyota quoted 650 Nm as a plateau, 1600-2800 rpm (GoAuto, 2007-09-21); spec aggregators give 1600-2600 (probable).
-  {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['boost_bar','redline','vgt','compExd_mm','tqLimit'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',compExd_mm:48,turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:650,taperRpm:1600,taperPct:20}},
+  // scr off (build 520): the 2015 VX (Australia/Gulf spec) has DOC + DPF and no AdBlue system (probable).
+  {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['scr','boost_bar','redline','vgt','compExd_mm','tqLimit'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',compExd_mm:48,turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:650,taperRpm:1600,taperPct:20}},
   {cat:'Track',name:'Radical RPE 1500 Suzuki-based I4 (SR3 RSX)',real:{hp:210,hpRpm:10000,tq:179,tqRpm:7000},unsure:['silencer','bore_mm','stroke_mm','compression','redline','hp','hpRpm','tq','tqRpm'],engine:{cylinders:4,bore_mm:81,stroke_mm:72.8,compression:12.5,redline:10500,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',valveMat:'titanium',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'Track',name:'Ford Duratec 2.3 Cosworth (BAC Mono)',real:{hp:280,hpRpm:7700,tq:280,tqRpm:6000},unsure:['silencer','compression','redline','hpRpm','tq','tqRpm','intakeSys'],engine:{cylinders:4,bore_mm:87.5,stroke_mm:94,compression:12,redline:8000,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Nissan VQ37VHR (370Z)',real:{hp:332,hpRpm:7000,tq:366,tqRpm:5200},engine:{cylinders:6,layout:'v',bore_mm:95.5,stroke_mm:86,compression:11,redline:7500,cam:'sport',vvt:true,injector:'port',octane:98,exhaust:'sport',airFilter:'perf',runner:'variable'}},
@@ -6694,10 +6702,12 @@ const PRESETS=[
   {cat:'NA Sports',name:'Mazda Skyactiv-G 2.0 (MX-5 ND)',real:{hp:160,hpRpm:6000,tq:200,tqRpm:4600},unsure:['bore_mm','stroke_mm'],engine:{cylinders:4,bore_mm:83.5,stroke_mm:91.2,compression:13,redline:6800,cam:'stock',vvt:true,injector:'direct',octane:95,exhaust:'sport',airFilter:'stock'}},
   {cat:'Supercar',era:'2000s',name:'Dodge Viper 8.4 V10 (SRT-10)',real:{hp:600,hpRpm:6100,tq:760,tqRpm:5000},unsure:['silencer','bore_mm','stroke_mm','compression'],engine:{valvetrain:'ohv-roller',cylinders:10,layout:'v',valves:2,bore_mm:103,stroke_mm:100.6,compression:10.2,redline:6400,vvt:false,cam:'race',valveSpring:'perf',injector:'port',octane:91,exhaust:'race',silencer:'absorptive',airFilter:'perf',radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Mercedes-AMG M156 6.2 V8 (C63 W204)',real:{hp:457,hpRpm:6800,tq:600,tqRpm:5000},unsure:['bore_mm','stroke_mm','compression'],engine:{cylinders:8,layout:'v',bore_mm:102.2,stroke_mm:94.6,compression:11.3,redline:7200,cam:'sport',vvt:true,valveSpring:'perf',injector:'port',octane:98,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
-  {cat:'Diesel',name:'Toyota 1GD-FTV 2.8 diesel (Hilux)',real:{hp:177,hpRpm:3400,tq:450,tqRpm:1600},unsure:['boost_bar','redline'],engine:{type:'diesel',vvt:false,cylinders:4,bore_mm:92,stroke_mm:103.6,compression:15.6,redline:4500,govRpm:3400,intake:'turbo',boost_bar:1.4,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:450,taperRpm:1600,taperPct:23}},
+  // scr off (build 520): the 2016 130 kW Hilux has DOC + DPF; AdBlue SCR came with later Euro 6d / 2024 models (probable).
+  {cat:'Diesel',name:'Toyota 1GD-FTV 2.8 diesel (Hilux)',real:{hp:177,hpRpm:3400,tq:450,tqRpm:1600},unsure:['scr','boost_bar','redline'],engine:{type:'diesel',vvt:false,cylinders:4,bore_mm:92,stroke_mm:103.6,compression:15.6,redline:4500,govRpm:3400,intake:'turbo',boost_bar:1.4,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:450,taperRpm:1600,taperPct:23}},
   // compExd_mm 60 (build 499): Garrett GTD2060V for the Amarok 3.0 V6; Garrett's spec sheet (930592-5001S) gives a 47 / 60 mm compressor wheel. That is
   // the PowerMax replacement; the OE wheel's exducer is taken as the same 60 mm by Garrett's frame-and-exducer naming (probable).
-  {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm','compExd_mm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67}},
+  // scr (build 520): the Euro 6 Amarok V6 TDI (2016 facelift) meets it with urea SCR and an AdBlue tank (probable: VW press material by market).
+  {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['scr','boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm','compExd_mm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67,scr:true}},
   {cat:'American V8',name:'GM LT4 6.2 supercharged (Camaro ZL1)',real:{hp:650,hpRpm:6400,tq:881,tqRpm:3600},unsure:['boost_bar','compression'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.25,stroke_mm:92,compression:10,redline:6600,intake:'supercharger',boost_bar:0.65,scType:'roots',intercooler:'large',vvt:true,cam:'sport',injector:'direct',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true,taperRpm:4000,taperPct:27}},
 ];
 // A real engine's own valve head diameters, mm (build 287), in place of the packing rule (VALVE_PACK) and of 0.83 of
@@ -10669,7 +10679,7 @@ let engine=Object.assign({},DEFAULT_ENGINE);
 let buildRev=0;   // bumped each build so the dyno cache invalidates
 
 // throttle & load are the driver inputs; rpm & map are now integrated by the sim.
-let state={throttle:0.20,load:0.20,elecLoad:0.30,rpm:1000,map:0.45,afr:14.7,iat:25,coolant:90,oil:100,tCat:450,oilP:0,latG:0,sumpStarve:0,blowbyKgS:0,blowbyLpm:0,crankcaseKpa:0,oilConsMlh:0,torque:0,powerHP:0,powerKW:0,bsfc:0,thermalEff:0,fuelFlowLph:0,knockRisk:0,ve:0.85,bmep:0,boostActual:0,eTurboW:0,batterySOC:1.0,systemVoltage:14.0,engineHealth:1.0,blown:false,wearCause:'',turboHealth:1.0,turboBlown:false,turboWearCause:'',pfSootG:0,pfRegen:false,pfSootRate:0,fuelCut:false,firing:true,ignOn:true,crank:0,nitrousActive:false,nitrousCharge:1.0,wmCharge:1.0,emCO:0,emHC:0,emNOx:0,emPM:0,emCO2:0,emO2:0,emRating:100};
+let state={throttle:0.20,load:0.20,elecLoad:0.30,rpm:1000,map:0.45,afr:14.7,iat:25,coolant:90,oil:100,tCat:450,oilP:0,latG:0,sumpStarve:0,blowbyKgS:0,blowbyLpm:0,crankcaseKpa:0,oilConsMlh:0,torque:0,powerHP:0,powerKW:0,bsfc:0,thermalEff:0,fuelFlowLph:0,knockRisk:0,ve:0.85,bmep:0,boostActual:0,eTurboW:0,batterySOC:1.0,systemVoltage:14.0,engineHealth:1.0,blown:false,wearCause:'',turboHealth:1.0,turboBlown:false,turboWearCause:'',pfSootG:0,pfRegen:false,pfSootRate:0,fuelCut:false,firing:true,ignOn:true,crank:0,nitrousActive:false,nitrousCharge:1.0,wmCharge:1.0,emCO:0,emHC:0,emNOx:0,emPM:0,emDEF:0,emCO2:0,emO2:0,emRating:100};
 let lastTime=performance.now();
 let vizMode='engine';
 let autoThermal=false;
@@ -10723,6 +10733,7 @@ function readEngineFromForm(){
     nitrous:g('edNitrous').value,
     cat:g('edCat').value,
     partFilter:g('edPartFilter').value==='yes',
+    scr:tp.ci&&g('edScr')?g('edScr').value==='yes':false,   // urea SCR (AdBlue), diesel only (build 520)
     intakeSys:g('edIntakeSys').value,
     cam:g('edCam').value,egr:g('edEgr').value,
     vvt:g('edVVT').value==='yes',
@@ -10799,7 +10810,7 @@ function applyEngineToForm(e){
   g('edValveSpec').value=e.ivValve_mm>0&&e.evValve_mm>0?e.ivValve_mm+'/'+e.evValve_mm+'@'+e.bore_mm+'x'+(e.valves||4):'';
   g('edCamSpec').value=e.camDur_deg>0?e.camDur_deg+'/'+e.camLsa_deg+'/'+e.camLift_mm+'@'+(e.cam||'stock'):'';
   g('edFuel').value=e.fuel||'gasoline';
-  partsToForm(e);g('edSilencer').value=EXHAUST_SILENCER[e.silencer]?e.silencer:'';g('edCat').value=e.cat||'stock';g('edPartFilter').value=e.partFilter?'yes':'no';g('edOctane').value=e.octane;g('edInjector').value=e.injector;
+  partsToForm(e);g('edSilencer').value=EXHAUST_SILENCER[e.silencer]?e.silencer:'';g('edCat').value=e.cat||'stock';g('edPartFilter').value=e.partFilter?'yes':'no';if(g('edScr'))g('edScr').value=e.scr?'yes':'no';g('edOctane').value=e.octane;g('edInjector').value=e.injector;
   if(g('edRailPress'))g('edRailPress').value=e.railPress||'stock';
   if(g('edPilotSplit'))g('edPilotSplit').value=e.pilotSplit?'yes':'no';
   if(g('edGlowPlugs'))g('edGlowPlugs').value=e.glowPlugs?'yes':'no';
@@ -10900,10 +10911,12 @@ function syncDesignEnable(){
     if(g('edRailPress'))g('edRailPress').value='stock';
     if(g('edPilotSplit'))g('edPilotSplit').value='no';
     if(g('edGlowPlugs'))g('edGlowPlugs').value='no';
+    if(g('edScr'))g('edScr').value='no';
   }
   if(g('edRailPress'))g('edRailPress').disabled=!tp.ci;
   if(g('edPilotSplit'))g('edPilotSplit').disabled=!tp.ci;
   if(g('edGlowPlugs'))g('edGlowPlugs').disabled=!tp.ci;
+  if(g('edScr'))g('edScr').disabled=!tp.ci;
   // The AUTO (ECU MAP) mixture needs electronic fuel injection; carbs/mech injection are manual.
   const efi=g('edIntakeSys').value==='efi'||g('edIntakeSys').value==='itb';
   if(!efi)g('edAfrMode').value='fixed';
@@ -10949,7 +10962,7 @@ function buildEngineCore(prevStoich,quiet){
   // A diesel's fuel goes in through an injection pump, electronic or mechanical: no carb venturi, no throttle bodies.
   // Its turbo has no anti-lag either: that works by retarding spark and opening a throttle bypass, and it has neither.
   if(engine.ci){if(!DIESEL_INTAKE_SYS.includes(engine.intakeSys))engine.intakeSys='efi';engine.antilag=false;}
-  else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;}
+  else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;engine.scr=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
   const fp=FUELS[engine.fuel]||FUELS.gasoline;
   engine.fuelDensity=fp.density;engine.fuelLHV=fp.LHV;engine.stoichAFR=fp.stoich;
@@ -11235,6 +11248,7 @@ function computeCost(){
   c+=engine.exhaustPart?EXHAUST_BUILD[engine.exhaustPart.build].cost:({stock:0,sport:550,race:1400}[engine.exhaust]||0);
   c+={none:0,sport:500,stock:300}[engine.cat]||0;
   if(engine.partFilter)c+=engine.ci?800:450;
+  if(engine.ci&&engine.scr)c+=600;   // urea SCR brick, dosing pump, heated AdBlue tank (probable: ICCT 2012 light-duty cost estimates, ~$400-700)
   c+={carb1:200,carb2:350,carb4:600,sidedraft:1400,mech:1900,efi:1200,itb:2600}[engine.intakeSys]||0;
   c+={none:0,perf:200,stock:60,restrictive:30}[engine.airFilter]||0;
   c+={stock:0,sport:700,race:1600}[engine.cam]||0;
@@ -13229,7 +13243,7 @@ const MW_C=12.011,MW_H=1.008,MW_O=16.00,MW_CO2=44.01,MW_CO=28.01,MW_H2O=18.015,M
 // NOx ~15 g/kg near SI peak (Heywood ch.11 order); diesel PM ~4 g/kg near smoke without a DPF.
 const EI_NOX_REF=15,EI_PM_REF=4;
 function zeroEmissions(){
-  state.emCO=0;state.emHC=0;state.emNOx=0;state.emPM=0;state.pfSootRate=0;state.emCO2=0;state.emO2=0;state.emRating=100;
+  state.emCO=0;state.emHC=0;state.emNOx=0;state.emPM=0;state.emDEF=0;state.pfSootRate=0;state.emCO2=0;state.emO2=0;state.emRating=100;
 }
 // Fuel as CH_y O_z (y=fuelHC, z=fuelOC). Returns moles of each product per mole of fuel-C,
 // then mass rates in g/s from burn kg/s.
@@ -13346,8 +13360,8 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   // Aftertreatment on the regulated species; oxidised CO/HC become extra CO2.
   const litoff=catLightOff(tCatC);
   let oxEff,redEff,pmEff=0;
-  if(engine.ci){
-    oxEff=engine.catConv*litoff;pmEff=engine.catConv*litoff;redEff=(engine.cat==='stock'?0.9:0)*litoff;
+  if(engine.ci){   // a diesel's catalyst is a DOC (build 520): CO/HC, and only the soluble share of the PM; no NOx
+    oxEff=engine.catConv*litoff;pmEff=DOC_SOF_FRAC*engine.catConv*litoff;redEff=0;
   }else{
     const lc=liveOsc?catStoreLambda(lam,burn,y,z):lam;   // the mixture the converter acts on, after its oxygen storage
     const w=Math.exp(-Math.pow((lc-1.0)/0.02,2));
@@ -13357,6 +13371,12 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   }
   const dCO=mCO*oxEff,dHC=mHC*oxEff;
   mCO-=dCO;mHC-=dHC;mNOx*=(1-redEff);mPM*=(1-pmEff);
+  // Urea SCR (build 520): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
+  let def=0;
+  if(engine.ci&&engine.scr){
+    const tS=engine.cat==='none'?egtAt(rpm,map,lam)-273.15:(tCatC!=null?tCatC:450);   // decat: no brick model, the gas itself
+    const dN=mNOx*scrEff(tS);mNOx-=dN;def=dN*ADBLUE_G_PER_G_NO;
+  }
   // Wall-flow DPF/GPF (E10): 96% mechanical PM trapping (Majewski & Khair 2006), independent of cat light-off.
   const gdiSoot=(!engine.ci&&engine.injector==='direct'&&mPM===0)?0.02*burn:0;
   const pmTrapped=engine.partFilter?(mPM+gdiSoot)*PF_TRAP_EFF:0;
@@ -13364,7 +13384,25 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   const mCO2=prod.co2+dCO*(MW_CO2/MW_CO)+dHC*cFrac*(MW_CO2/MW_C);
   // Oxidation consumes O2 when lean/stoich spare O2 is present.
   const mO2=Math.max(0,prod.o2-dCO*(0.5*MW_O2/MW_CO)-dHC*cFrac*(MW_O2/MW_C));
-  return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2};
+  return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2,def};
+}
+// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 520) ----
+// A diesel's catalyst is an oxidation catalyst (DOC). With ~10% O2 in the gas it oxidises CO and HC but cannot reduce
+// NOx, and of the particulate it burns only the soluble organic fraction (SOF), not the carbon soot. SOF is ~25% of a
+// modern diesel's PM mass (10-40% by load; Majewski & Khair, "Diesel Emissions and Their Control", SAE 2006), so a DOC
+// cuts PM by ~20-30% (DieselNet, "Diesel Oxidation Catalyst"). The soot is the DPF's to trap (PF_TRAP_EFF below).
+const DOC_SOF_FRAC=0.25;
+// Urea SCR with AdBlue (AUS 32, ISO 22241: 32.5% urea by mass, 1.087-1.093 kg/L). Standard SCR, 4NO+4NH3+O2 -> 4N2+6H2O,
+// takes one NH3 per NO, and (NH2)2CO+H2O -> 2NH3+CO2 gives two per urea: 60.06/(2x30.01)/0.325 = 3.08 g AdBlue per g of
+// NO converted (NOx counted as NO here). Cu-zeolite SCR converts >90% of NOx from ~250 to 450 C (Johnson, SAE 2009-01-0121;
+// DieselNet, "Selective Catalytic Reduction"); 0.90 taken. Below ~200 C urea decomposes too slowly and leaves deposits,
+// so dosing stops (Koebel, Elsener & Kleemann, Catal. Today 59, 2000). The brick is taken at the oxidation catalyst's
+// temperature (no separate SCR thermal model), and its fall-off above ~500 C from NH3 oxidation is not modelled.
+const SCR_ETA=0.90,SCR_DOSE_MIN_C=200,SCR_T50_C=225,SCR_SPAN_C=12;
+const ADBLUE_G_PER_G_NO=60.06/(2*30.01)/0.325,ADBLUE_KG_L=1.09;
+function scrEff(tC){
+  if(!(tC>=SCR_DOSE_MIN_C))return 0;
+  return SCR_ETA/(1+Math.exp(-(tC-SCR_T50_C)/SCR_SPAN_C));
 }
 // ---- Particulate filter (DPF / GPF) soot loading & regeneration (E10) ----
 // Wall-flow filtration efficiency ~96% (Majewski & Khair, SAE 2006). Active regen triggers at
@@ -13413,7 +13451,7 @@ function computeEmissions(){
   const shortHC=Math.max(0,metered-burn);                           // 2-stroke short-circuit etc.
   if(burn<1e-9&&shortHC<1e-9){zeroEmissions();return state.emRating;}
   const em=calcPipeEmissions(state.rpm,map,lam,burn,shortHC,state.coolant,state.tCat,true);
-  state.emCO=em.co;state.emHC=em.hc;state.emNOx=em.nox;state.emPM=em.pm;state.pfSootRate=em.pmTrapped||0;state.emCO2=em.co2;state.emO2=em.o2;
+  state.emCO=em.co;state.emHC=em.hc;state.emNOx=em.nox;state.emPM=em.pm;state.emDEF=em.def||0;state.pfSootRate=em.pmTrapped||0;state.emCO2=em.co2;state.emO2=em.o2;
   // Cleanliness from emission indices (g/kg fuel) so large and small engines share a scale.
   // Denominators: cruise-dirty references after a failed/decat tune (g/kg).
   const fkg=Math.max(burn,1e-9);
@@ -21833,7 +21871,7 @@ function reportSpecRows(){
     ['Injection',e.injector==='direct'?'Direct injection':'Port injection'],
     ['Ignition',e.ci?'Compression ignition':(e.timingMode==='auto'?(sparkMapCustom?'ECU spark map, hand-tuned':'ECU mapped, knock-limited'):e.ignitionAdv+'° BTDC fixed')+' — '+e.ignitionType],
     ['Mixture',e.afrMode==='auto'?'ECU fuel map (load × rpm)'+(fuelMapCustom?', hand-tuned':'')+(veMapCustom?', hand-tuned VE table':''):'Fixed '+state.afr.toFixed(1)+' : 1'],
-    ['Exhaust',(e.exhaustPart?e.exhaustPart.name+' ('+EXHAUST_BUILD[e.exhaustPart.build].label.toLowerCase()+')':e.exhaust)+(e.cat&&e.cat!=='none'?', '+e.cat+' catalyst':', no catalyst')+(e.partFilter?', DPF/GPF':'')],
+    ['Exhaust',(e.exhaustPart?e.exhaustPart.name+' ('+EXHAUST_BUILD[e.exhaustPart.build].label.toLowerCase()+')':e.exhaust)+(e.cat&&e.cat!=='none'?', '+e.cat+' catalyst':', no catalyst')+(e.partFilter?', DPF/GPF':'')+(e.ci&&e.scr?', urea SCR':'')],
     ['Cooling',e.radiator+' radiator, '+e.fan+' fan'+(e.oilCooler?', oil cooler':'')+', '+e.thermostat+'°C stat'],
     ['Charging',e.dcdc?'12 V from the pack through a DC-DC converter':e.altMaxA+' A alternator'],
     ['Est. installed mass',engineMass()+' kg']
@@ -33633,6 +33671,11 @@ function updateUI(){
       pfEl.style.display='none';
     }
   }
+  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 520)
+  if(defEl){
+    if(engine.ci&&engine.scr&&!isElectric()){defEl.style.display='';defEl.querySelector('.value').textContent=((state.emDEF||0)*3.6/ADBLUE_KG_L).toFixed(2);}
+    else defEl.style.display='none';
+  }
   const status=document.getElementById('status'),legend=document.getElementById('legend');
   if(performance.now()<statusFlashUntil){/* keep transient flash message */}
   else if(vizMode==='design'){status.textContent=tr('DESIGN MODE • CONFIGURE & BUILD');status.className='status-bar'}
@@ -38327,7 +38370,7 @@ function engineFuelAt(rpm,T,oilT){
 }
 // The car over the cycle. Returns litres per 100 km, CO2 (g/km), the fuel's mass and the gear and speed it chose.
 function engineCycle(v){
-  const e=engine,C=FUEL_CYCLE,key=[v.mass,v.finalDrive,v.cdA,v.clA||0,v.crr,v.rTire,v.driveEff,v.ratios.join(','),C.soak,ENV.alt_m,ENV.tempC,ENV.headwind_ms,e.startStop?1:0,e.partFilter?1:0,e.railPress||'stock',e.pilotSplit?1:0,e.glowPlugs?1:0].join('|');
+  const e=engine,C=FUEL_CYCLE,key=[v.mass,v.finalDrive,v.cdA,v.clA||0,v.crr,v.rTire,v.driveEff,v.ratios.join(','),C.soak,ENV.alt_m,ENV.tempC,ENV.headwind_ms,e.startStop?1:0,e.partFilter?1:0,e.scr?1:0,e.railPress||'stock',e.pilotSplit?1:0,e.glowPlugs?1:0].join('|');
   if(e._fcyc&&e._fcyc.score===e.score&&e._fcyc.key===key)return e._fcyc.res;
   const m=v.mass+C.massAdd,r=v.rTire,fd=v.finalDrive,eff=v.driveEff,M=engineFuelMap(),rho=envAirRho(),vW=envWind();
   const fp0=FUELS[e.fuel]||FUELS.gasoline,heatC=engineMass()*460+6*3600+5*1900,stat=e.thermostat||88;
@@ -38339,7 +38382,7 @@ function engineCycle(v){
   const glowPreheatS=glowPreheatTime(ambCat,e),glowEnergyJ=glowPreheatEnergyJ(ambCat,e);
   let fuel=0,x=0,gearSum=0,moving=0,warmAt=null,lightOffS=null;
   let ssOff=false,ssOffS=0,ssStarts=0,crankDebtJ=glowEnergyJ>0?glowEnergyJ/(ALT_EFF*AGM_CHG_EFF):0;
-  let emCO=0,emHC=0,emNOx=0,emPM=0,coldKm=0,coldCO=0,coldHC=0,coldNOx=0,coldPM=0,hotKm=0,hotCO=0,hotHC=0,hotNOx=0,hotPM=0;
+  let emCO=0,emHC=0,emNOx=0,emPM=0,emDEF=0,coldKm=0,coldCO=0,coldHC=0,coldNOx=0,coldPM=0,hotKm=0,hotCO=0,hotHC=0,hotNOx=0,hotPM=0;
   const stepEmit=(i,vm,gs,rpmE,T)=>{
     const cut=!(gs>0);
     const tqMax=Math.max(1,Tmax(rpmE));
@@ -38352,7 +38395,7 @@ function engineCycle(v){
     if(!cut){
       const burn=gs/1000/Math.max(1,e.typeBsfc),shortHC=Math.max(0,gs/1000-burn);
       const em=calcPipeEmissions(rpmE,mapEst,lam,burn,shortHC,Tc,tCat,false);
-      emCO+=em.co;emHC+=em.hc;emNOx+=em.nox;emPM+=em.pm;
+      emCO+=em.co;emHC+=em.hc;emNOx+=em.nox;emPM+=em.pm;emDEF+=em.def||0;
       if(i<COLD_END){coldCO+=em.co;coldHC+=em.hc;coldNOx+=em.nox;coldPM+=em.pm;}
       else{hotCO+=em.co;hotHC+=em.hc;hotNOx+=em.nox;hotPM+=em.pm;}
     }
@@ -38398,7 +38441,8 @@ function engineCycle(v){
   // CO2: the carbon in the fuel, burnt to CO2 (petrol ~86.5% carbon by mass, diesel ~86.2%)
   const ckm=Math.max(1e-6,coldKm),hkm=Math.max(1e-6,hotKm);
   const res={km,l100:L/km*100,co2:kg*0.865*44/12*1000/km,kg,meanGear:gearSum/Math.max(1,moving),warmS:warmAt,
-    lightOffS,tCatEnd:tCat,ssOffS,ssStarts,glowPreheatS,glowEnergyJ,coGkm:emCO/km,hcGkm:emHC/km,noxGkm:emNOx/km,pmGkm:emPM/km,
+    lightOffS,tCatEnd:tCat,ssOffS,ssStarts,glowPreheatS,glowEnergyJ,coGkm:emCO/km,hcGkm:emHC/km,noxGkm:emNOx/km,pmGkm:emPM/km,defL1000km:emDEF/km/ADBLUE_KG_L,   // AdBlue: g/km / (g/mL) = mL/km = L per 1000 km
+   
     cold:{km:coldKm,coGkm:coldCO/ckm,hcGkm:coldHC/ckm,noxGkm:coldNOx/ckm,pmGkm:coldPM/ckm},
     hot:{km:hotKm,coGkm:hotCO/hkm,hcGkm:hotHC/hkm,noxGkm:hotNOx/hkm,pmGkm:hotPM/hkm}};
   e._fcyc={score:e.score,key,res};return res;
@@ -42087,6 +42131,8 @@ const ICD_FIELDS={
     trade:'A catalyst cleans the exhaust, for some back-pressure. Without one the engine breathes a little better and its emissions are dirty.'},
   edPartFilter:{adv:true,guide:'emissions',what:'Wall-flow cordierite / SiC particulate filter (DPF on diesel, GPF on petrol) that traps soot in the exhaust.',
     trade:'Cuts tailpipe PM by >95%, but accumulated soot raises exhaust back-pressure (Darcy flow) until burned off at ~550–600 °C.'},
+  edScr:{adv:true,guide:'emissions',what:'Diesel only: a selective catalytic reduction brick fed with AdBlue (32.5% urea), which turns NOx into nitrogen and water.',
+    trade:'Cuts tailpipe NOx by ~90% once the exhaust is above ~250 °C; below ~200 °C it cannot dose. It uses about 3 g of AdBlue for each gram of NOx it removes.'},
   edFuel:{guide:'fuels',what:'What the engine burns.',
     trade:'Race gas, E85 and methanol resist knock far better than pump gas, so they allow more compression or boost. E85 and methanol carry less energy per kg, so the engine burns more of them.'},
   edOctane:{guide:'fuels',what:"Pump gas's octane rating (RON).",
@@ -42125,7 +42171,7 @@ const ICD_KEY={edCyl:'cylinders',edLayout:'layout',edBore:'bore_mm',edStroke:'st
   edValves:'valves',edValvetrain:'valvetrain',edCam:'cam',edVVT:'vvt',edCylDeact:'cylDeact',edVcr:'vcr',edValveMat:'valveMat',edSpring:'valveSpring',edEgr:'egr',edIntake:'intake',edBoost:'boost_bar',
   edIntercooler:'intercooler',edWaterMeth:'waterMeth',edTurboSize:'turboSize',edTurboConfig:'turboConfig',edCompWheel:'compExd_mm',edHousing:'housing',edVGT:'vgt',
   edAntilag:'antilag',edScType:'scType',edTaperRpm:'taperRpm',edTaperPct:'taperPct',edTqLimit:'tqLimit',edGovRpm:'govRpm',edNitrous:'nitrous',
-  edIntakeSys:'intakeSys',edAirFilter:'airFilter',edRunner:'runner',edExhaust:'exhaust',edSilencer:'silencer',edCat:'cat',edPartFilter:'partFilter',edFuel:'fuel',edOctane:'octane',
+  edIntakeSys:'intakeSys',edAirFilter:'airFilter',edRunner:'runner',edExhaust:'exhaust',edSilencer:'silencer',edCat:'cat',edPartFilter:'partFilter',edScr:'scr',edFuel:'fuel',edOctane:'octane',
   edInjector:'injector',edRailPress:'railPress',edPilotSplit:'pilotSplit',edGlowPlugs:'glowPlugs',edIgnType:'ignitionType',edTiming:'timingMode',edIgnAdv:'ignitionAdv',edAfrMode:'afrMode',edRadiator:'radiator',
   edFan:'fan',edOilCooler:'oilCooler',edThermostat:'thermostat',edAlternator:'alternator',edStartStop:'startStop'};
 const ICD_DEPS=['edIntake','edFuel','edTiming','edIntakeSys','edVGT','edExhaust','edCyl','edLayout','edTurboSize','edTaperRpm'];   // their change enables or disables other fields
@@ -42189,7 +42235,7 @@ function icdSummary(c,r){
     case 'head':return r&&r.ports?tr('no poppet valves'):o('edValves')+' · '+o('edCam')+(g('edVVT')==='yes'?' · VVT':'')+(g('edCylDeact')==='yes'?' · CDA':'')+(r&&r.float?' · '+tr('float')+' '+f(Math.round(r.float/100)*100)+' rpm':'');
     case 'air':return o('edIntake')+(g('edIntake')==='na'?'':' · '+(+g('edBoost')).toFixed(2)+' bar · '+(g('edIntake')==='turbo'?o('edTurboSize')+' '+o('edTurboConfig')+(r&&r.spoolRpm?' · 50% @ '+f(r.spoolRpm)+' rpm':''):o('edScType')))+
       (g('edNitrous')!=='none'?' · N2O':'');
-    case 'flow':return o('edIntakeSys')+' · '+o('edRunner')+' · '+o('edExhaust')+' · '+o('edSilencer')+' · '+o('edCat')+' · '+o('edPartFilter');
+    case 'flow':return o('edIntakeSys')+' · '+o('edRunner')+' · '+o('edExhaust')+' · '+o('edSilencer')+' · '+o('edCat')+' · '+o('edPartFilter')+(g('edScr')==='yes'?' · SCR':'');
     case 'fuel':return o('edFuel')+(document.getElementById('edOctane').disabled?'':' · '+g('edOctane')+' RON')+' · '+o('edTiming')+
       (g('edRailPress')!=='stock'?' · '+g('edRailPress')+' bar CR':'')+(g('edPilotSplit')==='yes'?' · '+tr('pilot split'):'')+(g('edGlowPlugs')==='yes'?' · '+tr('glow plugs'):'');
     case 'cool':return o('edRadiator')+' · '+o('edFan')+' · '+(document.getElementById('edAlternator').disabled?tr('12 V: DC-DC from the pack'):o('edAlternator'));

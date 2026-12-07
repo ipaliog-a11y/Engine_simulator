@@ -1,4 +1,4 @@
-# PIXEL POWERTRAIN v1.0 build 519
+# PIXEL POWERTRAIN v1.0 build 520
 
 **An 8-bit engine, car, lap and race simulator in which every number is derived from physics.**
 
@@ -92,7 +92,7 @@ rotary, diesel, two-stroke, electric, hybrid…), or configure your own on the
   unless their maker fits it: **water / methanol injection** (AIR & BOOST), an **electric turbo** (48 V e-turbo or an
   F1-style MGU-H), **cylinder deactivation** and **variable compression** (Nissan's VC-T, fitted to the Qashqai
   e-POWER's KR15DDT) on HEAD & VALVES, a **balance shaft**, **dry sump**, **piston rings** (gapless or low-tension) and a
-  **crank damper** on BLOCK, a **particulate filter** (DPF / GPF, with soot loading and regeneration) and a back-pressure
+  **crank damper** on BLOCK, a **particulate filter** (DPF / GPF, with soot loading and regeneration), **urea SCR** (AdBlue) on a diesel and a back-pressure
   for each **silencer**, **common rail**, **pilot injection** and **glow plugs** on a diesel, and **start-stop**. The
   BLOCK card reports the engine's **smoothness** from its derived primary and secondary balance; the catalyst heats up
   to light-off, so WLTP reports cold-start emissions; eight factory engines carry the **water-to-air** intercooler

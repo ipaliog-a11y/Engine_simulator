@@ -509,6 +509,11 @@ function updateUI(){
       pfEl.style.display='none';
     }
   }
+  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 520)
+  if(defEl){
+    if(engine.ci&&engine.scr&&!isElectric()){defEl.style.display='';defEl.querySelector('.value').textContent=((state.emDEF||0)*3.6/ADBLUE_KG_L).toFixed(2);}
+    else defEl.style.display='none';
+  }
   const status=document.getElementById('status'),legend=document.getElementById('legend');
   if(performance.now()<statusFlashUntil){/* keep transient flash message */}
   else if(vizMode==='design'){status.textContent=tr('DESIGN MODE • CONFIGURE & BUILD');status.className='status-bar'}

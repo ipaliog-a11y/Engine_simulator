@@ -36,6 +36,7 @@ function readEngineFromForm(){
     nitrous:g('edNitrous').value,
     cat:g('edCat').value,
     partFilter:g('edPartFilter').value==='yes',
+    scr:tp.ci&&g('edScr')?g('edScr').value==='yes':false,   // urea SCR (AdBlue), diesel only (build 520)
     intakeSys:g('edIntakeSys').value,
     cam:g('edCam').value,egr:g('edEgr').value,
     vvt:g('edVVT').value==='yes',
@@ -112,7 +113,7 @@ function applyEngineToForm(e){
   g('edValveSpec').value=e.ivValve_mm>0&&e.evValve_mm>0?e.ivValve_mm+'/'+e.evValve_mm+'@'+e.bore_mm+'x'+(e.valves||4):'';
   g('edCamSpec').value=e.camDur_deg>0?e.camDur_deg+'/'+e.camLsa_deg+'/'+e.camLift_mm+'@'+(e.cam||'stock'):'';
   g('edFuel').value=e.fuel||'gasoline';
-  partsToForm(e);g('edSilencer').value=EXHAUST_SILENCER[e.silencer]?e.silencer:'';g('edCat').value=e.cat||'stock';g('edPartFilter').value=e.partFilter?'yes':'no';g('edOctane').value=e.octane;g('edInjector').value=e.injector;
+  partsToForm(e);g('edSilencer').value=EXHAUST_SILENCER[e.silencer]?e.silencer:'';g('edCat').value=e.cat||'stock';g('edPartFilter').value=e.partFilter?'yes':'no';if(g('edScr'))g('edScr').value=e.scr?'yes':'no';g('edOctane').value=e.octane;g('edInjector').value=e.injector;
   if(g('edRailPress'))g('edRailPress').value=e.railPress||'stock';
   if(g('edPilotSplit'))g('edPilotSplit').value=e.pilotSplit?'yes':'no';
   if(g('edGlowPlugs'))g('edGlowPlugs').value=e.glowPlugs?'yes':'no';
@@ -213,10 +214,12 @@ function syncDesignEnable(){
     if(g('edRailPress'))g('edRailPress').value='stock';
     if(g('edPilotSplit'))g('edPilotSplit').value='no';
     if(g('edGlowPlugs'))g('edGlowPlugs').value='no';
+    if(g('edScr'))g('edScr').value='no';
   }
   if(g('edRailPress'))g('edRailPress').disabled=!tp.ci;
   if(g('edPilotSplit'))g('edPilotSplit').disabled=!tp.ci;
   if(g('edGlowPlugs'))g('edGlowPlugs').disabled=!tp.ci;
+  if(g('edScr'))g('edScr').disabled=!tp.ci;
   // The AUTO (ECU MAP) mixture needs electronic fuel injection; carbs/mech injection are manual.
   const efi=g('edIntakeSys').value==='efi'||g('edIntakeSys').value==='itb';
   if(!efi)g('edAfrMode').value='fixed';
@@ -262,7 +265,7 @@ function buildEngineCore(prevStoich,quiet){
   // A diesel's fuel goes in through an injection pump, electronic or mechanical: no carb venturi, no throttle bodies.
   // Its turbo has no anti-lag either: that works by retarding spark and opening a throttle bypass, and it has neither.
   if(engine.ci){if(!DIESEL_INTAKE_SYS.includes(engine.intakeSys))engine.intakeSys='efi';engine.antilag=false;}
-  else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;}
+  else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;engine.scr=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
   const fp=FUELS[engine.fuel]||FUELS.gasoline;
   engine.fuelDensity=fp.density;engine.fuelLHV=fp.LHV;engine.stoichAFR=fp.stoich;
