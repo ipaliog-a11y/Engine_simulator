@@ -509,7 +509,7 @@ function updateUI(){
       pfEl.style.display='none';
     }
   }
-  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 519)
+  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 520)
   if(defEl){
     if(engine.ci&&engine.scr&&!isElectric()){defEl.style.display='';defEl.querySelector('.value').textContent=((state.emDEF||0)*3.6/ADBLUE_KG_L).toFixed(2);}
     else defEl.style.display='none';

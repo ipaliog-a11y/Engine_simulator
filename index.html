@@ -1728,7 +1728,7 @@ How fuel is added has changed over the decades: a <b>carburettor</b> uses the su
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="induction">
-<b>Induction</b> — carbs → EFI → ITBs set breathing, metering precision and idle quality.
+<b>Induction</b> — carbs → EFI → ITBs set breathing, metering precision and idle quality. A diesel takes only EFI or a mechanical pump; on a fixed mixture its slider is the full-pedal mixture and the pedal moves the pump's rack.
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2166,7 +2166,7 @@ Rally cars add <b>anti-lag</b>: fuel and air burned in the hot exhaust keep the 
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="wastegateGame">
-<b>BOOST TARGET</b> sets the gate. <b>BOOST TAPER FROM</b> and <b>BOOST AT LIMITER</b> make the ECU wind the target down toward the redline, as many factory tunes do to protect the engine where the rods are most loaded. <b>ECU TORQUE LIMIT</b> (Nm, 0 = off) holds the engine to a calibrated torque by asking for less boost wherever it would make more: the flat "350 Nm from 1500 to 4400 rpm" plateaus makers quote are this, not the engine's own curve. <b>ANTI-LAG</b> keeps the turbo spooled (and wears the engine and turbo, see <a data-gp="wear">Wear &amp; reliability</a>).
+<b>BOOST TARGET</b> sets the gate. <b>BOOST TAPER FROM</b> and <b>BOOST AT LIMITER</b> make the ECU wind the target down toward the redline, as many factory tunes do to protect the engine where the rods are most loaded. <b>ECU TORQUE LIMIT</b> (Nm, 0 = off) holds the engine to a calibrated torque by asking for less boost wherever it would make more: the flat "350 Nm from 1500 to 4400 rpm" plateaus makers quote are this, not the engine's own curve. <b>ANTI-LAG</b> (not on a diesel, which has no spark to retard and no throttle to bypass) keeps the turbo spooled (and wears the engine and turbo, see <a data-gp="wear">Wear &amp; reliability</a>).
 </div>
 </div>
 <div class="gtier gt-phys"><div class="gtier-h">LV3 · THE PHYSICS</div>
@@ -2450,7 +2450,7 @@ A catalyst does nothing until it is hot, about 250–300 °C, so much of a moder
 </div>
 <div class="gtier gt-game"><div class="gtier-h">LV2 · IN THE GAME</div>
 <div class="guide-body" data-gk="emissionsGame">
-The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. On a diesel it is an <b>oxidation catalyst</b> (DOC): it cleans CO and HC and about a quarter of the PM, but not NOx. A diesel can add <b>NOx SCR</b> (urea, AdBlue), which removes ~90% of the NOx once hot; the <b>ADBLUE</b> tile on LIVE shows what it doses, in L/h, and the WLTP cycle reports L per 1000 km. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with a catalyst and an ECU has a <b>LAMBDA SENSOR</b> tile: port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
+The LIVE panel's <b>EMISSIONS</b> analyser shows CLEAN / OK / DIRTY plus tailpipe <b>CO₂</b>, <b>CO</b>, <b>HC</b>, <b>NOx</b> and (diesel) <b>PM</b> in g/s from the design, the tune and the live operating point. Each species tile turns <b>amber</b> then <b>red</b> as that pollutant (g per kg of fuel) climbs the same scale the emit score uses; CO₂ uses g/kWh when you are making power. Choose the <b>CATALYTIC CONV.</b>: stock (97% conversion), sport (85%) or none. On a diesel it is an <b>oxidation catalyst</b> (DOC): it cleans CO and HC and about a quarter of the PM, but not NOx. A diesel can add <b>NOx SCR</b> (urea, AdBlue), which removes ~90% of the NOx once hot; the <b>ADBLUE</b> tile on LIVE shows what it doses, in L/h, and the WLTP cycle reports L per 1000 km. The scorecard's <b>emit</b> score still rates a stoich cruise and part load. An engine with an ECU has a <b>LAMBDA SENSOR</b> tile, catalyst or not: the sensor sits ahead of the catalyst, so a decat keeps it (a carburettor or mechanical injection has none): port injection carries a narrowband sensor, which reads about 900 mV rich and under 100 mV lean and can only hold λ 1; direct injection and diesels carry a wideband one, which reads λ itself and its pump current in mA, and shows HEATING for its first 11 s. Warm and at part load the ECU closes the loop on it: with a narrowband sensor the mixture swings about λ 1 ± 1–3% at 1–3 Hz and the tile flips between ~100 and ~900 mV, as on a real car; a wideband one settles without a swing. Tune a narrowband engine off λ 1 at part load and the FAULT lamp stores P0171 (lean) or P0172 (rich).<br>
 The <b>CATALYST</b> tile on LIVE shows the brick's temperature, COLD or LIT. The WLTP cycle starts it soaked at 23 °C and reports the cold phase's and the hot phase's CO, HC and NOx in g/km.
 </div>
 </div>
@@ -6449,6 +6449,7 @@ const INTAKE_SYS={
   efi:      {label:'EFI (SINGLE TB)', metering:1.00,idle:0,  di:true},
   itb:      {label:'EFI (ITB)',       metering:1.00,idle:180,di:true,perCyl:true}
 };
+const DIESEL_INTAKE_SYS=['efi','mech'];   // a diesel's injection pump, electronic or mechanical
 // Air filter (build 210): the factory systems, as what they restrict at the engine's peak flow. Until build 210 each was
 // a VE loss fitted in proportion to rpm (stock -4% at the redline, stacks +2%); now the restriction is the filter's
 // own pressure drop at the flow it passes (parts.js: the media by Darcy's law, the housing by its velocity head), and
@@ -6629,18 +6630,18 @@ const PRESETS=[
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:9.0,redline:8000,intake:'turbo',boost_bar:0.7,turboSize:'small',turboConfig:'sequential',injector:'port',octane:98,intercooler:'small',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
   {cat:'Rotary',name:'Mazda 13B-MSP Renesis (RX-8)',real:{hp:232,hpRpm:8200,tq:211,tqRpm:5500},
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:10.0,redline:9000,injector:'port',octane:98,exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
-  // scr off (build 519): the Mk7 Golf met Euro 5/6 in Europe with a NOx storage catalyst, not modelled; US 2015 cars had urea SCR (probable).
+  // scr off (build 520): the Mk7 Golf met Euro 5/6 in Europe with a NOx storage catalyst, not modelled; US 2015 cars had urea SCR (probable).
   {cat:'Diesel',name:'VW EA288 2.0 TDI (Golf 150)',real:{hp:148,hpRpm:3500,tq:320,tqRpm:1750},unsure:['scr','runner'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:4,bore_mm:81.0,stroke_mm:95.5,compression:16.2,redline:4800,intake:'turbo',boost_bar:1.3,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:44,tqLimit:320,govRpm:4000}},
   // compExd_mm 60 (build 499): Garrett GTB2260VK (777853 family) on the N57D30; rebuilders' OE-pattern wheels list 44.5 / 60.4 mm (probable: parts listings, not a BMW or Garrett sheet).
-  // scr off (build 519): the European F30 330d met Euro 6 with a NOx storage catalyst, not modelled; US diesels used urea SCR (probable).
+  // scr off (build 520): the European F30 330d met Euro 6 with a NOx storage catalyst, not modelled; US diesels used urea SCR (probable).
   {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['scr','boost_bar','runner','compExd_mm'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:84.0,stroke_mm:90.0,compression:16.5,redline:5000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:54,tqLimit:560,govRpm:4000}},
   // GM: rated 2800 rpm, maximum powered speed 3450 (the governed maximum; it was 3800 here, unsure)
-  // scr (build 519): the L5P runs DOC + urea SCR (DEF) + DPF, as every Duramax since the 2011 LML (GM Duramax L5P release, 2016).
+  // scr (build 520): the L5P runs DOC + urea SCR (DEF) + DPF, as every Duramax since the 2011 LML (GM Duramax L5P release, 2016).
   {cat:'Diesel',name:'GM Duramax L5P 6.6 (Silverado HD)',real:{hp:445,hpRpm:2800,tq:1234,tqRpm:1600},unsure:['boost_bar','runner'],
    engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:103.0,stroke_mm:99.0,compression:16.0,redline:3450,intake:'turbo',boost_bar:1.9,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:51,govRpm:2800,scr:true}},
-  // scr (build 519): the Ram HD 6.7 carries DOC, DPF and urea SCR with DEF since the 2013 model year (Ram Trucks, 2012 release).
+  // scr (build 520): the Ram HD 6.7 carries DOC, DPF and urea SCR with DEF since the 2013 model year (Ram Trucks, 2012 release).
   {cat:'Diesel',name:'Cummins 6.7 (Ram HD 2019 HO)',real:{hp:400,hpRpm:2800,tq:1356,tqRpm:1800},unsure:['redline','runner'],   // compression and boost: the 2019 Stellantis press kit (build 199)
    engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:107.0,stroke_mm:124.0,compression:16.2,redline:3500,intake:'turbo',boost_bar:2.28,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',govRpm:2800,taperRpm:2000,taperPct:38,scr:true}},
   {cat:'Two-Stroke',name:'Yamaha RD350LC (2-stroke twin)',real:{hp:46,hpRpm:8500,tq:40,tqRpm:8000},unsure:['silencer','compression','redline'],
@@ -6652,7 +6653,7 @@ const PRESETS=[
   {cat:'Performance SUV',name:'Chrysler 6.4 Hemi (Grand Cherokee SRT)',real:{hp:470,hpRpm:6000,tq:630,tqRpm:4300},unsure:['stroke_mm'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.9,stroke_mm:94.6,compression:10.9,redline:6400,vvt:true,cam:'sport',injector:'port',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
   // compExd_mm 48 (build 499): IHI VB22/VB23 (RHV4 cartridge) pair, 37.2 / 48.0 mm compressor wheel per a VB23 parts listing (probable).
   // tqLimit 650 (build 499): Toyota quoted 650 Nm as a plateau, 1600-2800 rpm (GoAuto, 2007-09-21); spec aggregators give 1600-2600 (probable).
-  // scr off (build 519): the 2015 VX (Australia/Gulf spec) has DOC + DPF and no AdBlue system (probable).
+  // scr off (build 520): the 2015 VX (Australia/Gulf spec) has DOC + DPF and no AdBlue system (probable).
   {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['scr','boost_bar','redline','vgt','compExd_mm','tqLimit'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',compExd_mm:48,turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:650,taperRpm:1600,taperPct:20}},
   {cat:'Track',name:'Radical RPE 1500 Suzuki-based I4 (SR3 RSX)',real:{hp:210,hpRpm:10000,tq:179,tqRpm:7000},unsure:['silencer','bore_mm','stroke_mm','compression','redline','hp','hpRpm','tq','tqRpm'],engine:{cylinders:4,bore_mm:81,stroke_mm:72.8,compression:12.5,redline:10500,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',valveMat:'titanium',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'Track',name:'Ford Duratec 2.3 Cosworth (BAC Mono)',real:{hp:280,hpRpm:7700,tq:280,tqRpm:6000},unsure:['silencer','compression','redline','hpRpm','tq','tqRpm','intakeSys'],engine:{cylinders:4,bore_mm:87.5,stroke_mm:94,compression:12,redline:8000,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
@@ -6701,11 +6702,11 @@ const PRESETS=[
   {cat:'NA Sports',name:'Mazda Skyactiv-G 2.0 (MX-5 ND)',real:{hp:160,hpRpm:6000,tq:200,tqRpm:4600},unsure:['bore_mm','stroke_mm'],engine:{cylinders:4,bore_mm:83.5,stroke_mm:91.2,compression:13,redline:6800,cam:'stock',vvt:true,injector:'direct',octane:95,exhaust:'sport',airFilter:'stock'}},
   {cat:'Supercar',era:'2000s',name:'Dodge Viper 8.4 V10 (SRT-10)',real:{hp:600,hpRpm:6100,tq:760,tqRpm:5000},unsure:['silencer','bore_mm','stroke_mm','compression'],engine:{valvetrain:'ohv-roller',cylinders:10,layout:'v',valves:2,bore_mm:103,stroke_mm:100.6,compression:10.2,redline:6400,vvt:false,cam:'race',valveSpring:'perf',injector:'port',octane:91,exhaust:'race',silencer:'absorptive',airFilter:'perf',radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Mercedes-AMG M156 6.2 V8 (C63 W204)',real:{hp:457,hpRpm:6800,tq:600,tqRpm:5000},unsure:['bore_mm','stroke_mm','compression'],engine:{cylinders:8,layout:'v',bore_mm:102.2,stroke_mm:94.6,compression:11.3,redline:7200,cam:'sport',vvt:true,valveSpring:'perf',injector:'port',octane:98,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
-  // scr off (build 519): the 2016 130 kW Hilux has DOC + DPF; AdBlue SCR came with later Euro 6d / 2024 models (probable).
+  // scr off (build 520): the 2016 130 kW Hilux has DOC + DPF; AdBlue SCR came with later Euro 6d / 2024 models (probable).
   {cat:'Diesel',name:'Toyota 1GD-FTV 2.8 diesel (Hilux)',real:{hp:177,hpRpm:3400,tq:450,tqRpm:1600},unsure:['scr','boost_bar','redline'],engine:{type:'diesel',vvt:false,cylinders:4,bore_mm:92,stroke_mm:103.6,compression:15.6,redline:4500,govRpm:3400,intake:'turbo',boost_bar:1.4,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:450,taperRpm:1600,taperPct:23}},
   // compExd_mm 60 (build 499): Garrett GTD2060V for the Amarok 3.0 V6; Garrett's spec sheet (930592-5001S) gives a 47 / 60 mm compressor wheel. That is
   // the PowerMax replacement; the OE wheel's exducer is taken as the same 60 mm by Garrett's frame-and-exducer naming (probable).
-  // scr (build 519): the Euro 6 Amarok V6 TDI (2016 facelift) meets it with urea SCR and an AdBlue tank (probable: VW press material by market).
+  // scr (build 520): the Euro 6 Amarok V6 TDI (2016 facelift) meets it with urea SCR and an AdBlue tank (probable: VW press material by market).
   {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['scr','boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm','compExd_mm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67,scr:true}},
   {cat:'American V8',name:'GM LT4 6.2 supercharged (Camaro ZL1)',real:{hp:650,hpRpm:6400,tq:881,tqRpm:3600},unsure:['boost_bar','compression'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.25,stroke_mm:92,compression:10,redline:6600,intake:'supercharger',boost_bar:0.65,scType:'roots',intercooler:'large',vvt:true,cam:'sport',injector:'direct',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true,taperRpm:4000,taperPct:27}},
 ];
@@ -10732,7 +10733,7 @@ function readEngineFromForm(){
     nitrous:g('edNitrous').value,
     cat:g('edCat').value,
     partFilter:g('edPartFilter').value==='yes',
-    scr:tp.ci&&g('edScr')?g('edScr').value==='yes':false,   // urea SCR (AdBlue), diesel only (build 519)
+    scr:tp.ci&&g('edScr')?g('edScr').value==='yes':false,   // urea SCR (AdBlue), diesel only (build 520)
     intakeSys:g('edIntakeSys').value,
     cam:g('edCam').value,egr:g('edEgr').value,
     vvt:g('edVVT').value==='yes',
@@ -10878,7 +10879,8 @@ function syncDesignEnable(){
   g('edTurboConfig').disabled=!turbo;
   // a vane ring sets its own throat, so the housing A/R is a fixed-housing choice only (build 168); a custom turboPart sets its own too
   g('edVGT').disabled=!turbo;g('edHousing').disabled=!turbo||turboCustom||g('edVGT').value==='yes';
-  g('edAntilag').disabled=!turbo;
+  if(tp.ci)g('edAntilag').value='no';
+  g('edAntilag').disabled=!turbo||tp.ci;   // anti-lag retards spark and bypasses the throttle: a diesel has neither
   if(g('edETurbo'))g('edETurbo').disabled=!turbo;
   g('edScType').disabled=intake!=='supercharger';
   // No poppet valvetrain on 2-stroke / rotary.
@@ -10899,6 +10901,9 @@ function syncDesignEnable(){
   // Fixed advance value only applies to spark-ignition in FIXED timing mode.
   g('edIgnAdv').disabled=tp.ci||g('edTiming').value!=='fixed';
   // Injector: diesel is direct-injection only; else DI needs an EFI intake.
+  // A diesel is fed by an injection pump (EFI or mechanical); carbs and throttle bodies are a spark engine's.
+  [...g('edIntakeSys').options].forEach(o=>{o.disabled=tp.ci&&!DIESEL_INTAKE_SYS.includes(o.value);});
+  if(tp.ci&&!DIESEL_INTAKE_SYS.includes(g('edIntakeSys').value))g('edIntakeSys').value='efi';
   const sys=INTAKE_SYS[g('edIntakeSys').value]||INTAKE_SYS.efi;
   if(tp.ci)g('edInjector').value='direct';
   g('edInjector').disabled=tp.ci||!sys.di;
@@ -10954,6 +10959,9 @@ function buildEngineCore(prevStoich,quiet){
   if(engine.ports||engine.ci||engine.cylinders<4||engine.cylinders%2!==0)engine.cylDeact=false;
   if(engine.ports||engine.ci)engine.vcr=false;
   if(engine.ci)engine.injector='direct';                   // diesel: direct injection
+  // A diesel's fuel goes in through an injection pump, electronic or mechanical: no carb venturi, no throttle bodies.
+  // Its turbo has no anti-lag either: that works by retarding spark and opening a throttle bypass, and it has neither.
+  if(engine.ci){if(!DIESEL_INTAKE_SYS.includes(engine.intakeSys))engine.intakeSys='efi';engine.antilag=false;}
   else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;engine.scr=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
   const fp=FUELS[engine.fuel]||FUELS.gasoline;
@@ -10992,7 +11000,7 @@ function buildEngineCore(prevStoich,quiet){
   //      taper" physics.
   // With both fixed, removing the bell takes test41 from 4.02% to 3.34%, leaves no preset peaking on
   // the limiter, and cuts the boost-threshold torque cliffs from 5 to 4. What remains fitted here:
-  //   · diesels keep it (their load runs through a throttle they should not have; see pumpingMEP),
+  //   · diesels dropped it with the four-strokes (they breathe through the same valve physics),
   //   · rotaries and two-strokes keep it (no poppet valves, so no trapping/Mach/float physics),
   //   · CAM.ampMul still scales veAmp by cam grade (+4% sport, +8% race): since build 122 only in the airflow
   //     estimates (exhaust pulse, blowdown, compressor demand), the fill table having taken over the charge.
@@ -11025,11 +11033,14 @@ function buildEngineCore(prevStoich,quiet){
   // (valvePumpMEP, gas-dynamics.js), so the ramp is gone.
   const catp=CAT[engine.cat]||CAT.stock;
   engine.catConv=catp.conv;engine.catRestrict=catp.restrict;
-  // The lambda sensor ahead of the catalyst (build 337): an engine with a catalyst and an ECU has one. An engine that
-  // runs lean of stoichiometric needs a wideband one: a diesel, and a direct-injection petrol (probable: stratified
-  // lean running is what DI was introduced for, and DI engines carry wideband sensors). Port injection holds lambda 1
-  // for its three-way catalyst and a switching (narrowband) sensor is enough. No catalyst, or a carburettor: none.
-  engine.lambdaSensor=engine.cat==='none'?'none':engine.ci?'wide':!engine.canAutoAFR?'none':engine.injector==='direct'?'wide':'narrow';
+  // The control lambda sensor (build 337; build 518): an engine with an ECU has one. It sits in the manifold or downpipe
+  // AHEAD of the catalyst and sets the mixture; only the downstream sensor, which monitors the catalyst, goes with it
+  // (Bosch Automotive Handbook, "Lambda closed-loop control": the upstream sensor controls, the downstream one monitors
+  // the catalyst), so taking the catalyst off leaves it. An engine that runs lean of stoichiometric needs a wideband one:
+  // a diesel, and a direct-injection petrol (probable: stratified lean running is what DI was introduced for, and DI
+  // engines carry wideband sensors). Port injection holds lambda 1 and a switching (narrowband) sensor is enough. No ECU
+  // (a carburettor, mechanical injection, a mechanical diesel pump): nothing reads a sensor, so none.
+  engine.lambdaSensor=!engine.canAutoAFR?'none':engine.ci||engine.injector==='direct'?'wide':'narrow';
   deriveFilter();   // the air filter's restriction, from its media and housing (build 210)
   deriveCarb();     // a carburettor's venturi, sized to the engine (build 244)
   engine.meteringEff=sys.metering;            // AFR precision → thermal efficiency
@@ -11062,7 +11073,8 @@ function buildEngineCore(prevStoich,quiet){
   // did not matter while only the bench used it, and the car now does (vehicleMassEff).
   engine.inertia=engineInertia(engine.loadRefTq);   // provisional; re-sized on the real peak below
   engine.brakeGain=engine.loadRefTq/220;   // dyno-brake torque per rpm over the hold target
-  engine.canDFCO=(engine.intakeSys==='efi'||engine.intakeSys==='itb');   // injection can cut fuel on overrun
+  // injection can cut fuel on overrun; every diesel does, its governor pulling the rack to zero fuel
+  engine.canDFCO=engine.ci||engine.intakeSys==='efi'||engine.intakeSys==='itb';
   // Cooling: radiator core capacity, plus a fixed fan contribution to airflow
   // that keeps the engine cool at low speed (idle) where ram-air is negligible.
   engine.radCap=RAD_CAP[engine.radiator]||1.0;
@@ -11683,8 +11695,12 @@ function mappedAFR(rpm,map){
 // The mixture actually burned. A diesel's injection system will not fuel past its full-load floor
 // (smoke, turbine temperature), whatever the map or the slider asks for.
 let o2Trim=1;   // the closed loop's live trim, set only while the live bench steps (updatePhysics)
+// A FIXED diesel (mechanical pump, or EFI set to manual) has no map to lean it: its slider is the full-rack mixture,
+// and the pedal moves the rack. Fuel per stroke goes with rack travel while the unthrottled air stays, so λ rises as
+// 1/pedal (Heywood §1.5, quality governing), the same law the AUTO map applies below its 45% row.
 function curAFR(rpm,map){
-  const afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  let afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  if(engine.ci&&engine.afrMode!=='auto'&&_ciLiveLoad!=null)afr/=Math.max(0.05,_ciLiveLoad);
   return engine.ci?Math.max(afr,engine.stoichAFR*dieselLambdaFloor(rpm)):afr;
 }
 // ---- Fuel-map visualiser: a load×RPM grid of the target AFR (shown when the mixture is AUTO) ----
@@ -13344,7 +13360,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   // Aftertreatment on the regulated species; oxidised CO/HC become extra CO2.
   const litoff=catLightOff(tCatC);
   let oxEff,redEff,pmEff=0;
-  if(engine.ci){   // a diesel's catalyst is a DOC (build 519): CO/HC, and only the soluble share of the PM; no NOx
+  if(engine.ci){   // a diesel's catalyst is a DOC (build 520): CO/HC, and only the soluble share of the PM; no NOx
     oxEff=engine.catConv*litoff;pmEff=DOC_SOF_FRAC*engine.catConv*litoff;redEff=0;
   }else{
     const lc=liveOsc?catStoreLambda(lam,burn,y,z):lam;   // the mixture the converter acts on, after its oxygen storage
@@ -13355,7 +13371,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   }
   const dCO=mCO*oxEff,dHC=mHC*oxEff;
   mCO-=dCO;mHC-=dHC;mNOx*=(1-redEff);mPM*=(1-pmEff);
-  // Urea SCR (build 519): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
+  // Urea SCR (build 520): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
   let def=0;
   if(engine.ci&&engine.scr){
     const tS=engine.cat==='none'?egtAt(rpm,map,lam)-273.15:(tCatC!=null?tCatC:450);   // decat: no brick model, the gas itself
@@ -13370,7 +13386,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   const mO2=Math.max(0,prod.o2-dCO*(0.5*MW_O2/MW_CO)-dHC*cFrac*(MW_O2/MW_C));
   return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2,def};
 }
-// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 519) ----
+// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 520) ----
 // A diesel's catalyst is an oxidation catalyst (DOC). With ~10% O2 in the gas it oxidises CO and HC but cannot reduce
 // NOx, and of the particulate it burns only the soluble organic fraction (SOF), not the carbon soot. SOF is ~25% of a
 // modern diesel's PM mass (10-40% by load; Majewski & Khair, "Diesel Emissions and Their Control", SAE 2006), so a DOC
@@ -13772,7 +13788,7 @@ function obdStep(dt){
   if(obd.flash&&obd.codes.P0300)obd.codes.P0300.status='confirmed';   // catalyst-damaging misfire: lit at once
 }
 function obdFreezeFrame(){
-  const ff={rpm:Math.round(state.rpm),load:Math.round(state.load*100),map:+state.map.toFixed(2),
+  const ff={rpm:Math.round(state.rpm),load:Math.round(state.load*100),map:+state.map.toFixed(2),thr:+state.throttle.toFixed(2),
     coolant:Math.round(state.coolant),oil:Math.round(state.oil),lam:+(state.afr/(engine.stoichAFR||14.7)).toFixed(2),
     boost:+(state.boostActual||0).toFixed(2),volt:+state.systemVoltage.toFixed(1),
     pMax:Math.round(state.cylPmax||0),preIgn:+(state.preIgn||0).toFixed(2)};
@@ -26820,7 +26836,9 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
   const Lmm=Math.max(30,(e.intakePart?e.intakePart.runnerL_mm:e.runnerVariable?RUNNER.long.mm:e.runnerL*1000-0.95*e.bore_mm));
   const rPx=clamp(Lmm/TRACT_MM,10,itX-x0-44),rX=itX-rPx;
   const thr=state.throttle;
-  const butterfly=(bx,r)=>{ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
+  // a diesel has no throttle on its air (mapTarget): the pedal moves the injection pump's rack, so no butterfly is drawn
+  let nBf=0;
+  const butterfly=(bx,r)=>{if(e.ci)return;nBf++;ctx.strokeStyle='#cfe';ctx.lineWidth=LW(2.4);ctx.beginPath();
     ctx.moveTo(px(bx-r*Math.cos(thr*1.4)),py(portYc-r*Math.sin(thr*1.4)));ctx.lineTo(px(bx+r*Math.cos(thr*1.4)),py(portYc+r*Math.sin(thr*1.4)));ctx.stroke();};
   vizPipe(px,py,LW,[[rX,portYc],[itX,portYc]],7,chargeCol);
   if(indiv){
@@ -26865,13 +26883,13 @@ function drawIntakeSide(px,py,S,F,LW,m,portYc,itX,crank){
     if(shortOn){ctx.moveTo(px(sx-5),py(portYc+5));ctx.lineTo(px(sx-1),py(portYc+11));}else{ctx.moveTo(px(sx-6),py(portYc+4.5));ctx.lineTo(px(sx+6),py(portYc+4.5));}
     ctx.stroke();
   }
-  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb};   // read by test90
+  drawIntakeSide.dbg={rPx,rX,itX,rLnow,indiv,carb,butterflies:nBf};   // read by test90
   ctx.fillStyle=C.intake;ctx.font=F(6.5);
-  ctx.fillText(tr('THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
+  ctx.fillText(tr(e.ci?'PEDAL (FUEL)':'THROTTLE')+' '+Math.round(thr*100)+'%',px(52),py(carb?portYc-34:portYc-14));
   ctx.fillStyle='#89b';ctx.font=F(6);
   ctx.fillText('MAP '+m.toFixed(2)+' bar',px(52),py(portYc+20));
   ctx.fillText('IAT '+Math.round(effIAT(m,state.rpm))+'C',px(52),py(portYc+30));
-  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv?' ITB':''),px(52),py(portYc+40));
+  ctx.fillText(tr('RUNNER')+' '+Math.round(rLnow*1000)+' mm'+(indiv&&!e.ci?' ITB':''),px(52),py(portYc+40));
   if(sc)drawSupercharger(px,py,S,F,LW,m,portYc,crank);
 }
 // A supercharger is driven off the crank by a belt: a Roots or a twin-screw on a ~2:1 pulley turns with
@@ -33653,7 +33671,7 @@ function updateUI(){
       pfEl.style.display='none';
     }
   }
-  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 519)
+  const defEl=document.getElementById('statDEF');   // AdBlue dosing, L/h (build 520)
   if(defEl){
     if(engine.ci&&engine.scr&&!isElectric()){defEl.style.display='';defEl.querySelector('.value').textContent=((state.emDEF||0)*3.6/ADBLUE_KG_L).toFixed(2);}
     else defEl.style.display='none';
@@ -43566,12 +43584,35 @@ function ecuNudge(steps){
   else if(ecu.map==='spark')adjustSkCell(steps);
   else adjustVeCell(steps);
 }
+// The pedal that holds a manifold pressure at an rpm in steady state, for HOLD CELL and REPRODUCE FREEZE FRAME. A
+// spark engine's rows are MAP, so this inverts mapTarget's throttle law, with the boost the live loop settles to at that
+// pedal (stepBoost: boostAvail, or the turbo shaft run to rest by advanceShaft), by bisection: MAP rises with pedal.
+// Floor 0.03: below it overrunFuelCut stops the burning, so no fired cell is held there. A diesel's rows are load, the
+// pedal itself (fmRowOf reads _ciLiveLoad = throttle), so its callers set that directly.
+function ecuSteadyBoost(rpm,thr){
+  if(engine.intake!=='turbo'||!engine.shaftJ)return boostAvail(rpm);
+  if(state.turboBlown)return 0;
+  let E=state.shaftE||0,b=state.boostActual||0;
+  for(let i=0;i<60;i++){const r=advanceShaft(E,rpm,b,thr,0.1);E=r.shaftE;b=r.boost;}   // 6 s at the live step
+  return b;
+}
+function ecuMapAtThr(rpm,thr){
+  const Pup=upstreamAtm(ecuSteadyBoost(rpm,thr)),tArea=IDLE_AIR+(1-IDLE_AIR)*Math.pow(thr,1.2);
+  return clamp(Pup*tArea/(tArea+THR_K*(rpm/1000)*(1-tArea)),0.12,Pup);
+}
+function ecuThrottleFor(rpm,map){
+  let lo=0.03,hi=1;
+  if(ecuMapAtThr(rpm,hi)<=map)return hi;
+  if(ecuMapAtThr(rpm,lo)>=map)return lo;
+  for(let i=0;i<20;i++){const m=0.5*(lo+hi);if(ecuMapAtThr(rpm,m)<map)lo=m;else hi=m;}
+  return 0.5*(lo+hi);
+}
 function ecuHold(){
   const sel=ecuSel();
   if(!sel||!engine){flash(tr('Tap a cell to select'));return;}
   const rpm=fmRpmAt(sel.c),aim=Math.min(rpm,0.99*engine.redline);
   state.load=loadForRpm(aim);
-  state.throttle=clamp(fmMapAtRC(sel.r,sel.c)/Math.max(0.4,engine.mapMax||1),0.08,1);
+  state.throttle=engine.ci?fmLoadAt(sel.r):ecuThrottleFor(aim,fmMapAt(sel.r));
   if(typeof syncSliders==='function')syncSliders();
   if(vizMode!=='engine')setTab('engine');
   flash(tr('HOLD CELL')+' • '+Math.round(rpm)+' rpm');
@@ -43733,10 +43774,11 @@ function ecuRenderDiag(){
 }
 function ecuReproduce(k){
   const f=obd.codes[k]&&obd.codes[k].ff;if(!f||!engine)return;
-  state.load=loadForRpm(Math.min(f.rpm,0.99*engine.redline));
+  const aim=Math.min(f.rpm,0.99*engine.redline);
+  state.load=loadForRpm(aim);
   state.coolant=f.coolant;
   if(engine.afrMode!=='auto')state.afr=f.lam*(engine.stoichAFR||14.7);
-  state.throttle=clamp((f.map||1)/Math.max(0.4,engine.mapMax||1),0.08,1);
+  state.throttle=engine.ci?(f.thr!=null?f.thr:clamp((f.map||1)/wotMapAt(aim),0,1)):ecuThrottleFor(aim,f.map||1);
   if(typeof syncSliders==='function')syncSliders();
   if(vizMode!=='engine'&&vizMode!=='dyno')setTab('engine');
   flash(tr('FREEZE FRAME')+' • '+k);

@@ -222,7 +222,7 @@ function obdStep(dt){
   if(obd.flash&&obd.codes.P0300)obd.codes.P0300.status='confirmed';   // catalyst-damaging misfire: lit at once
 }
 function obdFreezeFrame(){
-  const ff={rpm:Math.round(state.rpm),load:Math.round(state.load*100),map:+state.map.toFixed(2),
+  const ff={rpm:Math.round(state.rpm),load:Math.round(state.load*100),map:+state.map.toFixed(2),thr:+state.throttle.toFixed(2),
     coolant:Math.round(state.coolant),oil:Math.round(state.oil),lam:+(state.afr/(engine.stoichAFR||14.7)).toFixed(2),
     boost:+(state.boostActual||0).toFixed(2),volt:+state.systemVoltage.toFixed(1),
     pMax:Math.round(state.cylPmax||0),preIgn:+(state.preIgn||0).toFixed(2)};

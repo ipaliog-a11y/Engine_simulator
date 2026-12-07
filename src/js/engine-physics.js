@@ -250,8 +250,12 @@ function mappedAFR(rpm,map){
 // The mixture actually burned. A diesel's injection system will not fuel past its full-load floor
 // (smoke, turbine temperature), whatever the map or the slider asks for.
 let o2Trim=1;   // the closed loop's live trim, set only while the live bench steps (updatePhysics)
+// A FIXED diesel (mechanical pump, or EFI set to manual) has no map to lean it: its slider is the full-rack mixture,
+// and the pedal moves the rack. Fuel per stroke goes with rack travel while the unthrottled air stays, so λ rises as
+// 1/pedal (Heywood §1.5, quality governing), the same law the AUTO map applies below its 45% row.
 function curAFR(rpm,map){
-  const afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  let afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  if(engine.ci&&engine.afrMode!=='auto'&&_ciLiveLoad!=null)afr/=Math.max(0.05,_ciLiveLoad);
   return engine.ci?Math.max(afr,engine.stoichAFR*dieselLambdaFloor(rpm)):afr;
 }
 // ---- Fuel-map visualiser: a load×RPM grid of the target AFR (shown when the mixture is AUTO) ----
@@ -1911,7 +1915,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   // Aftertreatment on the regulated species; oxidised CO/HC become extra CO2.
   const litoff=catLightOff(tCatC);
   let oxEff,redEff,pmEff=0;
-  if(engine.ci){   // a diesel's catalyst is a DOC (build 519): CO/HC, and only the soluble share of the PM; no NOx
+  if(engine.ci){   // a diesel's catalyst is a DOC (build 520): CO/HC, and only the soluble share of the PM; no NOx
     oxEff=engine.catConv*litoff;pmEff=DOC_SOF_FRAC*engine.catConv*litoff;redEff=0;
   }else{
     const lc=liveOsc?catStoreLambda(lam,burn,y,z):lam;   // the mixture the converter acts on, after its oxygen storage
@@ -1922,7 +1926,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   }
   const dCO=mCO*oxEff,dHC=mHC*oxEff;
   mCO-=dCO;mHC-=dHC;mNOx*=(1-redEff);mPM*=(1-pmEff);
-  // Urea SCR (build 519): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
+  // Urea SCR (build 520): reduces the NOx left, when its brick is hot enough to dose; AdBlue follows the NO converted.
   let def=0;
   if(engine.ci&&engine.scr){
     const tS=engine.cat==='none'?egtAt(rpm,map,lam)-273.15:(tCatC!=null?tCatC:450);   // decat: no brick model, the gas itself
@@ -1937,7 +1941,7 @@ function calcPipeEmissions(rpm,map,lam,burn,shortHC,coolantC,tCatC,liveOsc){
   const mO2=Math.max(0,prod.o2-dCO*(0.5*MW_O2/MW_CO)-dHC*cFrac*(MW_O2/MW_C));
   return{co:mCO,hc:mHC,nox:mNOx,pm:mPM,pmTrapped,co2:mCO2,o2:mO2,def};
 }
-// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 519) ----
+// ---- Diesel aftertreatment: oxidation catalyst and urea SCR (build 520) ----
 // A diesel's catalyst is an oxidation catalyst (DOC). With ~10% O2 in the gas it oxidises CO and HC but cannot reduce
 // NOx, and of the particulate it burns only the soluble organic fraction (SOF), not the carbon soot. SOF is ~25% of a
 // modern diesel's PM mass (10-40% by load; Majewski & Khair, "Diesel Emissions and Their Control", SAE 2006), so a DOC

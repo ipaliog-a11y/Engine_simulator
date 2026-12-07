@@ -14,6 +14,7 @@ const INTAKE_SYS={
   efi:      {label:'EFI (SINGLE TB)', metering:1.00,idle:0,  di:true},
   itb:      {label:'EFI (ITB)',       metering:1.00,idle:180,di:true,perCyl:true}
 };
+const DIESEL_INTAKE_SYS=['efi','mech'];   // a diesel's injection pump, electronic or mechanical
 // Air filter (build 210): the factory systems, as what they restrict at the engine's peak flow. Until build 210 each was
 // a VE loss fitted in proportion to rpm (stock -4% at the redline, stacks +2%); now the restriction is the filter's
 // own pressure drop at the flow it passes (parts.js: the media by Darcy's law, the housing by its velocity head), and
@@ -194,18 +195,18 @@ const PRESETS=[
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:9.0,redline:8000,intake:'turbo',boost_bar:0.7,turboSize:'small',turboConfig:'sequential',injector:'port',octane:98,intercooler:'small',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
   {cat:'Rotary',name:'Mazda 13B-MSP Renesis (RX-8)',real:{hp:232,hpRpm:8200,tq:211,tqRpm:5500},
    engine:{type:'rotary',cylinders:2,bore_mm:105,stroke_mm:80,ecc_mm:15,compression:10.0,redline:9000,injector:'port',octane:98,exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true}},
-  // scr off (build 519): the Mk7 Golf met Euro 5/6 in Europe with a NOx storage catalyst, not modelled; US 2015 cars had urea SCR (probable).
+  // scr off (build 520): the Mk7 Golf met Euro 5/6 in Europe with a NOx storage catalyst, not modelled; US 2015 cars had urea SCR (probable).
   {cat:'Diesel',name:'VW EA288 2.0 TDI (Golf 150)',real:{hp:148,hpRpm:3500,tq:320,tqRpm:1750},unsure:['scr','runner'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:4,bore_mm:81.0,stroke_mm:95.5,compression:16.2,redline:4800,intake:'turbo',boost_bar:1.3,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:44,tqLimit:320,govRpm:4000}},
   // compExd_mm 60 (build 499): Garrett GTB2260VK (777853 family) on the N57D30; rebuilders' OE-pattern wheels list 44.5 / 60.4 mm (probable: parts listings, not a BMW or Garrett sheet).
-  // scr off (build 519): the European F30 330d met Euro 6 with a NOx storage catalyst, not modelled; US diesels used urea SCR (probable).
+  // scr off (build 520): the European F30 330d met Euro 6 with a NOx storage catalyst, not modelled; US diesels used urea SCR (probable).
   {cat:'Diesel',name:'BMW N57 3.0d (330d F30)',real:{hp:254,hpRpm:4000,tq:560,tqRpm:2000},unsure:['scr','boost_bar','runner','compExd_mm'],
    engine:{valvetrain:'dohc-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:84.0,stroke_mm:90.0,compression:16.5,redline:5000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:54,tqLimit:560,govRpm:4000}},
   // GM: rated 2800 rpm, maximum powered speed 3450 (the governed maximum; it was 3800 here, unsure)
-  // scr (build 519): the L5P runs DOC + urea SCR (DEF) + DPF, as every Duramax since the 2011 LML (GM Duramax L5P release, 2016).
+  // scr (build 520): the L5P runs DOC + urea SCR (DEF) + DPF, as every Duramax since the 2011 LML (GM Duramax L5P release, 2016).
   {cat:'Diesel',name:'GM Duramax L5P 6.6 (Silverado HD)',real:{hp:445,hpRpm:2800,tq:1234,tqRpm:1600},unsure:['boost_bar','runner'],
    engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:103.0,stroke_mm:99.0,compression:16.0,redline:3450,intake:'turbo',boost_bar:1.9,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',taperRpm:2000,taperPct:51,govRpm:2800,scr:true}},
-  // scr (build 519): the Ram HD 6.7 carries DOC, DPF and urea SCR with DEF since the 2013 model year (Ram Trucks, 2012 release).
+  // scr (build 520): the Ram HD 6.7 carries DOC, DPF and urea SCR with DEF since the 2013 model year (Ram Trucks, 2012 release).
   {cat:'Diesel',name:'Cummins 6.7 (Ram HD 2019 HO)',real:{hp:400,hpRpm:2800,tq:1356,tqRpm:1800},unsure:['redline','runner'],   // compression and boost: the 2019 Stellantis press kit (build 199)
    engine:{valvetrain:'ohv-roller',type:'diesel',vvt:false,cylinders:6,bore_mm:107.0,stroke_mm:124.0,compression:16.2,redline:3500,intake:'turbo',boost_bar:2.28,turboSize:'large',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',runner:'short',govRpm:2800,taperRpm:2000,taperPct:38,scr:true}},
   {cat:'Two-Stroke',name:'Yamaha RD350LC (2-stroke twin)',real:{hp:46,hpRpm:8500,tq:40,tqRpm:8000},unsure:['silencer','compression','redline'],
@@ -217,7 +218,7 @@ const PRESETS=[
   {cat:'Performance SUV',name:'Chrysler 6.4 Hemi (Grand Cherokee SRT)',real:{hp:470,hpRpm:6000,tq:630,tqRpm:4300},unsure:['stroke_mm'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.9,stroke_mm:94.6,compression:10.9,redline:6400,vvt:true,cam:'sport',injector:'port',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
   // compExd_mm 48 (build 499): IHI VB22/VB23 (RHV4 cartridge) pair, 37.2 / 48.0 mm compressor wheel per a VB23 parts listing (probable).
   // tqLimit 650 (build 499): Toyota quoted 650 Nm as a plateau, 1600-2800 rpm (GoAuto, 2007-09-21); spec aggregators give 1600-2600 (probable).
-  // scr off (build 519): the 2015 VX (Australia/Gulf spec) has DOC + DPF and no AdBlue system (probable).
+  // scr off (build 520): the 2015 VX (Australia/Gulf spec) has DOC + DPF and no AdBlue system (probable).
   {cat:'Diesel',name:'Toyota 1VD-FTV 4.5 V8 diesel (Land Cruiser 200)',real:{hp:272,hpRpm:3600,tq:650,tqRpm:1600},unsure:['scr','boost_bar','redline','vgt','compExd_mm','tqLimit'],engine:{type:'diesel',vvt:false,cylinders:8,layout:'v',bore_mm:86,stroke_mm:96,compression:16.8,redline:4500,govRpm:3600,intake:'turbo',boost_bar:1.4,turboSize:'medium',compExd_mm:48,turboConfig:'twin',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:650,taperRpm:1600,taperPct:20}},
   {cat:'Track',name:'Radical RPE 1500 Suzuki-based I4 (SR3 RSX)',real:{hp:210,hpRpm:10000,tq:179,tqRpm:7000},unsure:['silencer','bore_mm','stroke_mm','compression','redline','hp','hpRpm','tq','tqRpm'],engine:{cylinders:4,bore_mm:81,stroke_mm:72.8,compression:12.5,redline:10500,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',valveMat:'titanium',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
   {cat:'Track',name:'Ford Duratec 2.3 Cosworth (BAC Mono)',real:{hp:280,hpRpm:7700,tq:280,tqRpm:6000},unsure:['silencer','compression','redline','hpRpm','tq','tqRpm','intakeSys'],engine:{cylinders:4,bore_mm:87.5,stroke_mm:94,compression:12,redline:8000,intakeSys:'itb',airFilter:'none',cam:'race',vvt:false,valveSpring:'race',injector:'port',exhaust:'race',silencer:'absorptive',cat:'none',octane:98,radiator:'large',oilCooler:true}},
@@ -266,11 +267,11 @@ const PRESETS=[
   {cat:'NA Sports',name:'Mazda Skyactiv-G 2.0 (MX-5 ND)',real:{hp:160,hpRpm:6000,tq:200,tqRpm:4600},unsure:['bore_mm','stroke_mm'],engine:{cylinders:4,bore_mm:83.5,stroke_mm:91.2,compression:13,redline:6800,cam:'stock',vvt:true,injector:'direct',octane:95,exhaust:'sport',airFilter:'stock'}},
   {cat:'Supercar',era:'2000s',name:'Dodge Viper 8.4 V10 (SRT-10)',real:{hp:600,hpRpm:6100,tq:760,tqRpm:5000},unsure:['silencer','bore_mm','stroke_mm','compression'],engine:{valvetrain:'ohv-roller',cylinders:10,layout:'v',valves:2,bore_mm:103,stroke_mm:100.6,compression:10.2,redline:6400,vvt:false,cam:'race',valveSpring:'perf',injector:'port',octane:91,exhaust:'race',silencer:'absorptive',airFilter:'perf',radiator:'large',oilCooler:true}},
   {cat:'NA Sports',name:'Mercedes-AMG M156 6.2 V8 (C63 W204)',real:{hp:457,hpRpm:6800,tq:600,tqRpm:5000},unsure:['bore_mm','stroke_mm','compression'],engine:{cylinders:8,layout:'v',bore_mm:102.2,stroke_mm:94.6,compression:11.3,redline:7200,cam:'sport',vvt:true,valveSpring:'perf',injector:'port',octane:98,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true}},
-  // scr off (build 519): the 2016 130 kW Hilux has DOC + DPF; AdBlue SCR came with later Euro 6d / 2024 models (probable).
+  // scr off (build 520): the 2016 130 kW Hilux has DOC + DPF; AdBlue SCR came with later Euro 6d / 2024 models (probable).
   {cat:'Diesel',name:'Toyota 1GD-FTV 2.8 diesel (Hilux)',real:{hp:177,hpRpm:3400,tq:450,tqRpm:1600},unsure:['scr','boost_bar','redline'],engine:{type:'diesel',vvt:false,cylinders:4,bore_mm:92,stroke_mm:103.6,compression:15.6,redline:4500,govRpm:3400,intake:'turbo',boost_bar:1.4,turboSize:'small',vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:450,taperRpm:1600,taperPct:23}},
   // compExd_mm 60 (build 499): Garrett GTD2060V for the Amarok 3.0 V6; Garrett's spec sheet (930592-5001S) gives a 47 / 60 mm compressor wheel. That is
   // the PowerMax replacement; the OE wheel's exducer is taken as the same 60 mm by Garrett's frame-and-exducer naming (probable).
-  // scr (build 519): the Euro 6 Amarok V6 TDI (2016 facelift) meets it with urea SCR and an AdBlue tank (probable: VW press material by market).
+  // scr (build 520): the Euro 6 Amarok V6 TDI (2016 facelift) meets it with urea SCR and an AdBlue tank (probable: VW press material by market).
   {cat:'Diesel',name:'VW 3.0 V6 TDI (Amarok)',real:{hp:224,hpRpm:3000,tq:550,tqRpm:1400},unsure:['scr','boost_bar','compression','bore_mm','stroke_mm','redline','hpRpm','compExd_mm'],engine:{type:'diesel',vvt:false,cylinders:6,layout:'v',bore_mm:83,stroke_mm:91.4,compression:16,redline:5000,govRpm:3000,intake:'turbo',boost_bar:1.5,turboSize:'medium',compExd_mm:60,vgt:true,injector:'direct',intercooler:'large',exhaust:'stock',airFilter:'stock',radiator:'large',oilCooler:true,tqLimit:550,taperRpm:1500,taperPct:67,scr:true}},
   {cat:'American V8',name:'GM LT4 6.2 supercharged (Camaro ZL1)',real:{hp:650,hpRpm:6400,tq:881,tqRpm:3600},unsure:['boost_bar','compression'],engine:{valvetrain:'ohv-roller',cylinders:8,layout:'v',valves:2,bore_mm:103.25,stroke_mm:92,compression:10,redline:6600,intake:'supercharger',boost_bar:0.65,scType:'roots',intercooler:'large',vvt:true,cam:'sport',injector:'direct',octane:91,exhaust:'sport',airFilter:'perf',radiator:'large',oilCooler:true,taperRpm:4000,taperPct:27}},
 ];
