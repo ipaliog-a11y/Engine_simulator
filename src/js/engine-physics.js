@@ -250,8 +250,12 @@ function mappedAFR(rpm,map){
 // The mixture actually burned. A diesel's injection system will not fuel past its full-load floor
 // (smoke, turbine temperature), whatever the map or the slider asks for.
 let o2Trim=1;   // the closed loop's live trim, set only while the live bench steps (updatePhysics)
+// A FIXED diesel (mechanical pump, or EFI set to manual) has no map to lean it: its slider is the full-rack mixture,
+// and the pedal moves the rack. Fuel per stroke goes with rack travel while the unthrottled air stays, so λ rises as
+// 1/pedal (Heywood §1.5, quality governing), the same law the AUTO map applies below its 45% row.
 function curAFR(rpm,map){
-  const afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  let afr=engine.afrMode==='auto'?veMeteredAFR(rpm,map,mappedAFR(rpm,map))*o2Trim:state.afr;
+  if(engine.ci&&engine.afrMode!=='auto'&&_ciLiveLoad!=null)afr/=Math.max(0.05,_ciLiveLoad);
   return engine.ci?Math.max(afr,engine.stoichAFR*dieselLambdaFloor(rpm)):afr;
 }
 // ---- Fuel-map visualiser: a load×RPM grid of the target AFR (shown when the mixture is AUTO) ----

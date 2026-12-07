@@ -181,7 +181,8 @@ function syncDesignEnable(){
   g('edTurboConfig').disabled=!turbo;
   // a vane ring sets its own throat, so the housing A/R is a fixed-housing choice only (build 168); a custom turboPart sets its own too
   g('edVGT').disabled=!turbo;g('edHousing').disabled=!turbo||turboCustom||g('edVGT').value==='yes';
-  g('edAntilag').disabled=!turbo;
+  if(tp.ci)g('edAntilag').value='no';
+  g('edAntilag').disabled=!turbo||tp.ci;   // anti-lag retards spark and bypasses the throttle: a diesel has neither
   if(g('edETurbo'))g('edETurbo').disabled=!turbo;
   g('edScType').disabled=intake!=='supercharger';
   // No poppet valvetrain on 2-stroke / rotary.
@@ -202,6 +203,9 @@ function syncDesignEnable(){
   // Fixed advance value only applies to spark-ignition in FIXED timing mode.
   g('edIgnAdv').disabled=tp.ci||g('edTiming').value!=='fixed';
   // Injector: diesel is direct-injection only; else DI needs an EFI intake.
+  // A diesel is fed by an injection pump (EFI or mechanical); carbs and throttle bodies are a spark engine's.
+  [...g('edIntakeSys').options].forEach(o=>{o.disabled=tp.ci&&!DIESEL_INTAKE_SYS.includes(o.value);});
+  if(tp.ci&&!DIESEL_INTAKE_SYS.includes(g('edIntakeSys').value))g('edIntakeSys').value='efi';
   const sys=INTAKE_SYS[g('edIntakeSys').value]||INTAKE_SYS.efi;
   if(tp.ci)g('edInjector').value='direct';
   g('edInjector').disabled=tp.ci||!sys.di;
@@ -255,6 +259,9 @@ function buildEngineCore(prevStoich,quiet){
   if(engine.ports||engine.ci||engine.cylinders<4||engine.cylinders%2!==0)engine.cylDeact=false;
   if(engine.ports||engine.ci)engine.vcr=false;
   if(engine.ci)engine.injector='direct';                   // diesel: direct injection
+  // A diesel's fuel goes in through an injection pump, electronic or mechanical: no carb venturi, no throttle bodies.
+  // Its turbo has no anti-lag either: that works by retarding spark and opening a throttle bypass, and it has neither.
+  if(engine.ci){if(!DIESEL_INTAKE_SYS.includes(engine.intakeSys))engine.intakeSys='efi';engine.antilag=false;}
   else{engine.railPress='stock';engine.pilotSplit=false;engine.glowPlugs=false;}
   // Fuel: energy content, stoichiometry, knock rating and charge cooling.
   const fp=FUELS[engine.fuel]||FUELS.gasoline;
@@ -293,7 +300,7 @@ function buildEngineCore(prevStoich,quiet){
   //      taper" physics.
   // With both fixed, removing the bell takes test41 from 4.02% to 3.34%, leaves no preset peaking on
   // the limiter, and cuts the boost-threshold torque cliffs from 5 to 4. What remains fitted here:
-  //   · diesels keep it (their load runs through a throttle they should not have; see pumpingMEP),
+  //   · diesels dropped it with the four-strokes (they breathe through the same valve physics),
   //   · rotaries and two-strokes keep it (no poppet valves, so no trapping/Mach/float physics),
   //   · CAM.ampMul still scales veAmp by cam grade (+4% sport, +8% race): since build 122 only in the airflow
   //     estimates (exhaust pulse, blowdown, compressor demand), the fill table having taken over the charge.
@@ -363,7 +370,8 @@ function buildEngineCore(prevStoich,quiet){
   // did not matter while only the bench used it, and the car now does (vehicleMassEff).
   engine.inertia=engineInertia(engine.loadRefTq);   // provisional; re-sized on the real peak below
   engine.brakeGain=engine.loadRefTq/220;   // dyno-brake torque per rpm over the hold target
-  engine.canDFCO=(engine.intakeSys==='efi'||engine.intakeSys==='itb');   // injection can cut fuel on overrun
+  // injection can cut fuel on overrun; every diesel does, its governor pulling the rack to zero fuel
+  engine.canDFCO=engine.ci||engine.intakeSys==='efi'||engine.intakeSys==='itb';
   // Cooling: radiator core capacity, plus a fixed fan contribution to airflow
   // that keeps the engine cool at low speed (idle) where ram-air is negligible.
   engine.radCap=RAD_CAP[engine.radiator]||1.0;
