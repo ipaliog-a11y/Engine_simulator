@@ -18,6 +18,17 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
+### Taking the catalyst off leaves the lambda sensor (build 237)
+
+- A decat engine lost its lambda sensor, and so its closed-loop fuel trim and its P0171/P0172 codes. On a real car the
+  control sensor sits ahead of the catalyst and stays; only the downstream one, which monitors the catalyst, goes with
+  it (P0420 already covers that). Source: Bosch Automotive Handbook, lambda closed-loop control.
+- The rule is now: no ECU (carburettor, mechanical injection) none; diesel or direct injection wideband; port injection
+  narrowband, catalyst or not. A diesel on mechanical injection had a wideband sensor with nothing to read it; it has
+  none now.
+- Guide (emissions page) updated; its Greek is now stale on that sentence (Greek paused). test207's "no catalyst" case
+  becomes "mechanical injection"; test310 is new.
+
 ### The ECU's HOLD CELL and REPRODUCE FREEZE FRAME land on their cell (build 237)
 
 - Both buttons set the pedal to MAP / mapMax, which ignored the throttle law (the plate against the engine's draw,
