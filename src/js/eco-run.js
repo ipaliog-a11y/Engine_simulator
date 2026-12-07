@@ -14,7 +14,7 @@ function ecoMinTime(line,speedCap,eco){
   const tqAt=rpm=>{if(rpm<=curve[0].rpm)return curve[0].tq;for(let i=1;i<curve.length;i++){if(rpm<=curve[i].rpm){const a=curve[i-1],b=curve[i];return a.tq+(b.tq-a.tq)*(rpm-a.rpm)/(b.rpm-a.rpm);}}return curve[curve.length-1].tq;};
   const m=vehicle.mass,rT=vehicle.rTire,fd=vehicle.finalDrive,eff=vehicle.driveEff,ratios=vehicle.ratios;
   const idle=pt.idleRpm(),rl=pt.maxRpm(),TWO_PI=Math.PI*2;
-  const df=vehicle.df||DIFF.open,dCorner=df.corner!=null?df.corner:1;
+  const df=vehicle.df||DIFF.open,dCorner=globalThis.L8&&L8.diff?1:df.corner!=null?df.corner:1;
   const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q).mu*dCorner;
   const axleTqMax=Math.max(1,curve.reduce((a,q)=>Math.max(a,q.tq),0)*ratios[0]*fd*(vehicle.gb&&vehicle.gb.mult||1));
   const rho=envAirRho(),vW=envWind(),vAir=v=>Math.max(0,v+vW);

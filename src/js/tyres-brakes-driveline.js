@@ -666,7 +666,31 @@ function axleLatCap(Nax,d,FzRef,sg,cf){
 // wheels (build 217): the car's warp q.kw (rad) and its rate along the line q.kws (rad/m) twist it through the springs,
 // bars and dampers, the warp moment Mk = K_warp kw + C_warp kws v, and each axle's outside tyre gains or loses Mk over its
 // track (front and rear opposite: the diagonal pair gains, the other loses).
-function latBalance(N,ay,dn,ax,v,q){
+// L8: the driven axle's differential turns the car out of the corner. Through a bend the outside wheel rolls the longer
+// path, faster by dw = v k t / r, and a coupled diff carries torque from the faster wheel to the slower: the inside
+// wheel drives harder, the outside less, a yaw moment Tc t / r against the turn (Milliken & Milliken, RCVD ch. 20), as the
+// stepped car's diff passes it (diffCoupling). Tc by type: a viscous coupling c dw on the speed the slip leaves it,
+// Tc = Tstick x / (1 + x), x = 2 c v / (r^2 Cs); a friction pack pre + L |Td| (Lc on
+// the coast), Td the driven wheels' torque; a spool whatever holds the wheels together. Each is at most that stick
+// torque: the two tyres taking up the speed difference as slip, dk = t k, on their longitudinal stiffness 3 muX Fz /
+// slipOpt (driveTyre's) in series, Cs = 2 Co Ci / (Co + Ci), dF = Cs dk, Tstick = dF r / 2. The M3 E46 at tech 305: 139 Nm
+// here, 136 from the stepped car's rear forces.
+const DIFF_COUPLE=new WeakMap();
+function diffYawMoment(k,v,Nf,Nr,Mroll,lt,tF,tR,Td){
+  const df=vehicle.df;if(!df||df===DIFF.open||!(df.lock>0))return 0;
+  let D=DIFF_COUPLE.get(df);if(!D||D.name!==(vehicle.body&&vehicle.body.name)){D=diffCoupling(df,vehicle.body&&vehicle.body.name);D.name=vehicle.body&&vehicle.body.name;
+    const cc=vehicle.drive==='awd'?centreCoupling(vehicle):null;D.fS=cc&&cc.f!=null?cc.f:0.5;DIFF_COUPLE.set(df,D);}
+  const r=vehicle.rTire,dr=vehicle.drive,fS=dr==='fwd'?1:dr==='awd'?D.fS:0;
+  let M=0;
+  for(const [f,sh] of [[1,fS],[0,1-fS]]){if(!(sh>0))continue;
+    const t=f?tF:tR,Nax=f?Nf:Nr,d=Mroll*(f?lt:1-lt)/Math.max(0.8,t),o=clamp(Nax/2+d,0,Nax),i=Nax-o,ref=f?vehicle.FzRefF:vehicle.FzRef;
+    const Co=3*tyreMuX(o,ref)*o/TYRE_SLIP_OPT,Ci=i>0?3*tyreMuX(i,ref)*i/TYRE_SLIP_OPT:0,stick=(Co+Ci>0?2*Co*Ci/(Co+Ci):0)*t*k*r/2;
+    const T=sh*Td;const x=D.type==='visc'&&stick>0?2*D.c*v/(r*r*(2*Co*Ci/(Co+Ci))):0;
+    let Tc=D.type==='spool'?stick:D.type==='visc'?stick*x/(1+x):D.pre+(T<0?D.Lc:D.L)*Math.abs(T);
+    M+=Math.min(Tc,stick)*t/r;}
+  return M;
+}
+function latBalance(N,ay,dn,ax,v,q,Td){
   const m=vehicle.mass,fWt=vehicle.fWt||0.55,aF=vehicle.aeroBal!=null?vehicle.aeroBal:0.5,lt=vehicle.lltdF!=null?vehicle.lltdF:fWt;
   const tr=ax||0;   // longitudinal load transfer onto the front (N): braking +, accelerating -
   const Nf=clamp((N-(dn||0))*fWt+(dn||0)*aF+tr,0.05*N,0.95*N),Nr=N-Nf;
@@ -681,14 +705,13 @@ function latBalance(N,ay,dn,ax,v,q){
   const L8T=globalThis.L8;let cF2=capF,cR2=capR;
   if(L8T&&(L8T.steer||L8T.diff)&&v>1&&Math.abs(ay)>0.1){
     const L=vehicle.wb,k=Math.abs(ay)/(v*v),cc=vehicle.tyreCC||tyreCC(vehicle.tireType);let M=0,cs=1;
-    if(L8T.steer){const dF=M*0+ (M*lt),o=clamp(Nf/2+M*0+(m*Math.abs(ay)*vehicle.cg)*lt/Math.max(0.8,tF),0,Nf),inr=Nf-o;
+    if(L8T.steer){const o=clamp(Nf/2+(m*Math.abs(ay)*vehicle.cg)*lt/Math.max(0.8,tF),0,Nf),inr=Nf-o;
       const tpF=3*tyreMu(o,vehicle.FzRefF)/(cc*tyreCCLoad(o/vehicle.FzRefF)),oR=clamp(Nr/2+(m*Math.abs(ay)*vehicle.cg)*(1-lt)/Math.max(0.8,tR),0,Nr);
       const tpR=3*tyreMu(oR,vehicle.FzRef)/(cc*tyreCCLoad(oR/vehicle.FzRef)),uR=clamp(m*Math.abs(ay)*(1-fWt)/Math.max(1,capR),0,1);
       const d=L*k+Math.atan(tpF)-Math.atan(tpR*(1-Math.cbrt(1-uR)));cs=Math.cos(d);
       const Fo=latCamberF(ay,cF,rF)*tyreMu(o,vehicle.FzRefF)*o,Fi=latCamberIn(ay,cF,rF)*(inr>0?tyreMu(inr,vehicle.FzRefF)*inr:0);
       M+=(Fo-Fi)*Math.sin(d)*tF/2;}
-    if(L8T.diff&&vehicle.drive!=='fwd'){const D=diffCoupling(vehicle.df,vehicle.body&&vehicle.body.name),r=vehicle.rTire;
-      if(D.type==='visc')M+=D.c*(v*k*tR/r)*tR/r;}
+    if(L8T.diff)M+=diffYawMoment(k,v,Nf,Nr,Math.abs(ay)*m*vehicle.cg,lt,tF,tR,Td||0);
     cF2=capF*cs-M/L;cR2=capR+M/L;}
   const muF=cF2/Math.max(1,fWt*N),muR=cR2/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF:cF2,capR:cR2,Nf,Nr};

@@ -342,7 +342,7 @@ function simulateLapCore(key,opts){
   const m=vehicle.mass,rT=vehicle.rTire,fd=vehicle.finalDrive,eff=vehicle.driveEff,ratios=vehicle.ratios;
   const idle=pt.idleRpm(),rl=pt.maxRpm(),TWO_PI=Math.PI*2;
   const df=vehicle.df||DIFF.open;
-  const dCorner=df.corner!=null?df.corner:1;   // locking the diff scrubs lateral grip
+  const dCorner=globalThis.L8&&L8.diff?1:df.corner!=null?df.corner:1;   // L8: the diff's yaw moment (diffYawMoment) replaces the table's scrub   // locking the diff scrubs lateral grip
   // Driver aids & AWD centre coupling (Bosch Automotive Handbook; Milliken & Milliken RCVD ch. 18):
   const aids=vehicle.aids||{}, absOn=aids.abs!==false;
   const tcOn=aids.tc!=null?!!aids.tc:vehicle.tc!==false;
@@ -353,7 +353,7 @@ function simulateLapCore(key,opts){
   const espGripF=espS<1?3*espS-3*espS*espS+espS*espS*espS:1;
   // Lateral grip at a normal load and lateral acceleration: the tyres under load transfer and roll
   // camber (latMuEff, build 109), less the diff's scrub and any tight ESP slip-angle gate.
-  const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q).mu*dCorner*espGripF;   // vv: the speed, for the downforce's share of N and the road's bumps
+  const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q,steadyTd(N,ay,vv,q)).mu*dCorner*espGripF;   // vv: the speed, for the downforce's share of N and the road's bumps
   const axleTqMax=Math.max(1,curve.reduce((a,q)=>Math.max(a,q.tq),0)*ratios[0]*fd*(vehicle.gb&&vehicle.gb.mult||1));
   const airC=opts&&opts.air!=null?opts.air:null;
   const rho=airC!=null?AIR_RHO*pAmbAtm(opts&&opts.alt_m)*(273.15+22)/Math.max(200,273.15+airC):envAirRho(opts);
@@ -371,6 +371,8 @@ function simulateLapCore(key,opts){
   const normalLoad=(i,vv)=>loadAt(p[i],vv);
   const drag=v=>{const va=vAir(v);return 0.5*rho*vehicle.cdA*va*va;};
   const rollF=(v,cosT)=>crrAt(vehicle.crr,v)*(m*G*(cosT==null?1:cosT)+down(v));
+  // L8: the driven wheels' torque in a steady corner, what holds the speed against the air, rolling and cornering drag (the diff's lock reads it)
+  const steadyTd=(N,ay,vv,q)=>(drag(vv)+rollF(vv,q.cosT)+corneringDrag(m,ay,N)+m*G*(q.sinT||0))*rT;
   // Best gear at a road speed = the one giving the most wheel torque without over-revving.
   // Every gear that would over-rev is skipped — INCLUDING the top one. That last part is the rev
   // limiter, and leaving it out is not a small error: exempting top gear (so the car could keep
@@ -472,7 +474,7 @@ function simulateLapCore(key,opts){
   // used the whole car's pooled lateral use.
   function axles(q,vv,a,ay){
     const N=loadAt(q,vv),dn=down(vv),tr=m*a*hL;
-    const B=latBalance(N,ay,dn,tr,vv,q),Nf=B.Nf,Nr=B.Nr;
+    const gB=gearAt(vv).gear,B=latBalance(N,ay,dn,tr,vv,q,-overrunTq(vv*ratios[gB]*fd/rT*60/TWO_PI)*ratios[gB]*fd/eff),Nf=B.Nf,Nr=B.Nr;
     const uF=clamp(m*ay*fWt/Math.max(1,B.capF*dCorner),0,1),uR=clamp(m*ay*(1-fWt)/Math.max(1,B.capR*dCorner),0,1);
     // braking on a bumpy road: each axle's tyres keep roadGrip of their force, as in a corner (build 216)
     const sF=roadSigma('F',vv),sR=roadSigma('R',vv);
@@ -533,7 +535,7 @@ function simulateLapCore(key,opts){
     const aLat=vi*vi/q.r;
     // the share of the grip in use sideways: the car's (for the 'corner' call) and the driven axle's own, which is
     // what is left for the drive (build 157: a rear-driver's rears may be nearer their limit than the car is)
-    const B=latBalance(N,aLat,dn,0,vi,q),aLatMax=B.mu*dCorner*espGripF*N/m,u=clamp(aLat/Math.max(0.1,aLatMax),0,1);
+    const B=latBalance(N,aLat,dn,0,vi,q,steadyTd(N,aLat,vi,q)),aLatMax=B.mu*dCorner*espGripF*N/m,u=clamp(aLat/Math.max(0.1,aLatMax),0,1);
     const uFa=clamp(m*aLat*vehicle.fWt/Math.max(1,B.capF*dCorner*espGripF),0,1),uRa=clamp(m*aLat*(1-vehicle.fWt)/Math.max(1,B.capR*dCorner*espGripF),0,1);
     const uD=vehicle.drive==='fwd'?uFa:vehicle.drive==='rwd'?uRa:Math.max(uFa,uRa);
     // Diff traction is evaluated at the lateral load transfer actually happening here, so an
@@ -571,7 +573,7 @@ function simulateLapCore(key,opts){
     // ~4% more front side force than its tyres have and the stepped car ran wide under power. The drive is capped at
     // the largest a whose transfer leaves the front its side force (capF rises with its load: found by halving).
     if(aAcc>0&&aLat>0.1){
-      const need=m*aLat*vehicle.fWt,capAt=a=>latBalance(N,aLat,dn,-m*a*hL,vi,q).capF*dCorner*espGripF;
+      const need=m*aLat*vehicle.fWt,capAt=a=>latBalance(N,aLat,dn,-m*a*hL,vi,q,(m*a+m*R)*rT).capF*dCorner*espGripF;
       if(capAt(aAcc)<need){let lo=0,hi=aAcc;if(capAt(0)<need)hi=0;else for(let k=0;k<10;k++){const c=(lo+hi)/2;if(capAt(c)>=need)lo=c;else hi=c;}
         aAcc=lo;kind='corner';}
     }

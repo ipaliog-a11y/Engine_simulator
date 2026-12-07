@@ -10370,7 +10370,31 @@ function axleLatCap(Nax,d,FzRef,sg,cf){
 // wheels (build 217): the car's warp q.kw (rad) and its rate along the line q.kws (rad/m) twist it through the springs,
 // bars and dampers, the warp moment Mk = K_warp kw + C_warp kws v, and each axle's outside tyre gains or loses Mk over its
 // track (front and rear opposite: the diagonal pair gains, the other loses).
-function latBalance(N,ay,dn,ax,v,q){
+// L8: the driven axle's differential turns the car out of the corner. Through a bend the outside wheel rolls the longer
+// path, faster by dw = v k t / r, and a coupled diff carries torque from the faster wheel to the slower: the inside
+// wheel drives harder, the outside less, a yaw moment Tc t / r against the turn (Milliken & Milliken, RCVD ch. 20), as the
+// stepped car's diff passes it (diffCoupling). Tc by type: a viscous coupling c dw on the speed the slip leaves it,
+// Tc = Tstick x / (1 + x), x = 2 c v / (r^2 Cs); a friction pack pre + L |Td| (Lc on
+// the coast), Td the driven wheels' torque; a spool whatever holds the wheels together. Each is at most that stick
+// torque: the two tyres taking up the speed difference as slip, dk = t k, on their longitudinal stiffness 3 muX Fz /
+// slipOpt (driveTyre's) in series, Cs = 2 Co Ci / (Co + Ci), dF = Cs dk, Tstick = dF r / 2. The M3 E46 at tech 305: 139 Nm
+// here, 136 from the stepped car's rear forces.
+const DIFF_COUPLE=new WeakMap();
+function diffYawMoment(k,v,Nf,Nr,Mroll,lt,tF,tR,Td){
+  const df=vehicle.df;if(!df||df===DIFF.open||!(df.lock>0))return 0;
+  let D=DIFF_COUPLE.get(df);if(!D||D.name!==(vehicle.body&&vehicle.body.name)){D=diffCoupling(df,vehicle.body&&vehicle.body.name);D.name=vehicle.body&&vehicle.body.name;
+    const cc=vehicle.drive==='awd'?centreCoupling(vehicle):null;D.fS=cc&&cc.f!=null?cc.f:0.5;DIFF_COUPLE.set(df,D);}
+  const r=vehicle.rTire,dr=vehicle.drive,fS=dr==='fwd'?1:dr==='awd'?D.fS:0;
+  let M=0;
+  for(const [f,sh] of [[1,fS],[0,1-fS]]){if(!(sh>0))continue;
+    const t=f?tF:tR,Nax=f?Nf:Nr,d=Mroll*(f?lt:1-lt)/Math.max(0.8,t),o=clamp(Nax/2+d,0,Nax),i=Nax-o,ref=f?vehicle.FzRefF:vehicle.FzRef;
+    const Co=3*tyreMuX(o,ref)*o/TYRE_SLIP_OPT,Ci=i>0?3*tyreMuX(i,ref)*i/TYRE_SLIP_OPT:0,stick=(Co+Ci>0?2*Co*Ci/(Co+Ci):0)*t*k*r/2;
+    const T=sh*Td;const x=D.type==='visc'&&stick>0?2*D.c*v/(r*r*(2*Co*Ci/(Co+Ci))):0;
+    let Tc=D.type==='spool'?stick:D.type==='visc'?stick*x/(1+x):D.pre+(T<0?D.Lc:D.L)*Math.abs(T);
+    M+=Math.min(Tc,stick)*t/r;}
+  return M;
+}
+function latBalance(N,ay,dn,ax,v,q,Td){
   const m=vehicle.mass,fWt=vehicle.fWt||0.55,aF=vehicle.aeroBal!=null?vehicle.aeroBal:0.5,lt=vehicle.lltdF!=null?vehicle.lltdF:fWt;
   const tr=ax||0;   // longitudinal load transfer onto the front (N): braking +, accelerating -
   const Nf=clamp((N-(dn||0))*fWt+(dn||0)*aF+tr,0.05*N,0.95*N),Nr=N-Nf;
@@ -10385,14 +10409,13 @@ function latBalance(N,ay,dn,ax,v,q){
   const L8T=globalThis.L8;let cF2=capF,cR2=capR;
   if(L8T&&(L8T.steer||L8T.diff)&&v>1&&Math.abs(ay)>0.1){
     const L=vehicle.wb,k=Math.abs(ay)/(v*v),cc=vehicle.tyreCC||tyreCC(vehicle.tireType);let M=0,cs=1;
-    if(L8T.steer){const dF=M*0+ (M*lt),o=clamp(Nf/2+M*0+(m*Math.abs(ay)*vehicle.cg)*lt/Math.max(0.8,tF),0,Nf),inr=Nf-o;
+    if(L8T.steer){const o=clamp(Nf/2+(m*Math.abs(ay)*vehicle.cg)*lt/Math.max(0.8,tF),0,Nf),inr=Nf-o;
       const tpF=3*tyreMu(o,vehicle.FzRefF)/(cc*tyreCCLoad(o/vehicle.FzRefF)),oR=clamp(Nr/2+(m*Math.abs(ay)*vehicle.cg)*(1-lt)/Math.max(0.8,tR),0,Nr);
       const tpR=3*tyreMu(oR,vehicle.FzRef)/(cc*tyreCCLoad(oR/vehicle.FzRef)),uR=clamp(m*Math.abs(ay)*(1-fWt)/Math.max(1,capR),0,1);
       const d=L*k+Math.atan(tpF)-Math.atan(tpR*(1-Math.cbrt(1-uR)));cs=Math.cos(d);
       const Fo=latCamberF(ay,cF,rF)*tyreMu(o,vehicle.FzRefF)*o,Fi=latCamberIn(ay,cF,rF)*(inr>0?tyreMu(inr,vehicle.FzRefF)*inr:0);
       M+=(Fo-Fi)*Math.sin(d)*tF/2;}
-    if(L8T.diff&&vehicle.drive!=='fwd'){const D=diffCoupling(vehicle.df,vehicle.body&&vehicle.body.name),r=vehicle.rTire;
-      if(D.type==='visc')M+=D.c*(v*k*tR/r)*tR/r;}
+    if(L8T.diff)M+=diffYawMoment(k,v,Nf,Nr,Math.abs(ay)*m*vehicle.cg,lt,tF,tR,Td||0);
     cF2=capF*cs-M/L;cR2=capR+M/L;}
   const muF=cF2/Math.max(1,fWt*N),muR=cR2/Math.max(1,(1-fWt)*N);
   return {mu:Math.min(muF,muR),muF,muR,capF:cF2,capR:cR2,Nf,Nr};
@@ -18223,7 +18246,7 @@ function simulateLapCore(key,opts){
   const m=vehicle.mass,rT=vehicle.rTire,fd=vehicle.finalDrive,eff=vehicle.driveEff,ratios=vehicle.ratios;
   const idle=pt.idleRpm(),rl=pt.maxRpm(),TWO_PI=Math.PI*2;
   const df=vehicle.df||DIFF.open;
-  const dCorner=df.corner!=null?df.corner:1;   // locking the diff scrubs lateral grip
+  const dCorner=globalThis.L8&&L8.diff?1:df.corner!=null?df.corner:1;   // L8: the diff's yaw moment (diffYawMoment) replaces the table's scrub   // locking the diff scrubs lateral grip
   // Driver aids & AWD centre coupling (Bosch Automotive Handbook; Milliken & Milliken RCVD ch. 18):
   const aids=vehicle.aids||{}, absOn=aids.abs!==false;
   const tcOn=aids.tc!=null?!!aids.tc:vehicle.tc!==false;
@@ -18234,7 +18257,7 @@ function simulateLapCore(key,opts){
   const espGripF=espS<1?3*espS-3*espS*espS+espS*espS*espS:1;
   // Lateral grip at a normal load and lateral acceleration: the tyres under load transfer and roll
   // camber (latMuEff, build 109), less the diff's scrub and any tight ESP slip-angle gate.
-  const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q).mu*dCorner*espGripF;   // vv: the speed, for the downforce's share of N and the road's bumps
+  const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q,steadyTd(N,ay,vv,q)).mu*dCorner*espGripF;   // vv: the speed, for the downforce's share of N and the road's bumps
   const axleTqMax=Math.max(1,curve.reduce((a,q)=>Math.max(a,q.tq),0)*ratios[0]*fd*(vehicle.gb&&vehicle.gb.mult||1));
   const airC=opts&&opts.air!=null?opts.air:null;
   const rho=airC!=null?AIR_RHO*pAmbAtm(opts&&opts.alt_m)*(273.15+22)/Math.max(200,273.15+airC):envAirRho(opts);
@@ -18252,6 +18275,8 @@ function simulateLapCore(key,opts){
   const normalLoad=(i,vv)=>loadAt(p[i],vv);
   const drag=v=>{const va=vAir(v);return 0.5*rho*vehicle.cdA*va*va;};
   const rollF=(v,cosT)=>crrAt(vehicle.crr,v)*(m*G*(cosT==null?1:cosT)+down(v));
+  // L8: the driven wheels' torque in a steady corner, what holds the speed against the air, rolling and cornering drag (the diff's lock reads it)
+  const steadyTd=(N,ay,vv,q)=>(drag(vv)+rollF(vv,q.cosT)+corneringDrag(m,ay,N)+m*G*(q.sinT||0))*rT;
   // Best gear at a road speed = the one giving the most wheel torque without over-revving.
   // Every gear that would over-rev is skipped — INCLUDING the top one. That last part is the rev
   // limiter, and leaving it out is not a small error: exempting top gear (so the car could keep
@@ -18353,7 +18378,7 @@ function simulateLapCore(key,opts){
   // used the whole car's pooled lateral use.
   function axles(q,vv,a,ay){
     const N=loadAt(q,vv),dn=down(vv),tr=m*a*hL;
-    const B=latBalance(N,ay,dn,tr,vv,q),Nf=B.Nf,Nr=B.Nr;
+    const gB=gearAt(vv).gear,B=latBalance(N,ay,dn,tr,vv,q,-overrunTq(vv*ratios[gB]*fd/rT*60/TWO_PI)*ratios[gB]*fd/eff),Nf=B.Nf,Nr=B.Nr;
     const uF=clamp(m*ay*fWt/Math.max(1,B.capF*dCorner),0,1),uR=clamp(m*ay*(1-fWt)/Math.max(1,B.capR*dCorner),0,1);
     // braking on a bumpy road: each axle's tyres keep roadGrip of their force, as in a corner (build 216)
     const sF=roadSigma('F',vv),sR=roadSigma('R',vv);
@@ -18414,7 +18439,7 @@ function simulateLapCore(key,opts){
     const aLat=vi*vi/q.r;
     // the share of the grip in use sideways: the car's (for the 'corner' call) and the driven axle's own, which is
     // what is left for the drive (build 157: a rear-driver's rears may be nearer their limit than the car is)
-    const B=latBalance(N,aLat,dn,0,vi,q),aLatMax=B.mu*dCorner*espGripF*N/m,u=clamp(aLat/Math.max(0.1,aLatMax),0,1);
+    const B=latBalance(N,aLat,dn,0,vi,q,steadyTd(N,aLat,vi,q)),aLatMax=B.mu*dCorner*espGripF*N/m,u=clamp(aLat/Math.max(0.1,aLatMax),0,1);
     const uFa=clamp(m*aLat*vehicle.fWt/Math.max(1,B.capF*dCorner*espGripF),0,1),uRa=clamp(m*aLat*(1-vehicle.fWt)/Math.max(1,B.capR*dCorner*espGripF),0,1);
     const uD=vehicle.drive==='fwd'?uFa:vehicle.drive==='rwd'?uRa:Math.max(uFa,uRa);
     // Diff traction is evaluated at the lateral load transfer actually happening here, so an
@@ -18452,7 +18477,7 @@ function simulateLapCore(key,opts){
     // ~4% more front side force than its tyres have and the stepped car ran wide under power. The drive is capped at
     // the largest a whose transfer leaves the front its side force (capF rises with its load: found by halving).
     if(aAcc>0&&aLat>0.1){
-      const need=m*aLat*vehicle.fWt,capAt=a=>latBalance(N,aLat,dn,-m*a*hL,vi,q).capF*dCorner*espGripF;
+      const need=m*aLat*vehicle.fWt,capAt=a=>latBalance(N,aLat,dn,-m*a*hL,vi,q,(m*a+m*R)*rT).capF*dCorner*espGripF;
       if(capAt(aAcc)<need){let lo=0,hi=aAcc;if(capAt(0)<need)hi=0;else for(let k=0;k<10;k++){const c=(lo+hi)/2;if(capAt(c)>=need)lo=c;else hi=c;}
         aAcc=lo;kind='corner';}
     }
@@ -38851,7 +38876,7 @@ function ecoMinTime(line,speedCap,eco){
   const tqAt=rpm=>{if(rpm<=curve[0].rpm)return curve[0].tq;for(let i=1;i<curve.length;i++){if(rpm<=curve[i].rpm){const a=curve[i-1],b=curve[i];return a.tq+(b.tq-a.tq)*(rpm-a.rpm)/(b.rpm-a.rpm);}}return curve[curve.length-1].tq;};
   const m=vehicle.mass,rT=vehicle.rTire,fd=vehicle.finalDrive,eff=vehicle.driveEff,ratios=vehicle.ratios;
   const idle=pt.idleRpm(),rl=pt.maxRpm(),TWO_PI=Math.PI*2;
-  const df=vehicle.df||DIFF.open,dCorner=df.corner!=null?df.corner:1;
+  const df=vehicle.df||DIFF.open,dCorner=globalThis.L8&&L8.diff?1:df.corner!=null?df.corner:1;
   const muLatAt=(N,ay,vv,q)=>latBalance(N,ay,down(vv),0,vv,q).mu*dCorner;
   const axleTqMax=Math.max(1,curve.reduce((a,q)=>Math.max(a,q.tq),0)*ratios[0]*fd*(vehicle.gb&&vehicle.gb.mult||1));
   const rho=envAirRho(),vW=envWind(),vAir=v=>Math.max(0,v+vW);
