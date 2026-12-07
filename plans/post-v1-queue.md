@@ -49,6 +49,10 @@ Lanes keep parallel sessions off each other's files. Items in a lane run in orde
 - [x] **L3 (reopened) · Retry the line refinement after L6.** (closed as a named gap, after build 515: test170 worse than
   main, not only heat (STI +10.1%, GT3 +10.2%, Model 3 +15.4%); test206 leaves at tech 318 with the front axle at its
   limit under power on an opening arc, grass the last straw; heat and kerbs ruled out; branch `claude/l3-retry`; L7 follows)
-- [ ] **L7 · Understeer under power on corner exit.** On L3's line the stepped M3 holds −11 to −12° front slip (rear −5°)
+- [x] **L7 · Understeer under power on corner exit.** (build 516: the drive out of a corner is capped at the front's
+  grip under its load transfer; laps −0.13…+0.91%; L3 still not followable; L8 follows) On L3's line the stepped M3 holds −11 to −12° front slip (rear −5°)
   from tech's apex 303 to 320, under plan and under throttle. Measure whether the solver's corner limit takes the front
   axle's grip under the rearward load transfer of the drive force; derive it if not, then retry L3 (`claude/l3-retry`).
+- [ ] **L8 · The stepped car's front grip on exit against the solver's.** With L7, L3's line still loses the M3 at tech
+  319: the solver plans ~20.6 m/s through 304–309 with the front at its grip, while the stepped car runs 0.7–1.3 m/s
+  under that with its front at the steering clamp. Find which front-grip term the two models disagree on.
