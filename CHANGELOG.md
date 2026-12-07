@@ -18,7 +18,7 @@ they are accurate about *what* shipped but not about the day it shipped.
 
 ## [Unreleased]
 
-### A diesel's catalyst is an oxidation catalyst, and urea SCR (AdBlue) is its NOx control (build 519)
+### A diesel's catalyst is an oxidation catalyst, and urea SCR (AdBlue) is its NOx control (build 520)
 
 - A diesel's STOCK CAT used to remove 90% of its NOx and 97% of its PM, with no source; with a DPF fitted the soot was
   cut twice. It is now a diesel oxidation catalyst (DOC): CO and HC as before, no NOx (lean exhaust, ~10% O2), and of
@@ -37,6 +37,18 @@ they are accurate about *what* shipped but not about the day it shipped.
 - Left open: no diesel preset carries a DPF, though the real cars do, so their hot tailpipe PM is now the DOC's
   ~76% of engine-out (it was 3%); no NOx storage catalyst (LNT); the SCR brick shares the DOC's
   temperature and has no high-temperature fall-off or NH3 slip.
+
+### The lap solver drives out of a corner only as hard as the front tyres allow (build 516)
+
+- L7. Driving off takes load off the front axle (m·a·h/L), but the solver found the drive out of a corner at the
+  front's static load, so it planned up to ~4.5% more front side force than the tyres have (M3 E46 on tech: front use
+  up to 1.045 after the apex). The drive is now capped where the front still makes its side force m·ay·b/L (steady yaw,
+  RCVD ch. 5), from the existing per-axle grip; no new constant. On tech the front stays at or under its grip.
+- Moves laps only: 202 laps −0.13 to +0.91% (mean +0.13%), nearly all on tech; race lapNom/qual 0 to +0.23%.
+- test170: Model 3 +10.41 → +10.52% from the solver; cap 10.5 → 10.6 by the owner's ruling. FK8 +5.0 → +4.9%,
+  STI +6.0 → +5.6%.
+- Left open: L3's refined line is still not followable with this limit (test170 STI +7.9%, GT3 +11.7%, Model 3
+  +15.6%; test206 leaves tech at point 319). The stepped car's front gives less than the solver's in that corner (L8).
 
 ### The stepped driver steers on the tyre's own curve, at each tyre's real load (build 515)
 
